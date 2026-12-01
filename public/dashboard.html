@@ -145,7 +145,7 @@
       );
       background-size: 100% 200%;
       background-attachment: fixed;
-      animation: modoGradientFlowDown 24s linear infinite;
+      animation: modoGradientFlowDown 11s linear infinite;
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
@@ -179,7 +179,7 @@
         radial-gradient(ellipse 62% 18% at 74% 100%, rgba(162, 188, 224, 0.72) 0%, rgba(162, 188, 224, 0) 72%),
         radial-gradient(ellipse 62% 18% at 74% 0%, rgba(162, 188, 224, 0.72) 0%, rgba(162, 188, 224, 0) 72%);
       filter: blur(44px);
-      animation: modoWaveCascadeA 20s linear infinite;
+      animation: modoWaveCascadeA 9s linear infinite;
     }
 
     /* Camada B: contra-ondulação ainda mais suave e lenta */
@@ -192,7 +192,7 @@
         radial-gradient(ellipse 60% 17% at 26% 76%, rgba(246, 208, 184, 0.60) 0%, rgba(246, 208, 184, 0) 74%),
         radial-gradient(ellipse 58% 17% at 68% 90%, rgba(180, 222, 193, 0.56) 0%, rgba(180, 222, 193, 0) 74%);
       filter: blur(56px);
-      animation: modoWaveCascadeB 28s linear infinite;
+      animation: modoWaveCascadeB 13s linear infinite;
     }
 
     @keyframes modoGradientFlowDown {
@@ -209,13 +209,13 @@
         transform: translate3d(0vw, 0vh, 0);
       }
       25% {
-        transform: translate3d(5vw, 25vh, 0);
+        transform: translate3d(8vw, 25vh, 0);
       }
       50% {
         transform: translate3d(0vw, 50vh, 0);
       }
       75% {
-        transform: translate3d(-5vw, 75vh, 0);
+        transform: translate3d(-8vw, 75vh, 0);
       }
       100% {
         transform: translate3d(0vw, 100vh, 0);
@@ -227,13 +227,13 @@
         transform: translate3d(0vw, 0vh, 0);
       }
       25% {
-        transform: translate3d(-6vw, 25vh, 0);
+        transform: translate3d(-9vw, 25vh, 0);
       }
       50% {
         transform: translate3d(0vw, 50vh, 0);
       }
       75% {
-        transform: translate3d(6vw, 75vh, 0);
+        transform: translate3d(9vw, 75vh, 0);
       }
       100% {
         transform: translate3d(0vw, 100vh, 0);
@@ -303,7 +303,7 @@
       z-index: -1;
       filter: blur(16px);
       opacity: 0.48;
-      animation: modoGeminiAuroraSweep 10s ease-in-out infinite, modoGeminiPulseGlow 7s ease-in-out infinite;
+      animation: modoGeminiAuroraSweep 5.5s ease-in-out infinite, modoGeminiPulseGlow 4.5s ease-in-out infinite;
       pointer-events: none;
       transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
     }
