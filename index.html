@@ -128,11 +128,24 @@
       --trans-normal: 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* FUNDO GLOBAL DINÂMICO COM ONDULAÇÃO SUAVE DE CIMA PARA BAIXO */
+    /* FUNDO GLOBAL DINÂMICO COM ONDULAÇÃO CONTÍNUA DE CIMA PARA BAIXO */
     body {
       font-family: var(--font-body);
       color: var(--text-main);
       background-color: #F6F1EA;
+      background-image: linear-gradient(
+        180deg,
+        #CBE6E8 0%,
+        #F7E3D4 20%,
+        #FBF6EC 36%,
+        #D5EBDC 54%,
+        #D3DFF2 74%,
+        #F7E3D4 88%,
+        #CBE6E8 100%
+      );
+      background-size: 100% 300%;
+      background-attachment: fixed;
+      animation: modoGradientFlowDown 9s linear infinite;
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
@@ -144,7 +157,10 @@
     body::after {
       content: "";
       position: fixed;
-      inset: -45vh -18vw;
+      top: -100vh;
+      left: -25vw;
+      width: 150vw;
+      height: 300vh;
       z-index: -1;
       pointer-events: none;
       will-change: transform;
@@ -152,59 +168,71 @@
 
     body::before {
       background-image:
-        radial-gradient(ellipse 68% 42% at 18% 16%, rgba(140, 197, 201, 0.82) 0%, rgba(140, 197, 201, 0) 68%),
-        radial-gradient(ellipse 62% 40% at 84% 24%, rgba(246, 216, 196, 0.85) 0%, rgba(246, 216, 196, 0) 68%),
-        radial-gradient(ellipse 65% 44% at 28% 58%, rgba(191, 224, 200, 0.72) 0%, rgba(191, 224, 200, 0) 70%),
-        radial-gradient(ellipse 66% 45% at 82% 76%, rgba(169, 190, 221, 0.80) 0%, rgba(169, 190, 221, 0) 70%),
-        radial-gradient(ellipse 75% 55% at 50% 48%, rgba(251, 246, 236, 0.90) 0%, rgba(251, 246, 236, 0) 100%);
-      animation: modoWaveDownA 16s ease-in-out infinite;
+        radial-gradient(ellipse 60% 13% at 22% 14%, rgba(110, 184, 190, 0.85) 0%, rgba(110, 184, 190, 0) 70%),
+        radial-gradient(ellipse 58% 12% at 78% 28%, rgba(245, 199, 169, 0.88) 0%, rgba(245, 199, 169, 0) 70%),
+        radial-gradient(ellipse 62% 13% at 30% 44%, rgba(163, 214, 179, 0.82) 0%, rgba(163, 214, 179, 0) 70%),
+        radial-gradient(ellipse 60% 13% at 76% 58%, rgba(147, 180, 221, 0.85) 0%, rgba(147, 180, 221, 0) 70%),
+        radial-gradient(ellipse 60% 13% at 22% 74%, rgba(110, 184, 190, 0.85) 0%, rgba(110, 184, 190, 0) 70%),
+        radial-gradient(ellipse 58% 12% at 78% 88%, rgba(245, 199, 169, 0.88) 0%, rgba(245, 199, 169, 0) 70%);
+      filter: blur(22px);
+      animation: modoWaveCascadeA 8s ease-in-out infinite;
     }
 
     body::after {
       background-image:
-        radial-gradient(ellipse 58% 36% at 74% 12%, rgba(140, 197, 201, 0.55) 0%, rgba(140, 197, 201, 0) 66%),
-        radial-gradient(ellipse 64% 38% at 22% 42%, rgba(246, 216, 196, 0.60) 0%, rgba(246, 216, 196, 0) 68%),
-        radial-gradient(ellipse 60% 40% at 62% 72%, rgba(191, 224, 200, 0.65) 0%, rgba(191, 224, 200, 0) 68%),
-        radial-gradient(ellipse 58% 38% at 32% 88%, rgba(169, 190, 221, 0.60) 0%, rgba(169, 190, 221, 0) 68%);
-      filter: blur(36px);
-      opacity: 0.9;
-      animation: modoWaveDownB 22s ease-in-out infinite;
+        radial-gradient(ellipse 52% 11% at 72% 10%, rgba(110, 184, 190, 0.65) 0%, rgba(110, 184, 190, 0) 68%),
+        radial-gradient(ellipse 55% 11% at 24% 34%, rgba(245, 199, 169, 0.72) 0%, rgba(245, 199, 169, 0) 68%),
+        radial-gradient(ellipse 54% 12% at 70% 54%, rgba(163, 214, 179, 0.70) 0%, rgba(163, 214, 179, 0) 68%),
+        radial-gradient(ellipse 56% 12% at 28% 76%, rgba(147, 180, 221, 0.72) 0%, rgba(147, 180, 221, 0) 68%),
+        radial-gradient(ellipse 52% 11% at 72% 92%, rgba(110, 184, 190, 0.65) 0%, rgba(110, 184, 190, 0) 68%);
+      filter: blur(28px);
+      animation: modoWaveCascadeB 11s ease-in-out infinite;
     }
 
-    @keyframes modoWaveDownA {
+    @keyframes modoGradientFlowDown {
       0% {
-        transform: translate3d(-3%, -14vh, 0) scale(1.02) rotate(-1deg);
+        background-position: 50% 100%;
+      }
+      100% {
+        background-position: 50% 0%;
+      }
+    }
+
+    @keyframes modoWaveCascadeA {
+      0% {
+        transform: translate3d(-10vw, -22vh, 0) skewY(-2deg) scale(1.03);
       }
       25% {
-        transform: translate3d(3.5%, -2vh, 0) scale(1.06) rotate(0.8deg);
+        transform: translate3d(10vw, 0vh, 0) skewY(2.5deg) scale(1.06);
       }
       50% {
-        transform: translate3d(-2.5%, 14vh, 0) scale(1.03) rotate(-0.6deg);
+        transform: translate3d(-9vw, 24vh, 0) skewY(-2.5deg) scale(1.04);
       }
       75% {
-        transform: translate3d(3%, 2vh, 0) scale(1.05) rotate(0.9deg);
+        transform: translate3d(11vw, 44vh, 0) skewY(2deg) scale(1.06);
       }
       100% {
-        transform: translate3d(-3%, -14vh, 0) scale(1.02) rotate(-1deg);
+        transform: translate3d(-10vw, -22vh, 0) skewY(-2deg) scale(1.03);
       }
     }
 
-    @keyframes modoWaveDownB {
+    @keyframes modoWaveCascadeB {
       0% {
-        transform: translate3d(4%, -16vh, 0) scale(1.04) rotate(1.2deg);
+        transform: translate3d(11vw, -26vh, 0) skewY(2.5deg) scale(1.05);
       }
       33% {
-        transform: translate3d(-4%, 4vh, 0) scale(1.08) rotate(-1deg);
+        transform: translate3d(-11vw, 10vh, 0) skewY(-3deg) scale(1.08);
       }
       66% {
-        transform: translate3d(3.5%, 16vh, 0) scale(1.02) rotate(0.8deg);
+        transform: translate3d(10vw, 42vh, 0) skewY(2.5deg) scale(1.04);
       }
       100% {
-        transform: translate3d(4%, -16vh, 0) scale(1.04) rotate(1.2deg);
+        transform: translate3d(11vw, -26vh, 0) skewY(2.5deg) scale(1.05);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
+      body,
       body::before,
       body::after {
         animation: none;
@@ -728,7 +756,7 @@
   <!-- ======================================================== -->
   <!-- ECRÃ DE LOGIN / AUTENTICAÇÃO (ACESSO RESTRITO)          -->
   <!-- ======================================================== -->
-  <div id="auth-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-transparent overflow-y-auto backdrop-blur-md">
+  <div id="auth-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-transparent overflow-y-auto">
 
     <div
       class="relative w-full max-w-md glass-dense rounded-[28px] border border-white/80 shadow-2xl p-7 sm:p-9 space-y-6 animate-in fade-in zoom-in-95 duration-200 my-8">
