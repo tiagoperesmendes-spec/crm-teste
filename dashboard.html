@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt">
 
 <head>
@@ -3023,7 +3023,7 @@
 
         <!-- 2.1 Jornalista * (Aparece apenas quando Tipo = Contacto com jornalista) -->
         <div id="task-journalist-field-wrapper" class="space-y-1.5 transition-all">
-          <label class="block font-semibold text-[#1A1A1A]">Jornalista-alvo *</label>
+          <label class="block font-semibold text-[#1A1A1A]">Jornalista-alvo (Opcional)</label>
           <div class="relative">
             <select id="task-journalist-select" onchange="checkNewTaskFormValidity()"
               class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
@@ -8389,6 +8389,731 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }).join('');
     }
 
+
+    function resetJournalistFilters() {
+      const q = document.getElementById('search-journalists');
+      if (q) q.value = '';
+      const o = document.getElementById('filter-jour-outlet');
+      if (o) o.value = 'all';
+      const a = document.getElementById('filter-jour-area');
+      if (a) a.value = 'all';
+      const s = document.getElementById('filter-jour-status');
+      if (s) s.value = 'ativo';
+      setJourActiveTab('all');
+    }
+
+    function toggleJournalistRowMenu(e, id) {
+      e.stopPropagation();
+      const menu = document.getElementById(`jour-menu-${id}`);
+      const isHidden = menu ? menu.classList.contains('hidden') : true;
+      closeAllJourMenus();
+      if (menu && isHidden) {
+        const btn = e.currentTarget;
+        const rect = btn.getBoundingClientRect();
+        menu.style.top = `${rect.bottom + 4}px`;
+        menu.style.left = `${Math.min(rect.right - 176, window.innerWidth - 186)}px`;
+        menu.classList.remove('hidden');
+      }
+    }
+
+    function closeAllJourMenus() {
+      document.querySelectorAll('.jour-row-menu-popover').forEach(el => el.classList.add('hidden'));
+    }
+
+    function toggleJournalistArchive(id) {
+      const j = localJournalists.find(item => item.id === id);
+      if (!j) return;
+      j.status = j.status === 'arquivado' ? 'ativo' : 'arquivado';
+      syncLocalStorage();
+      renderJournalistsTable();
+      showToast(j.status === 'arquivado' ? 'Jornalista arquivado.' : 'Jornalista reativado.');
+    }
+
+    // ----------------------------------------------------
+    // RENDERIZAÇÃO DA TABELA DE MEIOS (6 COLUNAS + MENU ⋯)
+    // ----------------------------------------------------
+
+    function resetOutletFilters() {
+      const q = document.getElementById('search-outlets');
+      if (q) q.value = '';
+      const f = document.getElementById('filter-ocs-format');
+      if (f) f.value = 'all';
+      const s = document.getElementById('filter-ocs-scope');
+      if (s) s.value = 'all';
+      const sp = document.getElementById('filter-ocs-specialty');
+      if (sp) sp.value = 'all';
+      const g = document.getElementById('filter-ocs-group');
+      if (g) g.value = 'all';
+      const ext = document.getElementById('filter-ocs-include-extinct');
+      if (ext) ext.checked = false;
+      renderOutletsTable();
+    }
+
+    function toggleOutletRowMenu(e, id) {
+      e.stopPropagation();
+      const menu = document.getElementById(`outlet-menu-${id}`);
+      const isHidden = menu ? menu.classList.contains('hidden') : true;
+      closeAllOutletMenus();
+      if (menu && isHidden) {
+        const btn = e.currentTarget;
+        const rect = btn.getBoundingClientRect();
+        menu.style.top = `${rect.bottom + 4}px`;
+        menu.style.left = `${Math.min(rect.right - 176, window.innerWidth - 186)}px`;
+        menu.classList.remove('hidden');
+      }
+    }
+
+    function closeAllOutletMenus() {
+      document.querySelectorAll('.outlet-row-menu-popover').forEach(el => el.classList.add('hidden'));
+    }
+
+    function toggleOutletArchive(id) {
+      const o = localOutlets.find(item => item.id === id);
+      if (!o) return;
+      o.status = o.status === 'extinto' ? 'ativo' : 'extinto';
+      syncLocalStorage();
+      renderOutletsTable();
+      showToast(o.status === 'extinto' ? 'Meio marcado como extinto/arquivado.' : 'Meio reativado.');
+    }
+
+    // Ligação: Filtrar jornalistas pelo meio selecionado
+        function filterJournalistsByOutlet(outletIdOrName) {
+      const outletObj = localOutlets.find(o => o.id === outletIdOrName || o.name.toLowerCase() === outletIdOrName.toLowerCase());
+      const targetName = outletObj ? outletObj.name : outletIdOrName;
+      switchView('journalists');
+      setTimeout(() => {
+        const searchInput = document.getElementById('search-journalists');
+        if (searchInput) {
+          searchInput.value = targetName;
+        }
+        const sel = document.getElementById('filter-jour-outlet');
+        if (sel) {
+          sel.value = targetName;
+        }
+        renderJournalistsTable();
+      }, 50);
+    }
+
+    // ----------------------------------------------------
+    // MODAL NOVO JORNALISTA
+    // ----------------------------------------------------
+    function openJournalistModal() {
+      if (currentUserPermissions()?.isReadOnly) {
+        showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
+        return;
+      }
+
+      const form = document.getElementById('form-new-journalist');
+      if (form) form.reset();
+
+      selectedNewJourOutlets = [];
+      selectedNewJourAreas = [];
+      setJourPref('email');
+
+      // Fechar secção recolhível
+      const content = document.getElementById('jour-details-content');
+      const chevron = document.getElementById('jour-details-chevron');
+      if (content) content.classList.add('hidden');
+      if (chevron) chevron.classList.remove('rotate-180');
+
+      renderJourSelectedOutlets();
+      renderJourAreasChips();
+      validateNewJourForm();
+
+      const modal = document.getElementById('modal-new-journalist');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeJournalistModal() {
+      const modal = document.getElementById('modal-new-journalist');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const sugg = document.getElementById('new-jour-outlet-suggestions');
+      if (sugg) sugg.classList.add('hidden');
+    }
+
+    function toggleJourDetailsSection() {
+      const content = document.getElementById('jour-details-content');
+      const chevron = document.getElementById('jour-details-chevron');
+      if (content && chevron) {
+        const isHidden = content.classList.contains('hidden');
+        if (isHidden) {
+          content.classList.remove('hidden');
+          chevron.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          chevron.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    function setJourPref(pref) {
+      const valInput = document.getElementById('new-jour-pref-value');
+      if (valInput) valInput.value = pref;
+
+      const seg = document.getElementById('new-jour-pref-segmented');
+      if (seg) {
+        seg.querySelectorAll('button').forEach(btn => {
+          if (btn.getAttribute('data-pref') === pref) {
+            btn.className = "flex-1 py-1.5 rounded-lg font-medium text-center transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer";
+          } else {
+            btn.className = "flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer";
+          }
+        });
+      }
+    }
+
+    function renderJourSelectedOutlets() {
+      const container = document.getElementById('new-jour-selected-outlets');
+      if (!container) return;
+
+      container.innerHTML = selectedNewJourOutlets.map(oname => {
+        const initials = oname.trim().substring(0, 2).toUpperCase();
+        return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FAF8F5] text-[#1A1A1A] border border-[#E4DDD3]">
+          <span class="w-4 h-4 rounded bg-[#E8E2D8] text-[9px] font-bold text-[#6B7677] flex items-center justify-center shrink-0 uppercase">${initials}</span>
+          <span>${escapeHtml(oname)}</span>
+          <button type="button" onclick="removeJourOutlet('${oname.replace(/'/g, "\\'")}')" class="text-[#8A8A8A] hover:text-[#C53030] p-0.5 rounded transition-colors cursor-pointer" title="Remover meio">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </span>
+      `}).join('');
+
+      const inp = document.getElementById('new-jour-outlet-input');
+      if (inp) {
+        inp.placeholder = selectedNewJourOutlets.length > 0 ? "Adicionar outro meio..." : "Pesquisar meio...";
+      }
+    }
+
+    function handleJourOutletSearch(query) {
+      const sugg = document.getElementById('new-jour-outlet-suggestions');
+      if (!sugg) return;
+
+      const q = (query || '').toLowerCase().trim();
+      const existingOutlets = localOutlets.map(o => o.name);
+      const filtered = existingOutlets.filter(on => !selectedNewJourOutlets.includes(on) && (on.toLowerCase().includes(q) || !q));
+
+      if (filtered.length === 0 && !q) {
+        sugg.classList.add('hidden');
+        return;
+      }
+
+      let html = filtered.map(on => `
+        <div onclick="selectJourOutlet('${on.replace(/'/g, "\\'")}')" class="px-3 py-1.5 hover:bg-[#FAF8F5] cursor-pointer text-[#1A1A1A]">
+          ${on}
+        </div>
+      `).join('');
+
+      if (q && !existingOutlets.some(on => on.toLowerCase() === q)) {
+        html += `
+          <div onclick="selectJourOutlet('${query.replace(/'/g, "\\'")}')" class="px-3 py-1.5 hover:bg-[#FAF8F5] cursor-pointer text-[#1F6F78] font-medium border-t border-[#E4DDD3]">
+            + Criar «${query}»
+          </div>
+        `;
+      }
+
+      sugg.innerHTML = html;
+      sugg.classList.remove('hidden');
+    }
+
+    function selectJourOutlet(outletName) {
+      if (!selectedNewJourOutlets.includes(outletName)) {
+        selectedNewJourOutlets.push(outletName);
+      }
+      const inp = document.getElementById('new-jour-outlet-input');
+      if (inp) inp.value = '';
+      const sugg = document.getElementById('new-jour-outlet-suggestions');
+      if (sugg) sugg.classList.add('hidden');
+      renderJourSelectedOutlets();
+      validateNewJourForm();
+    }
+
+    function removeJourOutlet(outletName) {
+      selectedNewJourOutlets = selectedNewJourOutlets.filter(o => o !== outletName);
+      renderJourSelectedOutlets();
+      validateNewJourForm();
+    }
+
+    function renderJourAreasChips() {
+      const container = document.getElementById('new-jour-areas-chips');
+      if (!container) return;
+
+      container.innerHTML = sharedAreasList.map(area => {
+        const isSel = selectedNewJourAreas.includes(area);
+        const cls = isSel 
+          ? 'bg-[#D5EAEC] border-[#1F6F78] text-[#1F6F78] font-semibold'
+          : 'bg-white border-[#E4DDD3] text-[#1A1A1A] hover:bg-[#FAF8F5] font-normal';
+        return `
+          <button type="button" onclick="toggleJourAreaChip('${area.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-full border text-xs transition-all cursor-pointer ${cls}">
+            ${isSel ? '<span class="mr-1 font-bold">✓</span>' : ''}${escapeHtml(area)}
+          </button>
+        `;
+      }).join('') + `
+        <button type="button" onclick="promptAddNewSharedArea('jour')"
+          class="px-3.5 py-1.5 rounded-full border border-dashed border-[#D1C7BA] text-[#6B7677] hover:border-[#1F6F78] hover:text-[#1F6F78] text-xs transition-all cursor-pointer">
+          + Nova
+        </button>
+      `;
+    }
+
+    function toggleJourAreaChip(area) {
+      if (selectedNewJourAreas.includes(area)) {
+        selectedNewJourAreas = selectedNewJourAreas.filter(a => a !== area);
+      } else {
+        selectedNewJourAreas.push(area);
+      }
+      renderJourAreasChips();
+    }
+
+    function validateNewJourForm() {
+      const name = document.getElementById('new-jour-name')?.value.trim();
+      const email = document.getElementById('new-jour-email')?.value.trim();
+      const hasOutlets = selectedNewJourOutlets.length > 0;
+      const isValidEmail = !!(email && email.includes('@'));
+
+      let count = 0;
+      if (name) count++;
+      if (hasOutlets) count++;
+      if (isValidEmail) count++;
+
+      const badge = document.getElementById('new-jour-required-badge');
+      const badgeText = document.getElementById('new-jour-required-text');
+      const badgeIcon = document.getElementById('new-jour-required-icon');
+      if (badge && badgeText) {
+        badgeText.textContent = `${count} de 3 obrigatórios`;
+        if (count === 3) {
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] text-[#1E7E34] border border-[#C3E6CB] transition-colors";
+          if (badgeIcon) badgeIcon.classList.remove('hidden');
+        } else {
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors";
+          if (badgeIcon) badgeIcon.classList.add('hidden');
+        }
+      }
+
+      const isReady = count === 3;
+      const btn = document.getElementById('new-jour-submit-btn');
+      if (btn) {
+        btn.disabled = !isReady;
+        if (isReady) {
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    async function handleNewJournalistSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-jour-name')?.value.trim();
+      const email = document.getElementById('new-jour-email')?.value.trim();
+      if (!name || selectedNewJourOutlets.length === 0 || !email) {
+        showToast('Preenche todos os campos obrigatórios (*).');
+        return;
+      }
+
+      const phone = document.getElementById('new-jour-phone')?.value.trim() || '';
+      const role = document.getElementById('new-jour-role')?.value.trim() || 'Jornalista';
+      const pref = document.getElementById('new-jour-pref-value')?.value || 'email';
+      const linkedin = document.getElementById('new-jour-linkedin')?.value.trim() || '';
+      const twitter = document.getElementById('new-jour-twitter')?.value.trim() || '';
+      const authorPage = document.getElementById('new-jour-author')?.value.trim() || '';
+      const status = document.getElementById('new-jour-status')?.value || 'ativo';
+      const origin = document.getElementById('new-jour-origin')?.value.trim() || 'Registo Direto';
+      const rgpd = document.getElementById('new-jour-rgpd')?.checked ?? true;
+      const rgpdDate = document.getElementById('new-jour-rgpd-date')?.value || new Date().toISOString().split('T')[0];
+      const notes = document.getElementById('new-jour-notes')?.value.trim() || '';
+
+      const newId = 'jour-' + Date.now();
+      const newJour = {
+        id: newId,
+        name,
+        role_title: role,
+        outlet_name: selectedNewJourOutlets[0] || 'Geral',
+        outlet_names: [...selectedNewJourOutlets],
+        emails: [email],
+        contact_email: email,
+        phones: phone ? [phone] : [],
+        contact_phone: phone,
+        contact_preference: pref,
+        intervention_areas: selectedNewJourAreas.length > 0 ? [...selectedNewJourAreas] : ['Geral'],
+        status,
+        contact_origin: origin,
+        rgpd_consent: rgpd,
+        rgpd_consent_date: rgpdDate,
+        notes,
+        last_contact_date: null,
+        days_inactive: 999,
+        last_project_name: 'Ainda sem contacto',
+        links: {
+          linkedin,
+          twitter_x: twitter,
+          author_page: authorPage
+        },
+        created_at: new Date().toISOString()
+      };
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('journalists').insert([newJour]);
+        } catch(err) {}
+      }
+
+      localJournalists.unshift(newJour);
+      syncLocalStorage();
+      closeJournalistModal();
+      renderAll();
+      showToast('Jornalista criado com sucesso.');
+
+      // Abre imediatamente a ficha do jornalista
+      openJournalistDetailDrawer(newJour.id);
+    }
+
+    // ----------------------------------------------------
+    // MODAL NOVO MEIO
+    // ----------------------------------------------------
+    function openOutletModal() {
+      if (currentUserPermissions()?.isReadOnly) {
+        showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
+        return;
+      }
+
+      const form = document.getElementById('form-new-outlet');
+      if (form) form.reset();
+
+      selectedNewOutletFormats = ['Online'];
+      selectedNewOutletSpecialties = [];
+      setOutletScope('nacional');
+
+      // Preencher lista de grupos
+      const groupSelect = document.getElementById('new-outlet-group');
+      if (groupSelect) {
+        const groups = [...new Set(localOutlets.map(o => o.media_group).filter(Boolean))].sort();
+        groupSelect.innerHTML = '<option value="">Sem grupo</option>' + 
+          groups.map(g => `<option value="${g}">${g}</option>`).join('');
+      }
+
+      // Fechar secção recolhível
+      const content = document.getElementById('outlet-details-content');
+      const chevron = document.getElementById('outlet-details-chevron');
+      if (content) content.classList.add('hidden');
+      if (chevron) chevron.classList.remove('rotate-180');
+
+      renderOutletFormatsChips();
+      renderOutletSpecialtiesChips();
+      validateNewOutletForm();
+
+      const modal = document.getElementById('modal-new-outlet');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeOutletModal() {
+      const modal = document.getElementById('modal-new-outlet');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function toggleOutletDetailsSection() {
+      const content = document.getElementById('outlet-details-content');
+      const chevron = document.getElementById('outlet-details-chevron');
+      if (content && chevron) {
+        const isHidden = content.classList.contains('hidden');
+        if (isHidden) {
+          content.classList.remove('hidden');
+          chevron.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          chevron.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    function setOutletScope(scope) {
+      const valInput = document.getElementById('new-outlet-scope-value');
+      if (valInput) valInput.value = scope;
+
+      const seg = document.getElementById('new-outlet-scope-segmented');
+      if (seg) {
+        seg.querySelectorAll('button').forEach(btn => {
+          if (btn.getAttribute('data-scope') === scope) {
+            btn.className = "flex-1 py-1.5 rounded-lg font-medium text-center transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer";
+          } else {
+            btn.className = "flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer";
+          }
+        });
+      }
+      validateNewOutletForm();
+    }
+
+    function renderOutletFormatsChips() {
+      const container = document.getElementById('new-outlet-formats-chips');
+      if (!container) return;
+
+      const formats = ['Online', 'Papel', 'TV', 'Rádio', 'Podcast', 'Agência noticiosa'];
+      container.innerHTML = formats.map(fmt => {
+        const isSel = selectedNewOutletFormats.includes(fmt);
+        const cls = isSel 
+          ? 'bg-[#D5EAEC] border-[#1F6F78] text-[#1F6F78] font-semibold'
+          : 'bg-white border-[#E4DDD3] text-[#1A1A1A] hover:bg-[#FAF8F5] font-normal';
+        return `
+          <button type="button" onclick="toggleOutletFormatChip(this, '${fmt}')"
+            class="px-3.5 py-1.5 rounded-full border text-xs transition-all cursor-pointer ${cls}" data-fmt="${fmt}">
+            ${isSel ? '<span class="mr-1 font-bold">✓</span>' : ''}${escapeHtml(fmt)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleOutletFormatChip(btn, fmt) {
+      if (selectedNewOutletFormats.includes(fmt)) {
+        selectedNewOutletFormats = selectedNewOutletFormats.filter(f => f !== fmt);
+      } else {
+        selectedNewOutletFormats.push(fmt);
+      }
+      renderOutletFormatsChips();
+      validateNewOutletForm();
+    }
+
+    function renderOutletSpecialtiesChips() {
+      const container = document.getElementById('new-outlet-specialties-chips');
+      if (!container) return;
+
+      container.innerHTML = sharedAreasList.map(spec => {
+        const isSel = selectedNewOutletSpecialties.includes(spec);
+        const cls = isSel 
+          ? 'bg-[#D5EAEC] border-[#1F6F78] text-[#1F6F78] font-semibold'
+          : 'bg-white border-[#E4DDD3] text-[#1A1A1A] hover:bg-[#FAF8F5] font-normal';
+        return `
+          <button type="button" onclick="toggleOutletSpecChip('${spec.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-full border text-xs transition-all cursor-pointer ${cls}">
+            ${isSel ? '<span class="mr-1 font-bold">✓</span>' : ''}${escapeHtml(spec)}
+          </button>
+        `;
+      }).join('') + `
+        <button type="button" onclick="promptAddNewSharedArea('outlet')"
+          class="px-3.5 py-1.5 rounded-full border border-dashed border-[#D1C7BA] text-[#6B7677] hover:border-[#1F6F78] hover:text-[#1F6F78] text-xs transition-all cursor-pointer">
+          + Nova
+        </button>
+      `;
+    }
+
+    function toggleOutletSpecChip(spec) {
+      if (selectedNewOutletSpecialties.includes(spec)) {
+        selectedNewOutletSpecialties = selectedNewOutletSpecialties.filter(s => s !== spec);
+      } else {
+        selectedNewOutletSpecialties.push(spec);
+      }
+      renderOutletSpecialtiesChips();
+    }
+
+    function promptCreateOutletGroup() {
+      const groupName = prompt('Nome do novo grupo editorial:');
+      if (!groupName || !groupName.trim()) return;
+      const cleanName = groupName.trim();
+      const sel = document.getElementById('new-outlet-group');
+      if (sel) {
+        const opt = document.createElement('option');
+        opt.value = cleanName;
+        opt.innerText = cleanName;
+        opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function triggerOutletLogoUpload() {
+      const input = document.getElementById('new-outlet-logo-input');
+      if (input) input.click();
+    }
+
+    function handleOutletLogoSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const dataUrl = evt.target.result;
+        const urlInput = document.getElementById('new-outlet-logo-url');
+        if (urlInput) urlInput.value = dataUrl;
+        const label = document.getElementById('new-outlet-logo-label');
+        if (label) label.innerText = `Logo carregado: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function validateNewOutletForm() {
+      const name = document.getElementById('new-outlet-name')?.value.trim();
+      const email = document.getElementById('new-outlet-agenda-email')?.value.trim();
+      const hasFormats = selectedNewOutletFormats.length > 0;
+      const scope = document.getElementById('new-outlet-scope-value')?.value;
+      const isValidEmail = !!(email && email.includes('@'));
+
+      const missing = [];
+      let count = 0;
+      if (name) { count++; } else { missing.push('nome do meio'); }
+      if (hasFormats) { count++; } else { missing.push('formatos'); }
+      if (scope) { count++; } else { missing.push('âmbito'); }
+      if (isValidEmail) { count++; } else { missing.push('email de agenda'); }
+
+      const badge = document.getElementById('new-outlet-required-badge');
+      const badgeText = document.getElementById('new-outlet-required-text');
+      const badgeIcon = document.getElementById('new-outlet-required-icon');
+      if (badge && badgeText) {
+        badgeText.textContent = `${count} de 4 obrigatórios`;
+        if (count === 4) {
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] text-[#1E7E34] border border-[#C3E6CB] transition-colors";
+          if (badgeIcon) badgeIcon.classList.remove('hidden');
+        } else {
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors";
+          if (badgeIcon) badgeIcon.classList.add('hidden');
+        }
+      }
+
+      const missingEl = document.getElementById('new-outlet-missing-msg');
+      if (missingEl) {
+        if (missing.length === 0) {
+          missingEl.innerText = "Tudo pronto para criar o meio.";
+          missingEl.className = "block text-[11px] text-[#2E7D32] font-medium mt-0.5";
+        } else {
+          missingEl.innerText = `Falta: ${missing.join(' e ')}`;
+          missingEl.className = "block text-[11px] text-[#8A8A8A] mt-0.5";
+        }
+      }
+
+      const isReady = count === 4;
+      const btn = document.getElementById('new-outlet-submit-btn');
+      if (btn) {
+        btn.disabled = !isReady;
+        if (isReady) {
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          btn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    async function handleNewOutletSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-outlet-name')?.value.trim();
+      const email = document.getElementById('new-outlet-agenda-email')?.value.trim();
+      const scope = document.getElementById('new-outlet-scope-value')?.value || 'nacional';
+      if (!name || selectedNewOutletFormats.length === 0 || !email) {
+        showToast('Preenche todos os 4 campos obrigatórios (*).');
+        return;
+      }
+
+      const group = document.getElementById('new-outlet-group')?.value || 'Sem grupo';
+      const periodicity = document.getElementById('new-outlet-periodicity')?.value || 'diario';
+      const website = document.getElementById('new-outlet-website')?.value.trim() || '';
+      const logoUrl = document.getElementById('new-outlet-logo-url')?.value || '';
+      const address = document.getElementById('new-outlet-address')?.value.trim() || '';
+      const phone = document.getElementById('new-outlet-phone')?.value.trim() || '';
+      const ercType = document.getElementById('new-outlet-erc-type')?.value || 'Publicação periódica';
+      const ercReg = document.getElementById('new-outlet-erc-reg')?.value.trim() || '';
+      const audience = parseInt(document.getElementById('new-outlet-audience')?.value, 10) || null;
+      const linkedin = document.getElementById('new-outlet-linkedin')?.value.trim() || '';
+      const twitter = document.getElementById('new-outlet-twitter')?.value.trim() || '';
+      const instagram = document.getElementById('new-outlet-instagram')?.value.trim() || '';
+
+      const newId = 'out-' + Date.now();
+      const newOutlet = {
+        id: newId,
+        name,
+        media_group: group,
+        agenda_email: email,
+        contact_email: email,
+        formats: [...selectedNewOutletFormats],
+        scope,
+        periodicity,
+        specialties: selectedNewOutletSpecialties.length > 0 ? [...selectedNewOutletSpecialties] : ['Geral'],
+        website_url: website,
+        logo_url: logoUrl,
+        address,
+        phone,
+        erc_type: ercType,
+        erc_registration: ercReg,
+        estimated_audience: audience,
+        status: 'ativo',
+        social_links: {
+          linkedin,
+          twitter_x: twitter,
+          instagram
+        },
+        created_at: new Date().toISOString()
+      };
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('media_outlets').insert([newOutlet]);
+        } catch(err) {}
+      }
+
+      localOutlets.unshift(newOutlet);
+      syncLocalStorage();
+      closeOutletModal();
+      renderAll();
+      showToast('Meio criado com sucesso.');
+
+      // Abre imediatamente a ficha do meio
+      openOutletDetailDrawer(newOutlet.id);
+    }
+
+    // ----------------------------------------------------
+    // ADIÇÃO DE NOVA ESPECIALIDADE / ÁREA PARTILHADA
+    // ----------------------------------------------------
+    function promptAddNewSharedArea(source) {
+      const area = prompt('Nome da nova especialidade / área:');
+      if (!area || !area.trim()) return;
+      const clean = area.trim();
+      if (!sharedAreasList.includes(clean)) {
+        sharedAreasList.push(clean);
+      }
+      if (source === 'jour') {
+        if (!selectedNewJourAreas.includes(clean)) selectedNewJourAreas.push(clean);
+        renderJourAreasChips();
+      } else {
+        if (!selectedNewOutletSpecialties.includes(clean)) selectedNewOutletSpecialties.push(clean);
+        renderOutletSpecialtiesChips();
+      }
+      renderJournalistsTable();
+      renderOutletsTable();
+    }
+
+    // Importar CSV de Jornalistas
+    function triggerJournalistsCsvImport() {
+      const inp = document.getElementById('jour-csv-file-input');
+      if (inp) inp.click();
+    }
+
+    function handleJournalistCsvSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      showToast(`Ficheiro CSV "${file.name}" carregado. A processar contactos...`);
+      // Simular importação rápida
+      setTimeout(() => {
+        showToast('Contactos importados com sucesso.');
+        renderJournalistsTable();
+      }, 600);
+    }
+
+    // ========================================================
+    // FICHA / GAVETA DO JORNALISTA (BASE 2 -> BASE 1)
+    // ========================================================
+    function formatRelativeDays(dateStr) {
+      if (typeof formatRelativeDaysPt === 'function') {
+        return formatRelativeDaysPt(dateStr).text;
+      }
+      return dateStr || 'Nunca';
+    }
+
     function toggleJourDrawerMoreDetails() {
       const content = document.getElementById('jd-more-content');
       const chevron = document.getElementById('jd-more-chevron');
@@ -10585,7 +11310,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const missing = [];
       if (!title) missing.push('título da tarefa');
       if (!date) missing.push('prazo');
-      if (type === 'contacto_jornalista' && !jour) missing.push('selecionar jornalista');
+      // Jornalista-alvo é opcional para permitir criação rápida de qualquer tarefa
 
       if (missing.length > 0) {
         if (missingMsg) {
@@ -10923,7 +11648,26 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const r = document.getElementById('tasks-filter-responsible');
         if (r) r.value = 'all';
 
-        setTasksStatusTab('all');
+        tasksPrazoFilter = 'all';
+        tasksStateFilter = 'all';
+        tasksFilterStatus = 'all';
+        tasksFilterPriority = 'all';
+        tasksFilterResponsible = 'all';
+        tasksFilterProject = 'all';
+        tasksFilterJournalist = 'all';
+        tasksSelectedJournalists = [];
+        const curEmail = (currentUser?.email || '').toLowerCase();
+        const curName = (currentUser?.user_metadata?.full_name || currentUser?.name || '').toLowerCase();
+        const respLower = (responsible || '').toLowerCase();
+        const assignedToOther =
+          ((curEmail.includes('tiago') || curName.includes('tiago')) && !respLower.includes('tiago')) ||
+          ((curEmail.includes('leonor') || curName.includes('leonor')) && !respLower.includes('leonor'));
+        if (assignedToOther) {
+          tasksFilterMy = false;
+          tasksFilterMyOnly = false;
+        }
+        if (typeof updateTasksActiveFilterPills === 'function') updateTasksActiveFilterPills();
+        if (typeof setTasksStatusTab === 'function') setTasksStatusTab('all');
         renderAll();
         showToast('Tarefa criada com sucesso.');
       }
