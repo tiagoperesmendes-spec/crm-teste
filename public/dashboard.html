@@ -128,24 +128,24 @@
       --trans-normal: 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* FUNDO GLOBAL DINÂMICO COM ONDULAÇÃO CONTÍNUA DE CIMA PARA BAIXO */
+    /* FUNDO GLOBAL DINÂMICO COM ONDULAÇÃO CONTÍNUA E SUAVE DE CIMA PARA BAIXO */
     body {
       font-family: var(--font-body);
       color: var(--text-main);
       background-color: #F6F1EA;
       background-image: linear-gradient(
         180deg,
-        #CBE6E8 0%,
-        #F7E3D4 20%,
-        #FBF6EC 36%,
-        #D5EBDC 54%,
-        #D3DFF2 74%,
-        #F7E3D4 88%,
-        #CBE6E8 100%
+        #D7ECEE 0%,
+        #F8E9DC 16.6%,
+        #FBF6EC 33.3%,
+        #DDEFE2 50%,
+        #DCE5F4 66.6%,
+        #F8E9DC 83.3%,
+        #D7ECEE 100%
       );
-      background-size: 100% 300%;
+      background-size: 100% 200%;
       background-attachment: fixed;
-      animation: modoGradientFlowDown 9s linear infinite;
+      animation: modoGradientFlowDown 24s linear infinite;
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
@@ -158,35 +158,41 @@
       content: "";
       position: fixed;
       top: -100vh;
-      left: -25vw;
-      width: 150vw;
-      height: 300vh;
+      left: -20vw;
+      width: 140vw;
+      height: 200vh;
       z-index: -1;
       pointer-events: none;
       will-change: transform;
     }
 
+    /* Camada A: padrão repetido de forma idêntica na metade superior (0-50%) e inferior (50-100%) para loop 100% contínuo sem cortes */
     body::before {
       background-image:
-        radial-gradient(ellipse 60% 13% at 22% 14%, rgba(110, 184, 190, 0.85) 0%, rgba(110, 184, 190, 0) 70%),
-        radial-gradient(ellipse 58% 12% at 78% 28%, rgba(245, 199, 169, 0.88) 0%, rgba(245, 199, 169, 0) 70%),
-        radial-gradient(ellipse 62% 13% at 30% 44%, rgba(163, 214, 179, 0.82) 0%, rgba(163, 214, 179, 0) 70%),
-        radial-gradient(ellipse 60% 13% at 76% 58%, rgba(147, 180, 221, 0.85) 0%, rgba(147, 180, 221, 0) 70%),
-        radial-gradient(ellipse 60% 13% at 22% 74%, rgba(110, 184, 190, 0.85) 0%, rgba(110, 184, 190, 0) 70%),
-        radial-gradient(ellipse 58% 12% at 78% 88%, rgba(245, 199, 169, 0.88) 0%, rgba(245, 199, 169, 0) 70%);
-      filter: blur(22px);
-      animation: modoWaveCascadeA 8s ease-in-out infinite;
+        radial-gradient(ellipse 64% 18% at 24% 12%, rgba(130, 194, 199, 0.72) 0%, rgba(130, 194, 199, 0) 72%),
+        radial-gradient(ellipse 62% 18% at 76% 25%, rgba(246, 208, 184, 0.76) 0%, rgba(246, 208, 184, 0) 72%),
+        radial-gradient(ellipse 64% 18% at 32% 38%, rgba(180, 222, 193, 0.68) 0%, rgba(180, 222, 193, 0) 72%),
+        radial-gradient(ellipse 62% 18% at 74% 50%, rgba(162, 188, 224, 0.72) 0%, rgba(162, 188, 224, 0) 72%),
+        radial-gradient(ellipse 64% 18% at 24% 62%, rgba(130, 194, 199, 0.72) 0%, rgba(130, 194, 199, 0) 72%),
+        radial-gradient(ellipse 62% 18% at 76% 75%, rgba(246, 208, 184, 0.76) 0%, rgba(246, 208, 184, 0) 72%),
+        radial-gradient(ellipse 64% 18% at 32% 88%, rgba(180, 222, 193, 0.68) 0%, rgba(180, 222, 193, 0) 72%),
+        radial-gradient(ellipse 62% 18% at 74% 100%, rgba(162, 188, 224, 0.72) 0%, rgba(162, 188, 224, 0) 72%),
+        radial-gradient(ellipse 62% 18% at 74% 0%, rgba(162, 188, 224, 0.72) 0%, rgba(162, 188, 224, 0) 72%);
+      filter: blur(44px);
+      animation: modoWaveCascadeA 20s linear infinite;
     }
 
+    /* Camada B: contra-ondulação ainda mais suave e lenta */
     body::after {
       background-image:
-        radial-gradient(ellipse 52% 11% at 72% 10%, rgba(110, 184, 190, 0.65) 0%, rgba(110, 184, 190, 0) 68%),
-        radial-gradient(ellipse 55% 11% at 24% 34%, rgba(245, 199, 169, 0.72) 0%, rgba(245, 199, 169, 0) 68%),
-        radial-gradient(ellipse 54% 12% at 70% 54%, rgba(163, 214, 179, 0.70) 0%, rgba(163, 214, 179, 0) 68%),
-        radial-gradient(ellipse 56% 12% at 28% 76%, rgba(147, 180, 221, 0.72) 0%, rgba(147, 180, 221, 0) 68%),
-        radial-gradient(ellipse 52% 11% at 72% 92%, rgba(110, 184, 190, 0.65) 0%, rgba(110, 184, 190, 0) 68%);
-      filter: blur(28px);
-      animation: modoWaveCascadeB 11s ease-in-out infinite;
+        radial-gradient(ellipse 58% 17% at 72% 10%, rgba(130, 194, 199, 0.55) 0%, rgba(130, 194, 199, 0) 74%),
+        radial-gradient(ellipse 60% 17% at 26% 26%, rgba(246, 208, 184, 0.60) 0%, rgba(246, 208, 184, 0) 74%),
+        radial-gradient(ellipse 58% 17% at 68% 40%, rgba(180, 222, 193, 0.56) 0%, rgba(180, 222, 193, 0) 74%),
+        radial-gradient(ellipse 58% 17% at 72% 60%, rgba(130, 194, 199, 0.55) 0%, rgba(130, 194, 199, 0) 74%),
+        radial-gradient(ellipse 60% 17% at 26% 76%, rgba(246, 208, 184, 0.60) 0%, rgba(246, 208, 184, 0) 74%),
+        radial-gradient(ellipse 58% 17% at 68% 90%, rgba(180, 222, 193, 0.56) 0%, rgba(180, 222, 193, 0) 74%);
+      filter: blur(56px);
+      animation: modoWaveCascadeB 28s linear infinite;
     }
 
     @keyframes modoGradientFlowDown {
@@ -200,34 +206,37 @@
 
     @keyframes modoWaveCascadeA {
       0% {
-        transform: translate3d(-10vw, -22vh, 0) skewY(-2deg) scale(1.03);
+        transform: translate3d(0vw, 0vh, 0);
       }
       25% {
-        transform: translate3d(10vw, 0vh, 0) skewY(2.5deg) scale(1.06);
+        transform: translate3d(5vw, 25vh, 0);
       }
       50% {
-        transform: translate3d(-9vw, 24vh, 0) skewY(-2.5deg) scale(1.04);
+        transform: translate3d(0vw, 50vh, 0);
       }
       75% {
-        transform: translate3d(11vw, 44vh, 0) skewY(2deg) scale(1.06);
+        transform: translate3d(-5vw, 75vh, 0);
       }
       100% {
-        transform: translate3d(-10vw, -22vh, 0) skewY(-2deg) scale(1.03);
+        transform: translate3d(0vw, 100vh, 0);
       }
     }
 
     @keyframes modoWaveCascadeB {
       0% {
-        transform: translate3d(11vw, -26vh, 0) skewY(2.5deg) scale(1.05);
+        transform: translate3d(0vw, 0vh, 0);
       }
-      33% {
-        transform: translate3d(-11vw, 10vh, 0) skewY(-3deg) scale(1.08);
+      25% {
+        transform: translate3d(-6vw, 25vh, 0);
       }
-      66% {
-        transform: translate3d(10vw, 42vh, 0) skewY(2.5deg) scale(1.04);
+      50% {
+        transform: translate3d(0vw, 50vh, 0);
+      }
+      75% {
+        transform: translate3d(6vw, 75vh, 0);
       }
       100% {
-        transform: translate3d(11vw, -26vh, 0) skewY(2.5deg) scale(1.05);
+        transform: translate3d(0vw, 100vh, 0);
       }
     }
 
