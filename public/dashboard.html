@@ -2014,6 +2014,13 @@
           <!-- Ações à Direita -->
           <div class="flex items-center gap-2.5 flex-wrap self-start sm:self-auto shrink-0">
             <div id="proj-detail-approval-action"></div>
+            <button type="button" id="proj-detail-edit-btn" onclick="openEditProjectModal(activeProjectId)"
+              class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] transition-all cursor-pointer inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#5C554E]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+              </svg>
+              <span>Editar projeto</span>
+            </button>
             <button onclick="openNewContactForCurrentProject()"
               class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] transition-all cursor-pointer">
               <span>Registar contacto</span>
@@ -11220,8 +11227,14 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
                       </div>
                       <span class="font-bold text-[#1A1A1A] text-xs w-8 text-right">${pct}%</span>
                     </div>
-                    <div class="shrink-0" onclick="event.stopPropagation()">
+                    <div class="shrink-0 flex items-center gap-1.5" onclick="event.stopPropagation()">
                       ${getProjectApprovalActionHtml(proj, true)}
+                      <button type="button" onclick="openEditProjectModal('${proj.id}')" title="Editar projeto"
+                        class="p-1.5 rounded-lg text-[#8A8A8A] hover:text-[#1F6F78] hover:bg-[#FAF8F5] transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </td>
@@ -13279,11 +13292,23 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
     }
 
+    let editingProjectId = null;
+
     function openProjectModal() {
       if (!currentUserPermissions()?.canCreateProjects) {
         showToast('Acesso Restrito: A criação de projetos é reservada à Direção de RP.');
         return;
       }
+
+      editingProjectId = null;
+
+      // Repor títulos do modal para criação
+      const titleEl = document.querySelector('#modal-new-project h2');
+      if (titleEl) titleEl.innerText = 'Novo projeto';
+      const subtitleEl = document.querySelector('#modal-new-project p');
+      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 5 campos para começar. O resto podes preencher depois.';
+      const submitBtn = document.getElementById('btn-submit-new-project');
+      if (submitBtn) submitBtn.innerText = 'Criar projeto';
 
       // Resetar formulário
       const form = document.getElementById('form-new-project');
@@ -13300,7 +13325,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
       // Responsável e equipa
       const user = currentUser;
-      const defaultResp = user?.name || 'Tiago Mendes';
+      const defaultResp = user?.user_metadata?.full_name || user?.name || 'Tiago Mendes';
       const respSelect = document.getElementById('project-responsible');
       if (respSelect) respSelect.value = defaultResp;
 
@@ -13318,9 +13343,67 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       document.getElementById('modal-new-project').classList.add('flex');
     }
 
+    function openEditProjectModal(id) {
+      if (currentUserPermissions()?.isReadOnly) {
+        showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
+        return;
+      }
+
+      const proj = (localProjects || []).find(p => p.id === id);
+      if (!proj) return;
+
+      editingProjectId = proj.id;
+
+      // Atualizar títulos do modal para edição
+      const titleEl = document.querySelector('#modal-new-project h2');
+      if (titleEl) titleEl.innerText = 'Editar projeto';
+      const subtitleEl = document.querySelector('#modal-new-project p');
+      if (subtitleEl) subtitleEl.innerText = 'Atualiza os dados do projeto e guarda as alterações.';
+      const submitBtn = document.getElementById('btn-submit-new-project');
+      if (submitBtn) submitBtn.innerText = 'Guardar alterações';
+
+      const form = document.getElementById('form-new-project');
+      if (form) form.reset();
+
+      const setVal = (elId, val) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = val || '';
+      };
+
+      setVal('project-name', proj.name);
+      setVal('project-client', proj.client || proj.client_or_brand);
+      setVal('project-type', (proj.type || 'campanha').toLowerCase());
+      setVal('project-deadline', proj.deadline ? String(proj.deadline).split('T')[0] : '');
+      setVal('project-start-date', proj.start_date ? String(proj.start_date).split('T')[0] : '');
+      setVal('project-responsible', proj.responsible || proj.manager || proj.manager_name || 'Tiago Mendes');
+      setVal('project-objective', proj.objective || proj.description || '');
+
+      // Links
+      const docs = proj.links_documents || [];
+      const briefingDoc = docs.find(d => d.type === 'briefing');
+      const folderDoc = docs.find(d => d.type === 'pasta');
+      setVal('project-link-briefing', briefingDoc ? briefingDoc.url : '');
+      setVal('project-link-folder', folderDoc ? folderDoc.url : '');
+
+      setNewProjectPriority(proj.priority || 'media');
+
+      const teamList = proj.team || proj.team_members || [proj.responsible || proj.manager || 'Tiago Mendes'];
+      modalSelectedTeam = [...teamList];
+      renderTeamChips();
+
+      modalSelectedJourIds = Array.isArray(proj.target_journalist_ids) ? [...proj.target_journalist_ids] : [];
+      renderSelectedJournalistChips();
+
+      checkNewProjectFormValidity();
+
+      document.getElementById('modal-new-project').classList.remove('hidden');
+      document.getElementById('modal-new-project').classList.add('flex');
+    }
+
     function closeProjectModal() {
       document.getElementById('modal-new-project').classList.add('hidden');
       document.getElementById('modal-new-project').classList.remove('flex');
+      editingProjectId = null;
     }
 
     async function handleNewProjectSubmit(e) {
@@ -13328,7 +13411,6 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const name = document.getElementById('project-name').value.trim();
       const client = document.getElementById('project-client').value.trim() || 'Institucional';
       const type = document.getElementById('project-type').value;
-      const status = 'em_preparacao'; // Estado inicial fixo por especificação
       const priority = document.getElementById('project-priority').value || 'media';
       const start_date = document.getElementById('project-start-date').value || new Date().toISOString().split('T')[0];
       const deadline = document.getElementById('project-deadline').value;
@@ -13370,6 +13452,49 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (linkBriefing) links_documents.push({ label: 'Briefing Executivo', url: linkBriefing, type: 'briefing' });
       if (linkFolder) links_documents.push({ label: 'Pasta Partilhada', url: linkFolder, type: 'pasta' });
 
+      if (editingProjectId) {
+        const proj = (localProjects || []).find(p => p.id === editingProjectId);
+        if (proj) {
+          proj.name = name;
+          proj.client = client;
+          proj.client_or_brand = client;
+          proj.type = type;
+          proj.priority = priority;
+          proj.start_date = start_date;
+          proj.deadline = deadline;
+          proj.responsible = responsible;
+          proj.manager = responsible;
+          proj.manager_name = responsible;
+          proj.team = team;
+          proj.team_members = team;
+          proj.objective = objective;
+          proj.description = objective;
+          proj.target_journalist_ids = target_journalist_ids;
+          proj.target_journalists = target_journalists;
+          proj.target_outlets = target_outlets;
+          proj.links_documents = links_documents;
+          proj.updated_at = new Date().toISOString();
+
+          if (supabaseClient) {
+            try {
+              await supabaseClient.from('projects').update({
+                name, client, type, priority, start_date, deadline, responsible,
+                objective, updated_at: proj.updated_at
+              }).eq('id', proj.id);
+            } catch (err) { }
+          }
+        }
+
+        const editedId = editingProjectId;
+        syncLocalStorage();
+        closeProjectModal();
+        renderAll();
+        if (activeProjectId === editedId) renderProjectDetail();
+        showToast('Projeto atualizado com sucesso.');
+        return;
+      }
+
+      const status = 'em_preparacao'; // Estado inicial fixo por especificação
       const newProj = {
         id: 'proj-' + Date.now(),
         name,
@@ -13415,7 +13540,6 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       // Abre imediatamente a ficha do projeto criado
       openProjectDetail(newProj.id);
     }
-
     // [openTaskModal and closeTaskModal defined in unified tasks module]
 
     // ========================================================
@@ -15330,7 +15454,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         if (isProjOverdue) {
           overduePill.classList.remove('hidden');
           const dInfo = getProjectDeliveryInfo(proj.deadline, proj.status);
-          overduePill.textContent = `Atrasado ${dInfo.relativeText}`;
+          overduePill.textContent = dInfo.relativeText.toLowerCase().startsWith('atrasad') ? (dInfo.relativeText.charAt(0).toUpperCase() + dInfo.relativeText.slice(1)) : `Atrasado ${dInfo.relativeText}`;
         } else {
           overduePill.classList.add('hidden');
         }
