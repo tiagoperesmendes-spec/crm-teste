@@ -2012,7 +2012,8 @@
           </div>
 
           <!-- Ações à Direita -->
-          <div class="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          <div class="flex items-center gap-2.5 flex-wrap self-start sm:self-auto shrink-0">
+            <div id="proj-detail-approval-action"></div>
             <button onclick="openNewContactForCurrentProject()"
               class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] transition-all cursor-pointer">
               <span>Registar contacto</span>
@@ -11154,6 +11155,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
             // Formatação do Estado (ponto + texto Linear)
             let statusHtml = '';
+            const approvedTag = proj.approved ? ' <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#166534] bg-[#DCFCE7] px-2 py-0.5 rounded-full ml-1.5">✓ Aprovado</span>' : '';
             if (proj.status === 'em_curso' || proj.status === 'in_progress') {
               statusHtml = '<span class="inline-flex items-center gap-1.5 text-xs text-[#92400E] font-medium"><span class="w-2 h-2 rounded-full border border-amber-500 bg-amber-400"></span><span>Em curso</span></span>';
             } else if (proj.status === 'aguarda_aprovacao') {
@@ -11195,7 +11197,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
                 <!-- 2. ESTADO -->
                 <td class="py-3.5 px-4 whitespace-nowrap">
-                  ${statusHtml}
+                  <div class="flex items-center flex-wrap gap-1">${statusHtml}${approvedTag}</div>
                 </td>
 
                 <!-- 3. ENTREGA -->
@@ -11209,13 +11211,18 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
                   <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] ${avatarBg}" title="${manager}">${userAvatar.initials}</span>
                 </td>
 
-                <!-- 5. PROGRESSO -->
+                <!-- 5. PROGRESSO & APROVAÇÃO -->
                 <td class="py-3.5 px-4 whitespace-nowrap">
-                  <div class="flex items-center gap-3">
-                    <div class="w-24 sm:w-28 h-1.5 bg-[#E4DDD3]/60 rounded-full overflow-hidden">
-                      <div class="h-full ${barColor} rounded-full" style="width: ${pct}%;"></div>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-20 sm:w-24 h-1.5 bg-[#E4DDD3]/60 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                      </div>
+                      <span class="font-bold text-[#1A1A1A] text-xs w-8 text-right">${pct}%</span>
                     </div>
-                    <span class="text-xs font-bold text-[#1A1A1A] min-w-[32px]">${pct}%</span>
+                    <div class="shrink-0" onclick="event.stopPropagation()">
+                      ${getProjectApprovalActionHtml(proj, true)}
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -15127,6 +15134,138 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       });
     }
 
+    function isCurrentUserDirector() {
+      const email = (currentUser?.email || '').toLowerCase().trim();
+      const role = currentUser?.user_metadata?.role || '';
+      return role === 'director' || email === 'tiagoperesmendes@gmail.com';
+    }
+
+    function getProjectApprovalActionHtml(proj, compact = false) {
+      if (!proj) return '';
+      const isDir = isCurrentUserDirector();
+      const isCompleted = proj.status === 'concluido' || proj.status === 'completed';
+      const isPending = proj.status === 'aguarda_aprovacao';
+
+      if (isDir) {
+        if (isPending) {
+          return `
+            <button type="button" onclick="approveProject('${proj.id}')"
+              class="${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-full font-semibold bg-[#166534] text-white hover:bg-[#14532D] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              <span>${compact ? 'Aprovar' : 'Aprovar projeto'}</span>
+            </button>
+          `;
+        }
+        if (!compact && !proj.approved && !isCompleted) {
+          return `
+            <button type="button" onclick="approveProject('${proj.id}')"
+              class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#E8F5E9] text-[#166534] border border-[#BBF7D0] hover:bg-[#DCFCE7] transition-all cursor-pointer inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              <span>Aprovar projeto</span>
+            </button>
+          `;
+        }
+        if (!compact && proj.approved) {
+          return `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#166534]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              <span>Aprovado</span>
+            </span>
+          `;
+        }
+        return '';
+      } else {
+        // Outros acessos (Técnico de Comunicação / outros utilizadores): pedir aprovação
+        if (isPending) {
+          return `
+            <span class="${compact ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-full font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] inline-flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span>
+              <span>${compact ? 'Aprovação pedida' : 'A aguardar aprovação'}</span>
+            </span>
+          `;
+        }
+        if (proj.approved) {
+          return !compact ? `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#166534]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              <span>Aprovado pela Direção</span>
+            </span>
+          ` : '';
+        }
+        if (!isCompleted) {
+          return `
+            <button type="button" onclick="requestProjectApproval('${proj.id}')"
+              class="${compact ? 'px-2.5 py-1 text-[11px]' : 'px-3.5 py-2 text-xs'} rounded-full font-semibold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] hover:bg-[#DBEAFE] transition-all cursor-pointer inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>Pedir aprovação</span>
+            </button>
+          `;
+        }
+        return '';
+      }
+    }
+
+    async function requestProjectApproval(id) {
+      const proj = (localProjects || []).find(p => p.id === id);
+      if (!proj) return;
+
+      const requester = currentUser?.user_metadata?.full_name || currentUser?.name || currentUser?.email || 'Equipa';
+      proj.status = 'aguarda_aprovacao';
+      proj.approved = false;
+      proj.approval_requested_by = requester;
+      proj.approval_requested_at = new Date().toISOString();
+      proj.updated_at = new Date().toISOString();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('projects').update({
+            status: 'aguarda_aprovacao',
+            updated_at: proj.updated_at
+          }).eq('id', proj.id);
+        } catch (err) { }
+      }
+
+      syncLocalStorage();
+      renderFullProjects();
+      if (activeProjectId === proj.id) renderProjectDetail();
+      if (typeof renderDashboard === 'function') renderDashboard();
+      showToast(`Pedido de aprovação enviado para "${proj.name}".`);
+    }
+
+    async function approveProject(id) {
+      if (!isCurrentUserDirector()) {
+        showToast('Apenas o Diretor(a) de Comunicação pode aprovar projetos.');
+        return;
+      }
+
+      const proj = (localProjects || []).find(p => p.id === id);
+      if (!proj) return;
+
+      const approver = currentUser?.user_metadata?.full_name || currentUser?.name || 'Tiago Mendes';
+      const projTasks = (localTasks || []).filter(t => (t.project_id && t.project_id === proj.id) || (t.project_name && t.project_name === proj.name));
+      const allDone = projTasks.length > 0 && projTasks.every(t => t.status === 'concluida' || t.status === 'completed');
+
+      proj.approved = true;
+      proj.approved_by = approver;
+      proj.approved_at = new Date().toISOString();
+      proj.status = allDone ? 'concluido' : 'em_curso';
+      proj.updated_at = new Date().toISOString();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('projects').update({
+            status: proj.status,
+            updated_at: proj.updated_at
+          }).eq('id', proj.id);
+        } catch (err) { }
+      }
+
+      syncLocalStorage();
+      renderFullProjects();
+      if (activeProjectId === proj.id) renderProjectDetail();
+      if (typeof renderDashboard === 'function') renderDashboard();
+      showToast(`Projeto "${proj.name}" aprovado com sucesso.`);
+    }
     function renderProjectDetail() {
       if (!localProjects || localProjects.length === 0) {
         localProjects = (typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined' && Array.isArray(DEFAULT_SAMPLE_PROJECTS))
@@ -15177,6 +15316,12 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         } else {
           statusPill.innerHTML = `<span>${proj.status}</span>`;
         }
+      }
+
+      // Botão de Aprovação / Pedir Aprovação conforme perfil
+      const approvalSlot = document.getElementById('proj-detail-approval-action');
+      if (approvalSlot) {
+        approvalSlot.innerHTML = getProjectApprovalActionHtml(proj, false);
       }
 
       // Overdue Pill
