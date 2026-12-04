@@ -2879,7 +2879,12 @@
           <span>Jornalistas</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-2">
+          <button id="jd-btn-edit-top" onclick="openEditJournalistModal(currentDrawerJournalistId)" type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] hover:text-[#1F6F78] transition-all cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            <span>Editar ficha</span>
+          </button>
           <button onclick="toggleJournalistDrawerExpand()" type="button" class="text-[#6B7677] hover:text-[#1A1A1A] p-1.5 rounded-lg hover:bg-[#F2EFE9] transition-colors cursor-pointer" title="Expandir largura" aria-label="Expandir">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
           </button>
@@ -3727,7 +3732,7 @@
   <!-- ======================================================== -->
     <!-- MODAL: NOVO JORNALISTA (REDESENHADO - HIERARQUIA LINEAR) -->
   <div id="modal-new-journalist"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
     <div
       class="bg-white w-full max-w-[720px] rounded-[24px] border border-[#E4DDD3] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
       
@@ -4862,6 +4867,8 @@
           setVisibility(el, perms.canDeleteRecords);
         });
 
+        const jdEditBtn = document.getElementById('jd-btn-edit-top');
+        setVisibility(jdEditBtn, !isViewer);
         const jdDeleteBtn = document.getElementById('jd-btn-delete');
         setVisibility(jdDeleteBtn, perms.canDeleteRecords);
         const odDeleteBtn = document.getElementById('od-btn-delete');
@@ -8845,11 +8852,21 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
     // ----------------------------------------------------
     // MODAL NOVO JORNALISTA
     // ----------------------------------------------------
+    let editingJournalistId = null;
+
     function openJournalistModal() {
       if (currentUserPermissions()?.isReadOnly) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         return;
       }
+
+      editingJournalistId = null;
+      const h3 = document.querySelector('#modal-new-journalist h3');
+      if (h3) h3.innerText = 'Novo jornalista';
+      const sub = document.querySelector('#modal-new-journalist p');
+      if (sub) sub.innerText = 'Só precisas de 3 campos para começar. O resto podes preencher depois.';
+      const submitBtn = document.getElementById('new-jour-submit-btn');
+      if (submitBtn) submitBtn.innerText = 'Criar jornalista';
 
       const form = document.getElementById('form-new-journalist');
       if (form) form.reset();
@@ -8875,6 +8892,75 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
     }
 
+    function openEditJournalistModal(journalistId) {
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      if (isViewer || currentUserPermissions()?.isReadOnly) {
+        showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
+        return;
+      }
+
+      let j = (localJournalists || []).find(item => item.id === journalistId);
+      if (!j && typeof DEFAULT_SAMPLE_JOURNALISTS !== 'undefined') {
+        j = DEFAULT_SAMPLE_JOURNALISTS.find(item => item.id === journalistId);
+      }
+      if (!j) return;
+
+      editingJournalistId = j.id;
+
+      const h3 = document.querySelector('#modal-new-journalist h3');
+      if (h3) h3.innerText = 'Editar jornalista';
+      const sub = document.querySelector('#modal-new-journalist p');
+      if (sub) sub.innerText = 'Atualiza os dados da ficha do jornalista e guarda as alterações.';
+      const submitBtn = document.getElementById('new-jour-submit-btn');
+      if (submitBtn) submitBtn.innerText = 'Guardar alterações';
+
+      const form = document.getElementById('form-new-journalist');
+      if (form) form.reset();
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+
+      setVal('new-jour-name', j.name);
+      const primaryEmail = (j.emails && j.emails[0]) || j.contact_email || '';
+      setVal('new-jour-email', primaryEmail);
+      const primaryPhone = (j.phones && j.phones[0]) || j.contact_phone || '';
+      setVal('new-jour-phone', primaryPhone);
+      setVal('new-jour-role', j.role_title || '');
+      setJourPref(j.contact_preference || 'email');
+
+      const outlets = (Array.isArray(j.outlet_names) && j.outlet_names.length > 0)
+        ? [...j.outlet_names]
+        : (j.outlet_name ? [j.outlet_name] : []);
+      selectedNewJourOutlets = outlets;
+      renderJourSelectedOutlets();
+
+      const areas = (Array.isArray(j.intervention_areas) && j.intervention_areas.length > 0)
+        ? [...j.intervention_areas]
+        : (j.intervention_area ? [j.intervention_area] : []);
+      selectedNewJourAreas = areas;
+      renderJourAreasChips();
+
+      setVal('new-jour-linkedin', j.links?.linkedin || j.linkedin_url || '');
+      setVal('new-jour-twitter', j.links?.twitter_x || j.twitter_url || '');
+      setVal('new-jour-author', j.links?.author_page || j.author_page_url || '');
+      setVal('new-jour-status', j.status || 'ativo');
+      setVal('new-jour-origin', j.contact_origin || '');
+      const rgpdEl = document.getElementById('new-jour-rgpd');
+      if (rgpdEl) rgpdEl.checked = j.rgpd_consent !== false;
+      setVal('new-jour-rgpd-date', j.rgpd_consent_date ? String(j.rgpd_consent_date).split('T')[0] : '');
+      setVal('new-jour-notes', j.notes || '');
+
+      validateNewJourForm();
+
+      const modal = document.getElementById('modal-new-journalist');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
     function closeJournalistModal() {
       const modal = document.getElementById('modal-new-journalist');
       if (modal) {
@@ -8883,6 +8969,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
       const sugg = document.getElementById('new-jour-outlet-suggestions');
       if (sugg) sugg.classList.add('hidden');
+      editingJournalistId = null;
     }
 
     function toggleJourDetailsSection() {
@@ -8977,6 +9064,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (inp) inp.value = '';
       const sugg = document.getElementById('new-jour-outlet-suggestions');
       if (sugg) sugg.classList.add('hidden');
+      editingJournalistId = null;
       renderJourSelectedOutlets();
       validateNewJourForm();
     }
@@ -9076,6 +9164,63 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const rgpd = document.getElementById('new-jour-rgpd')?.checked ?? true;
       const rgpdDate = document.getElementById('new-jour-rgpd-date')?.value || new Date().toISOString().split('T')[0];
       const notes = document.getElementById('new-jour-notes')?.value.trim() || '';
+
+      if (editingJournalistId) {
+        const idx = (localJournalists || []).findIndex(item => item.id === editingJournalistId);
+        if (idx !== -1) {
+          const existing = localJournalists[idx];
+          existing.name = name;
+          existing.role_title = role;
+          existing.outlet_name = selectedNewJourOutlets[0] || 'Geral';
+          existing.outlet_names = [...selectedNewJourOutlets];
+          existing.emails = [email];
+          existing.contact_email = email;
+          existing.phones = phone ? [phone] : [];
+          existing.contact_phone = phone;
+          existing.contact_preference = pref;
+          existing.intervention_areas = selectedNewJourAreas.length > 0 ? [...selectedNewJourAreas] : ['Geral'];
+          existing.status = status;
+          existing.contact_origin = origin;
+          existing.rgpd_consent = rgpd;
+          existing.rgpd_consent_date = rgpdDate;
+          existing.notes = notes;
+          existing.links = {
+            linkedin,
+            twitter_x: twitter,
+            author_page: authorPage
+          };
+          existing.updated_at = new Date().toISOString();
+
+          if (supabaseClient) {
+            try {
+              await supabaseClient.from('journalists').update({
+                name,
+                role_title: role,
+                outlet_name: existing.outlet_name,
+                outlet_names: existing.outlet_names,
+                contact_email: email,
+                contact_phone: phone,
+                contact_preference: pref,
+                intervention_areas: existing.intervention_areas,
+                status,
+                contact_origin: origin,
+                rgpd_consent: rgpd,
+                rgpd_consent_date: rgpdDate,
+                notes,
+                updated_at: existing.updated_at
+              }).eq('id', existing.id);
+            } catch (err) { }
+          }
+        }
+
+        const editedId = editingJournalistId;
+        syncLocalStorage();
+        closeJournalistModal();
+        renderAll();
+        openJournalistDetailDrawer(editedId);
+        showToast('Ficha do jornalista atualizada com sucesso.');
+        return;
+      }
 
       const newId = 'jour-' + Date.now();
       const newJour = {
