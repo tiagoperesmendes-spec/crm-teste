@@ -2632,11 +2632,42 @@
           </div>
         </div>
 
-        <!-- Separadores do Projeto em formato pill (Resumo, Tarefas, Jornalistas-alvo, Meios) -->
-        <div class="flex items-center gap-2 border-b border-[#E4DDD3]/60 pb-3 text-xs">
+        <!-- Faixa contextual quando o projeto aguarda aprovação (acesso direto aos documentos para revisão no site) -->
+        <div id="proj-detail-approval-banner" class="hidden p-4 rounded-2xl bg-[#EFF6FF]/90 border border-[#BFDBFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#1E3A8A]">Projeto a aguardar aprovação da Direção</div>
+              <p id="proj-detail-approval-banner-desc" class="text-xs text-[#3B5998] mt-0.5">Revê todos os documentos, pastas Drive e minutas deste projeto diretamente no site antes de aprovar.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button type="button" onclick="openFirstProjectDocOrTab()"
+              class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-[#1D4ED8] border border-[#BFDBFE] hover:border-[#1D4ED8] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <span id="proj-detail-approval-banner-btn-label">Rever documentos no site</span>
+            </button>
+            <div id="proj-detail-banner-approve-slot"></div>
+          </div>
+        </div>
+
+        <!-- Separadores do Projeto em formato pill (Resumo, Documentos, Tarefas, Jornalistas-alvo, Meios) -->
+        <div class="flex items-center gap-2 border-b border-[#E4DDD3]/60 pb-3 text-xs flex-wrap">
           <button onclick="switchProjectDetailTab('overview')" id="proj-tab-btn-overview"
             class="px-4 py-2 rounded-full font-semibold bg-[#1C2526] text-white transition-all cursor-pointer shadow-xs">
             Resumo
+          </button>
+          <button onclick="switchProjectDetailTab('documents')" id="proj-tab-btn-documents"
+            class="px-4 py-2 rounded-full font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5">
+            <span>Documentos</span>
+            <span id="proj-detail-tab-documents-badge" class="text-[11px] text-[#8A8A8A]">0</span>
           </button>
           <button onclick="switchProjectDetailTab('tasks')" id="proj-tab-btn-tasks"
             class="px-4 py-2 rounded-full font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5">
@@ -2657,8 +2688,32 @@
 
         <!-- 1. Aba Resumo (Layout em 2 Colunas Exato) -->
         <div id="proj-tab-content-overview" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Coluna Esquerda (2 spans): Tarefas por concluir e Jornalistas a contactar -->
+          <!-- Coluna Esquerda (2 spans): Documentos & Materiais, Tarefas por concluir e Jornalistas a contactar -->
           <div class="lg:col-span-2 space-y-5">
+            <!-- Card Documentos & Materiais (acesso rápido + pré-visualização no site) -->
+            <div class="bg-white rounded-2xl border border-[#E4DDD3] p-4 sm:p-5 shadow-xs space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E4DDD3]/60">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-bold text-[#1A1A1A]">Documentos &amp; Materiais</h3>
+                  <span id="proj-overview-docs-count" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7F7] text-[#1F6F78]">0</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="openProjectAddDocModal()"
+                    class="text-xs text-[#1F6F78] hover:underline font-semibold cursor-pointer inline-flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Adicionar</span>
+                  </button>
+                  <button type="button" onclick="switchProjectDetailTab('documents')" class="text-xs text-[#6B7677] hover:text-[#1F6F78] font-medium flex items-center gap-1 cursor-pointer">
+                    <span>Ver todos</span>
+                    <span>›</span>
+                  </button>
+                </div>
+              </div>
+              <div id="proj-overview-documents-list" class="divide-y divide-[#E4DDD3]/60 text-xs">
+                <!-- Gerado dinamicamente -->
+              </div>
+            </div>
+
             <!-- Card Tarefas por concluir -->
             <div class="bg-white rounded-2xl border border-[#E4DDD3] p-4 sm:p-5 shadow-xs space-y-3">
               <div class="flex items-center justify-between pb-2 border-b border-[#E4DDD3]/60">
@@ -2766,6 +2821,45 @@
             <h3 class="text-xs font-bold text-[#1A1A1A] pb-3 border-b border-[#E4DDD3]/60 mb-3">Meios de Comunicação com Cobertura</h3>
             <div id="proj-detail-outlets-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <!-- Gerado dinamicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Aba Documentos & Materiais do Projeto -->
+        <div id="proj-tab-content-documents" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E4DDD3] p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#E4DDD3]/60">
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2A2B] font-title">Documentos &amp; Materiais do Projeto</h3>
+                <p class="text-xs text-[#6B7677] mt-0.5">Links Google Docs, pastas Google Drive, ficheiros PDF/imagens ou minutas internas — abre e revê tudo diretamente no site.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <button type="button" onclick="openProjectAddDocModal('link')"
+                  class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/15 hover:border-[#1F6F78] hover:text-[#1F6F78] transition-all cursor-pointer inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                  <span>Ligar Drive / Doc</span>
+                </button>
+                <button type="button" onclick="openProjectAddDocModal('file')"
+                  class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/15 hover:border-[#1F6F78] hover:text-[#1F6F78] transition-all cursor-pointer inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                  <span>Carregar ficheiro</span>
+                </button>
+                <button type="button" onclick="openProjectAddDocModal('note')"
+                  class="px-4 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white hover:bg-[#2C3839] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  <span>Novo documento</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Objetivo / Resumo do Projeto quando preenchido -->
+            <div id="proj-docs-objective-box" class="hidden p-4 rounded-xl bg-[#F8FAFA] border border-[#1F6F78]/15 space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#1F6F78]">Objetivo / Enquadramento</div>
+              <p id="proj-docs-objective-text" class="text-xs text-[#1F2A2B] leading-relaxed"></p>
+            </div>
+
+            <div id="proj-detail-documents-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <!-- Gerado dinamicamente por renderProjectDocuments() -->
             </div>
           </div>
         </div>
@@ -4815,6 +4909,180 @@
     </div>
   </div>
   <!-- ======================================================== -->
+  <!-- MODAL: ADICIONAR DOCUMENTO / LINK / FICHEIRO AO PROJETO  -->
+  <!-- ======================================================== -->
+  <div id="modal-project-add-doc"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[620px] overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h2 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Adicionar documento ao projeto</h2>
+          <p class="text-xs text-[#5B6668] mt-0.5">Anexa um link Google Docs / Drive, carrega um ficheiro ou cria uma minuta legível no site.</p>
+        </div>
+        <button type="button" onclick="closeProjectAddDocModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="form-project-add-doc" onsubmit="handleProjectAddDocSubmit(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
+        <!-- Tipo de fonte (Segmented control MODO) -->
+        <div>
+          <label class="block font-semibold text-[#1F2A2B] mb-2">Tipo de material</label>
+          <div class="modo-segmented">
+            <button type="button" id="proj-doc-mode-link" onclick="setProjectAddDocMode('link')"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer">
+              Link / Drive / Docs
+            </button>
+            <button type="button" id="proj-doc-mode-file" onclick="setProjectAddDocMode('file')"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">
+              Carregar ficheiro
+            </button>
+            <button type="button" id="proj-doc-mode-note" onclick="setProjectAddDocMode('note')"
+              class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">
+              Minuta / Texto
+            </button>
+          </div>
+          <input type="hidden" id="proj-doc-mode-input" value="link">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="proj-doc-title" class="block font-semibold text-[#1F2A2B] mb-1.5">Nome do documento <span class="text-[#C0392B]">*</span></label>
+            <input type="text" id="proj-doc-title" required placeholder="Ex.: Comunicado de Imprensa v2 ou Pasta Drive" class="modo-field">
+          </div>
+          <div>
+            <label for="proj-doc-category" class="block font-semibold text-[#1F2A2B] mb-1.5">Categoria</label>
+            <div class="relative">
+              <select id="proj-doc-category" class="modo-field modo-select">
+                <option value="comunicado">Comunicado</option>
+                <option value="briefing">Briefing</option>
+                <option value="pasta">Pasta Drive</option>
+                <option value="apresentacao">Apresentação</option>
+                <option value="doc" selected>Documento</option>
+                <option value="outro">Outro</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Painel 1: Link / Google Docs / Drive -->
+        <div id="proj-doc-panel-link" class="space-y-2.5">
+          <label for="proj-doc-url" class="block font-semibold text-[#1F2A2B]">URL do documento ou pasta <span class="text-[#C0392B]">*</span></label>
+          <input type="url" id="proj-doc-url" oninput="updateProjectDocUrlPreviewHint(this.value)"
+            placeholder="https://docs.google.com/document/d/... ou https://drive.google.com/drive/folders/..." class="modo-field">
+          <div id="proj-doc-url-hint" class="text-[11px] text-[#6B7677]">
+            Suporta Google Docs, Google Sheets, Google Slides, ficheiros e pastas Google Drive, Canva, Figma, Notion ou qualquer link web.
+          </div>
+        </div>
+
+        <!-- Painel 2: Carregar ficheiro -->
+        <div id="proj-doc-panel-file" class="hidden space-y-2.5">
+          <label class="block font-semibold text-[#1F2A2B]">Ficheiro do computador <span class="text-[#C0392B]">*</span></label>
+          <label for="proj-doc-file-input"
+            class="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border border-dashed border-[#1F6F78]/35 bg-[#F8FAFA] hover:bg-[#F2F7F7] transition-all cursor-pointer text-center">
+            <div class="w-10 h-10 rounded-xl bg-white border border-[#1F6F78]/15 text-[#1F6F78] flex items-center justify-center shadow-2xs">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-[#1F2A2B] block" id="proj-doc-file-label">Clica para selecionar um ficheiro</span>
+              <span class="text-[11px] text-[#6B7677]" id="proj-doc-file-meta">PDF, imagens (PNG, JPG, WEBP), TXT, CSV, Word, Excel ou PowerPoint (até 4 MB)</span>
+            </div>
+            <input type="file" id="proj-doc-file-input" onchange="onProjectDocFileSelected(this)" class="hidden"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+          </label>
+        </div>
+
+        <!-- Painel 3: Minuta / Documento de texto interno -->
+        <div id="proj-doc-panel-note" class="hidden space-y-2">
+          <label for="proj-doc-content" class="block font-semibold text-[#1F2A2B]">Conteúdo do documento / minuta <span class="text-[#C0392B]">*</span></label>
+          <textarea id="proj-doc-content" rows="7" placeholder="Escreve ou cola aqui o comunicado de imprensa, briefing, Q&amp;A ou nota para aprovação pela Direção..."
+            class="modo-field resize-y leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label for="proj-doc-notes" class="block font-semibold text-[#1F2A2B] mb-1.5">Notas / contexto (opcional)</label>
+          <input type="text" id="proj-doc-notes" placeholder="Ex.: Versão pronta para aprovação final antes do envio aos meios" class="modo-field">
+        </div>
+      </form>
+
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-[#6B7677]">Fica imediatamente visível na ficha do projeto.</span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeProjectAddDocModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-project-add-doc" id="btn-submit-project-doc" class="modo-btn-submit">Guardar documento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: VISUALIZADOR INTEGRADO DE DOCUMENTOS NO WEBSITE    -->
+  <!-- ======================================================== -->
+  <div id="modal-project-doc-viewer"
+    class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-5 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col">
+      <!-- Cabeçalho do Visualizador -->
+      <div class="modo-modal-header px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="doc-viewer-icon" class="w-9 h-9 rounded-xl bg-white border border-[#1F2A2B]/10 text-[#1F6F78] flex items-center justify-center shrink-0 shadow-2xs"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="doc-viewer-title" class="text-base font-bold text-[#1F2A2B] font-title truncate">Documento</h2>
+              <span id="doc-viewer-type-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15">Documento</span>
+            </div>
+            <p id="doc-viewer-meta" class="text-[11px] text-[#5B6668] truncate mt-0.5">Projeto · Adicionado por Equipa</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="doc-viewer-external-btn" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/15 hover:border-[#1F6F78] hover:text-[#1F6F78] transition-all inline-flex items-center gap-1.5">
+            <span>Abrir num separador</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+          </a>
+          <a id="doc-viewer-download-btn" href="#" download
+            class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/15 hover:border-[#1F6F78] hover:text-[#1F6F78] transition-all inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>Descarregar</span>
+          </a>
+          <button type="button" onclick="closeProjectDocViewer()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de alternância rápida entre documentos do projeto -->
+      <div id="doc-viewer-switcher" class="hidden px-6 py-2.5 bg-[#FAFDFD] border-b border-[#1F2A2B]/[0.07] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0"></div>
+
+      <!-- Área Principal de Pré-visualização Integrada -->
+      <div id="doc-viewer-body" class="flex-1 bg-[#F7FAFA] overflow-hidden relative flex flex-col">
+        <!-- Preenchido dinamicamente por openProjectDocViewer() -->
+      </div>
+
+      <!-- Rodapé do Visualizador com Navegação + Botão Aprovar para Direção -->
+      <div class="modo-modal-footer px-6 py-3.5 flex items-center justify-between gap-3 shrink-0 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button type="button" id="doc-viewer-prev-btn" onclick="stepProjectDocViewer(-1)"
+            class="hidden px-3 py-1.5 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/14 hover:border-[#1F6F78] transition-all cursor-pointer">
+            ← Anterior
+          </button>
+          <span id="doc-viewer-counter" class="text-xs text-[#6B7677]">Documento 1 de 1</span>
+          <button type="button" id="doc-viewer-next-btn" onclick="stepProjectDocViewer(1)"
+            class="hidden px-3 py-1.5 rounded-full text-xs font-medium bg-white text-[#1F2A2B] border border-[#1F2A2B]/14 hover:border-[#1F6F78] transition-all cursor-pointer">
+            Seguinte →
+          </button>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div id="doc-viewer-approval-slot"></div>
+          <button type="button" onclick="closeProjectDocViewer()" class="modo-btn-cancel">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
   <!-- MODAL: CONFIGURAÇÃO DO SUPABASE                          -->
   <!-- ======================================================== -->
   <div id="modal-config-supabase"
@@ -6259,6 +6527,28 @@
         description: 'Apresentação do alinhamento do Festival Lumen à imprensa cultural.',
         target_journalists: ['Inês Carvalho', 'Luís Pires'],
         target_outlets: ['Observador', 'SIC Notícias', 'Antena 1'],
+        links_documents: [
+          {
+            id: 'doc-lumen-1',
+            label: 'Comunicado de Imprensa — Alinhamento Festival Lumen',
+            kind: 'note',
+            category: 'comunicado',
+            content: 'COMUNICADO DE IMPRENSA — PARA APROVAÇÃO DA DIREÇÃO\n\nFestival Lumen anuncia alinhamento oficial da edição 2026\n\nLisboa — O Festival Lumen regressa com uma programação dedicada à música contemporânea, artes visuais e instalações de luz em espaço público.\n\nPrincipais destaques:\n• 18 artistas nacionais e internacionais distribuídos por 3 palcos\n• Sessão exclusiva de imprensa e entrevistas com a direção artística\n• Parcerias editoriais previstas com Observador, SIC Notícias e Antena 1\n\nPróximos passos após aprovação:\n1. Envio sob embargo aos jornalistas-alvo selecionados\n2. Agendamento de entrevistas com o diretor artístico\n3. Disponibilização do press kit fotográfico na pasta partilhada.',
+            notes: 'Minuta final pronta para revisão e aprovação da Direção de Comunicação.',
+            addedBy: 'Inês',
+            addedAt: '2026-11-22T15:30:00Z'
+          },
+          {
+            id: 'doc-lumen-2',
+            label: 'Dossier & Alinhamento Cultural (Briefing)',
+            kind: 'note',
+            category: 'briefing',
+            content: 'BRIEFING EXECUTIVO — FESTIVAL LUMEN\n\nObjetivo: Garantir cobertura pré-evento nos principais meios nacionais de cultura e sociedade.\n\nMensagens-chave:\n- Sustentabilidade e eficiência energética nas instalações luminosas\n- Acesso gratuito em 40% da programação urbana\n- Impacto estimado de 25.000 visitantes durante 3 dias\n\nPorta-vozes disponíveis para entrevistas: Direção Artística e Produção Executiva.',
+            notes: 'Enquadramento editorial e mensagens-chave aprovadas pelo cliente.',
+            addedBy: 'Inês',
+            addedAt: '2026-11-20T11:00:00Z'
+          }
+        ],
         progress: 90,
         done_tasks: 9,
         total_tasks: 10,
@@ -7916,6 +8206,8 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const client = p.client || p.client_or_brand || 'Institucional';
         const resp = p.responsible || p.manager || p.manager_name || 'Equipa';
         const delivery = (typeof getProjectDeliveryInfo === 'function') ? getProjectDeliveryInfo(p.deadline, p.status) : { dateFormatted: p.deadline || '—' };
+        const docsList = (typeof getProjectDocuments === 'function') ? getProjectDocuments(p) : (Array.isArray(p.links_documents) ? p.links_documents : []);
+        const docsInfo = docsList.length > 0 ? ` · ${docsList.length} ${docsList.length === 1 ? 'doc' : 'docs'}` : '';
         return `
           <div onclick="openProjectDetail('${p.id}')"
             class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/75 border border-white/80 hover:border-[#1F6F78]/40 hover:bg-white transition-all cursor-pointer group shadow-2xs">
@@ -7924,7 +8216,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
                 <span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0"></span>
                 <span class="text-xs font-semibold text-[#1F2A2B] group-hover:text-[#1F6F78] truncate transition-colors">${escapeHtml(p.name || 'Projeto')}</span>
               </div>
-              <div class="text-[11px] text-[#5B6668] truncate pl-3">${escapeHtml(client)} · ${escapeHtml(resp)} · ${delivery.dateFormatted}</div>
+              <div class="text-[11px] text-[#5B6668] truncate pl-3">${escapeHtml(client)} · ${escapeHtml(resp)} · ${delivery.dateFormatted}${docsInfo}</div>
             </div>
             <div class="shrink-0" onclick="event.stopPropagation()">
               ${isDir ? `
@@ -14425,16 +14717,22 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       });
       const target_outlets = [...derivedOutlets];
 
-      // Links
+      // Links (Briefing e Pasta Partilhada preservando documentos adicionais já carregados no projeto)
       const linkBriefing = document.getElementById('project-link-briefing').value.trim();
       const linkFolder = document.getElementById('project-link-folder').value.trim();
-      const links_documents = [];
-      if (linkBriefing) links_documents.push({ label: 'Briefing Executivo', url: linkBriefing, type: 'briefing' });
-      if (linkFolder) links_documents.push({ label: 'Pasta Partilhada', url: linkFolder, type: 'pasta' });
+      const buildBaseLinks = (existingDocs) => {
+        const kept = (Array.isArray(existingDocs) ? existingDocs : []).filter(d => d && d.id !== 'proj-link-briefing' && d.id !== 'proj-link-folder' && d.type !== 'briefing' && d.type !== 'pasta');
+        const out = [];
+        if (linkBriefing) out.push({ id: 'proj-link-briefing', label: 'Briefing Executivo', url: linkBriefing, kind: 'link', category: 'briefing', type: 'briefing', addedBy: responsible, addedAt: new Date().toISOString() });
+        if (linkFolder) out.push({ id: 'proj-link-folder', label: 'Pasta Partilhada', url: linkFolder, kind: 'link', category: 'pasta', type: 'pasta', addedBy: responsible, addedAt: new Date().toISOString() });
+        return [...out, ...kept];
+      };
+      const links_documents = buildBaseLinks([]);
 
       if (editingProjectId) {
         const proj = (localProjects || []).find(p => p.id === editingProjectId);
         if (proj) {
+          const existingDocs = (typeof getProjectDocuments === 'function') ? getProjectDocuments(proj) : (proj.links_documents || []);
           proj.name = name;
           proj.client = client;
           proj.client_or_brand = client;
@@ -14452,8 +14750,9 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           proj.target_journalist_ids = target_journalist_ids;
           proj.target_journalists = target_journalists;
           proj.target_outlets = target_outlets;
-          proj.links_documents = links_documents;
+          proj.links_documents = buildBaseLinks(existingDocs);
           proj.updated_at = new Date().toISOString();
+          if (typeof saveProjectDocumentsStore === 'function') saveProjectDocumentsStore(proj.id, proj.links_documents);
 
           if (supabaseClient) {
             try {
@@ -16277,13 +16576,13 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
     // ========================================================
     function switchProjectDetailTab(tab) {
       activeProjectDetailTab = tab;
-      const tabs = ['overview', 'tasks', 'journalists', 'outlets'];
+      const tabs = ['overview', 'documents', 'tasks', 'journalists', 'outlets'];
       tabs.forEach(t => {
         const btn = document.getElementById(`proj-tab-btn-${t}`);
         const content = document.getElementById(`proj-tab-content-${t}`);
         if (btn && content) {
           if (t === tab) {
-            btn.className = 'px-4 py-2 rounded-full font-semibold bg-[#1C2526] text-white transition-all cursor-pointer shadow-xs';
+            btn.className = 'px-4 py-2 rounded-full font-semibold bg-[#1C2526] text-white transition-all cursor-pointer shadow-xs flex items-center gap-1.5';
             content.classList.remove('hidden');
           } else {
             btn.className = 'px-4 py-2 rounded-full font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5';
@@ -16535,7 +16834,10 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
       const nextRelEl = document.getElementById('proj-detail-next-delivery-relative');
       if (nextRelEl) {
-        nextRelEl.textContent = isProjOverdue ? `atrasada ${dInfo.relativeText}` : dInfo.relativeText;
+        const cleanRel = isProjOverdue
+          ? (dInfo.relativeText.toLowerCase().startsWith('atrasad') ? dInfo.relativeText.replace(/^atrasado/i, 'atrasada') : `atrasada ${dInfo.relativeText}`)
+          : dInfo.relativeText;
+        nextRelEl.textContent = cleanRel;
         nextRelEl.className = isProjOverdue ? 'text-xs font-semibold text-[#E11D48]' : 'text-xs text-[#6B7677]';
       }
       const nextLblEl = document.getElementById('proj-detail-next-delivery-label');
@@ -16677,7 +16979,22 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
       const infoStatus = document.getElementById('proj-detail-info-status');
       if (infoStatus) {
-        infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Em curso</span>';
+        if (proj.status === 'aguarda_aprovacao') {
+          infoStatus.className = 'text-[#1D4ED8] font-medium inline-flex items-center gap-1.5';
+          infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span><span>A aguardar aprovação</span>';
+        } else if (proj.status === 'em_preparacao') {
+          infoStatus.className = 'text-[#525252] font-medium inline-flex items-center gap-1.5';
+          infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#737373]"></span><span>Em preparação</span>';
+        } else if (proj.status === 'em_pausa' || proj.status === 'on_hold') {
+          infoStatus.className = 'text-[#525252] font-medium inline-flex items-center gap-1.5';
+          infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#737373]"></span><span>Em pausa</span>';
+        } else if (isCompleted) {
+          infoStatus.className = 'text-[#166534] font-medium inline-flex items-center gap-1.5';
+          infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span><span>Concluído</span>';
+        } else {
+          infoStatus.className = 'text-[#92400E] font-medium inline-flex items-center gap-1.5';
+          infoStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Em curso</span>';
+        }
       }
 
       const infoPriority = document.getElementById('proj-detail-info-priority');
@@ -16687,13 +17004,18 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
       const infoDates = document.getElementById('proj-detail-info-dates');
       if (infoDates) {
-        const startStr = proj.start_date ? '1 out' : '1 out';
-        const endStr = proj.deadline ? '20 nov' : '20 nov';
+        const startStr = proj.start_date ? formatShortDate(proj.start_date) : '—';
+        const endStr = proj.deadline ? formatShortDate(proj.deadline) : '—';
         infoDates.textContent = `${startStr} → ${endStr}`;
       }
 
       const infoClient = document.getElementById('proj-detail-info-client');
       if (infoClient) infoClient.textContent = clientName;
+
+      // Renderizar documentos & banner de revisão para aprovação
+      if (typeof renderProjectDocuments === 'function') {
+        renderProjectDocuments(proj);
+      }
 
       // 6. Preenchimento de outras Abas
       const fullTasksList = document.getElementById('proj-detail-tasks-list');
@@ -16758,6 +17080,738 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch(e){}
       }
     }
+
+    // ========================================================
+    // DOCUMENTOS DO PROJETO & VISUALIZADOR INTEGRADO NO WEBSITE
+    // Suporta Google Docs/Sheets/Slides, Pastas/Ficheiros Drive,
+    // PDFs, Imagens, TXT/MD, Ficheiros e Minutas Internas
+    // ========================================================
+    let projectDocViewerState = { projectId: null, docId: null, blobUrl: null };
+    let pendingUploadDocFile = null;
+
+    function getProjectDocsStoreMap() {
+      try {
+        const raw = localStorage.getItem('rep_project_docs');
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveProjectDocumentsStore(projectId, docs) {
+      if (!projectId) return;
+      try {
+        const map = getProjectDocsStoreMap();
+        map[projectId] = docs;
+        localStorage.setItem('rep_project_docs', JSON.stringify(map));
+      } catch (err) {
+        console.warn('Armazenamento local cheio ao guardar documento:', err);
+        showToast('Espaço local cheio. Experimenta anexar via link Google Drive ou um ficheiro mais pequeno.');
+      }
+    }
+
+    function normalizeProjectDocItem(d, idx) {
+      const kind = d.kind || (d.dataUrl ? 'file' : (d.content ? 'note' : 'link'));
+      return {
+        id: d.id || `doc-auto-${idx}-${(d.label || 'item').replace(/[^a-z0-9]/gi, '').slice(0, 8)}`,
+        label: d.label || d.fileName || 'Documento sem título',
+        kind,
+        category: d.category || d.type || 'doc',
+        url: d.url || '',
+        fileName: d.fileName || '',
+        mimeType: d.mimeType || '',
+        sizeBytes: d.sizeBytes || 0,
+        dataUrl: d.dataUrl || '',
+        content: d.content || '',
+        notes: d.notes || '',
+        addedBy: d.addedBy || 'Equipa',
+        addedAt: d.addedAt || ''
+      };
+    }
+
+    function getProjectDocuments(proj) {
+      if (!proj) return [];
+      const storeMap = getProjectDocsStoreMap();
+      const stored = Array.isArray(storeMap[proj.id]) ? storeMap[proj.id] : null;
+      let inline = Array.isArray(proj.links_documents) ? proj.links_documents : [];
+      if (stored === null && inline.length === 0 && typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined') {
+        const defProj = DEFAULT_SAMPLE_PROJECTS.find(dp => dp.id === proj.id);
+        if (defProj && Array.isArray(defProj.links_documents)) inline = defProj.links_documents;
+      }
+      const merged = stored !== null ? stored : inline;
+      const seen = new Set();
+      const out = [];
+      merged.forEach((item, idx) => {
+        const norm = normalizeProjectDocItem(item, idx);
+        if (!seen.has(norm.id)) {
+          seen.add(norm.id);
+          out.push(norm);
+        }
+      });
+      // Garantir que links inseridos no projeto (ex.: via Supabase ou criação) nunca se perdem
+      inline.forEach((item, idx) => {
+        const norm = normalizeProjectDocItem(item, idx);
+        if (!seen.has(norm.id) && !out.some(x => x.url && norm.url && x.url === norm.url)) {
+          seen.add(norm.id);
+          out.push(norm);
+        }
+      });
+      return out;
+    }
+
+    function detectProjectDocProvider(doc) {
+      if (doc.kind === 'note') {
+        return { label: 'Minuta interna', badgeBg: '#F2F7F7', badgeFg: '#1F6F78', iconType: 'note' };
+      }
+      if (doc.kind === 'file') {
+        const mime = (doc.mimeType || '').toLowerCase();
+        const fname = (doc.fileName || doc.label || '').toLowerCase();
+        if (mime.includes('pdf') || fname.endsWith('.pdf')) {
+          return { label: 'PDF', badgeBg: '#FDE8E8', badgeFg: '#B91C1C', iconType: 'pdf' };
+        }
+        if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/.test(fname)) {
+          return { label: 'Imagem', badgeBg: '#DCEDE2', badgeFg: '#2F6849', iconType: 'image' };
+        }
+        if (mime.startsWith('text/') || /\.(txt|md|csv)$/.test(fname)) {
+          return { label: 'Texto', badgeBg: '#F2F7F7', badgeFg: '#1F6F78', iconType: 'note' };
+        }
+        return { label: 'Ficheiro', badgeBg: '#DDE6F2', badgeFg: '#3F6585', iconType: 'file' };
+      }
+      const url = (doc.url || '').toLowerCase();
+      if (url.includes('docs.google.com/document')) {
+        return { label: 'Google Docs', badgeBg: '#E8F0FE', badgeFg: '#1A56DB', iconType: 'gdoc' };
+      }
+      if (url.includes('docs.google.com/spreadsheets')) {
+        return { label: 'Google Sheets', badgeBg: '#DCEDE2', badgeFg: '#2F6849', iconType: 'gsheet' };
+      }
+      if (url.includes('docs.google.com/presentation')) {
+        return { label: 'Google Slides', badgeBg: '#F6E8CC', badgeFg: '#8A6A1C', iconType: 'gslide' };
+      }
+      if (url.includes('drive.google.com/drive/folders') || url.includes('drive.google.com/folderview')) {
+        return { label: 'Pasta Drive', badgeBg: '#F6E8CC', badgeFg: '#8A6A1C', iconType: 'folder' };
+      }
+      if (url.includes('drive.google.com')) {
+        return { label: 'Google Drive', badgeBg: '#E8F0FE', badgeFg: '#1A56DB', iconType: 'folder' };
+      }
+      if (url.includes('canva.com')) return { label: 'Canva', badgeBg: '#F3E8FF', badgeFg: '#6B21A8', iconType: 'link' };
+      if (url.includes('figma.com')) return { label: 'Figma', badgeBg: '#FCE7F3', badgeFg: '#9D174D', iconType: 'link' };
+      if (url.includes('notion.so') || url.includes('notion.site')) return { label: 'Notion', badgeBg: '#F2F5F6', badgeFg: '#1F2A2B', iconType: 'link' };
+      if (doc.category === 'pasta') return { label: 'Pasta partilhada', badgeBg: '#F6E8CC', badgeFg: '#8A6A1C', iconType: 'folder' };
+      if (doc.category === 'briefing') return { label: 'Briefing', badgeBg: '#D5EAEC', badgeFg: '#1F6F78', iconType: 'link' };
+      return { label: 'Link externo', badgeBg: '#F2F7F7', badgeFg: '#1F6F78', iconType: 'link' };
+    }
+
+    function getProjectDocIconSvg(iconType) {
+      if (iconType === 'folder') {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>';
+      }
+      if (iconType === 'image') {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>';
+      }
+      if (iconType === 'link') {
+        return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>';
+      }
+      return '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>';
+    }
+
+    function buildEmbeddableUrl(rawUrl) {
+      if (!rawUrl) return { embedUrl: '', isGoogleDrive: false };
+      const url = rawUrl.trim();
+      let m;
+      if ((m = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://docs.google.com/document/d/${m[1]}/preview`, isGoogleDrive: true };
+      }
+      if ((m = url.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://docs.google.com/spreadsheets/d/${m[1]}/preview`, isGoogleDrive: true };
+      }
+      if ((m = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false`, isGoogleDrive: true };
+      }
+      if ((m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://drive.google.com/file/d/${m[1]}/preview`, isGoogleDrive: true };
+      }
+      if ((m = url.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://drive.google.com/embeddedfolderview?id=${m[1]}#list`, isGoogleDrive: true };
+      }
+      if ((m = url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/))) {
+        return { embedUrl: `https://drive.google.com/file/d/${m[1]}/preview`, isGoogleDrive: true };
+      }
+      if (url.includes('figma.com/')) {
+        return { embedUrl: `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url)}`, isGoogleDrive: false };
+      }
+      return { embedUrl: url, isGoogleDrive: false };
+    }
+
+    function formatDocFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderProjectDocuments(proj) {
+      if (!proj) return;
+      const docs = getProjectDocuments(proj);
+
+      // Atualizar contadores
+      const tabBadge = document.getElementById('proj-detail-tab-documents-badge');
+      if (tabBadge) tabBadge.textContent = String(docs.length);
+      const ovBadge = document.getElementById('proj-overview-docs-count');
+      if (ovBadge) ovBadge.textContent = String(docs.length);
+
+      // Banner contextual de revisão quando o projeto aguarda aprovação
+      const banner = document.getElementById('proj-detail-approval-banner');
+      if (banner) {
+        if (proj.status === 'aguarda_aprovacao') {
+          banner.classList.remove('hidden');
+          const descEl = document.getElementById('proj-detail-approval-banner-desc');
+          if (descEl) {
+            descEl.textContent = docs.length > 0
+              ? `Este projeto tem ${docs.length} ${docs.length === 1 ? 'documento anexado' : 'documentos anexados'} para revisão direta no site antes de aprovar.`
+              : 'Ainda não existem documentos anexados. Podes adicionar links Google Docs / Drive, PDFs ou minutas para revisão.';
+          }
+          const btnLbl = document.getElementById('proj-detail-approval-banner-btn-label');
+          if (btnLbl) btnLbl.textContent = docs.length > 0 ? `Rever documentos no site (${docs.length})` : 'Adicionar documento';
+          const bannerApproveSlot = document.getElementById('proj-detail-banner-approve-slot');
+          if (bannerApproveSlot) {
+            bannerApproveSlot.innerHTML = isCurrentUserDirector() ? getProjectApprovalActionHtml(proj, false) : '';
+          }
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // Caixa de objetivo na aba Documentos
+      const objBox = document.getElementById('proj-docs-objective-box');
+      const objText = document.getElementById('proj-docs-objective-text');
+      const objVal = (proj.objective || proj.description || '').trim();
+      if (objBox && objText) {
+        if (objVal) {
+          objBox.classList.remove('hidden');
+          objText.textContent = objVal;
+        } else {
+          objBox.classList.add('hidden');
+        }
+      }
+
+      // 1. Lista compacta no Resumo
+      const ovList = document.getElementById('proj-overview-documents-list');
+      if (ovList) {
+        if (docs.length === 0) {
+          ovList.innerHTML = `
+            <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#6B7677]">
+              <span>Ainda sem documentos, pastas Drive ou minutas associadas a este projeto.</span>
+              <button type="button" onclick="openProjectAddDocModal()"
+                class="self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 hover:bg-[#D5EAEC]/70 transition-all cursor-pointer">
+                + Adicionar documento
+              </button>
+            </div>
+          `;
+        } else {
+          ovList.innerHTML = docs.slice(0, 5).map(doc => {
+            const prov = detectProjectDocProvider(doc);
+            const sub = doc.notes || (doc.kind === 'file' ? `${doc.fileName || ''}${doc.sizeBytes ? ' · ' + formatDocFileSize(doc.sizeBytes) : ''}` : (doc.url ? doc.url.replace(/^https?:\/\//, '').slice(0, 48) : `Adicionado por ${doc.addedBy}`));
+            return `
+              <div onclick="openProjectDocViewer('${proj.id}', '${doc.id}')"
+                class="py-2.5 flex items-center justify-between gap-3 hover:bg-[#F8FAFA] -mx-2 px-2 rounded-xl transition-colors cursor-pointer group">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${prov.badgeBg}; color: ${prov.badgeFg};">
+                    ${getProjectDocIconSvg(prov.iconType)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-xs text-[#1F2A2B] group-hover:text-[#1F6F78] truncate transition-colors">${escapeHtml(doc.label)}</div>
+                    <div class="text-[11px] text-[#6B7677] truncate">${escapeHtml(sub)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: ${prov.badgeBg}; color: ${prov.badgeFg};">${prov.label}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-[#1F2A2B]/12 text-[#1F2A2B] group-hover:border-[#1F6F78] group-hover:text-[#1F6F78] transition-all">
+                    Ver no site
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Grelha completa na aba Documentos
+      const fullList = document.getElementById('proj-detail-documents-list');
+      if (fullList) {
+        if (docs.length === 0) {
+          fullList.innerHTML = `
+            <div class="md:col-span-2 py-12 px-6 text-center rounded-2xl border border-dashed border-[#1F2A2B]/15 bg-[#FAFCFC] space-y-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border border-[#1F6F78]/15 text-[#1F6F78] flex items-center justify-center mx-auto shadow-2xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-[#1F2A2B]">Ainda não há documentos neste projeto</p>
+                <p class="text-xs text-[#6B7677] mt-1">Anexa links Google Docs, pastas na Drive, ficheiros PDF ou escreve uma minuta para que a Direção veja tudo no site.</p>
+              </div>
+              <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                <button type="button" onclick="openProjectAddDocModal('link')" class="modo-btn-cancel">+ Link Drive / Docs</button>
+                <button type="button" onclick="openProjectAddDocModal('file')" class="modo-btn-cancel">+ Carregar ficheiro</button>
+                <button type="button" onclick="openProjectAddDocModal('note')" class="modo-btn-submit">+ Escrever minuta</button>
+              </div>
+            </div>
+          `;
+        } else {
+          fullList.innerHTML = docs.map(doc => {
+            const prov = detectProjectDocProvider(doc);
+            const dateStr = doc.addedAt ? formatShortDate(doc.addedAt) : '';
+            const sizeStr = doc.sizeBytes ? ` · ${formatDocFileSize(doc.sizeBytes)}` : '';
+            return `
+              <div onclick="openProjectDocViewer('${proj.id}', '${doc.id}')"
+                class="p-4 rounded-2xl border border-[#1F2A2B]/10 bg-white hover:border-[#1F6F78]/50 hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between gap-3 group">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${prov.badgeBg}; color: ${prov.badgeFg};">
+                      ${getProjectDocIconSvg(prov.iconType)}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs text-[#1F2A2B] group-hover:text-[#1F6F78] transition-colors line-clamp-2">${escapeHtml(doc.label)}</div>
+                      <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: ${prov.badgeBg}; color: ${prov.badgeFg};">${prov.label}</span>
+                        <span class="text-[11px] text-[#6B7677]">${escapeHtml(doc.addedBy || 'Equipa')}${dateStr ? ' · ' + dateStr : ''}${sizeStr}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="event.stopPropagation(); deleteProjectDocument('${proj.id}', '${doc.id}')" title="Remover documento"
+                    class="p-1.5 rounded-lg text-[#8C9698] hover:text-[#C0392B] hover:bg-[#FDE8E8]/60 transition-colors cursor-pointer shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </div>
+                ${doc.notes ? `<p class="text-[11px] text-[#5B6668] line-clamp-2">${escapeHtml(doc.notes)}</p>` : ''}
+                <div class="flex items-center justify-between pt-2 border-t border-[#1F2A2B]/[0.06]" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openProjectDocViewer('${proj.id}', '${doc.id}')"
+                    class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#1C2526] text-white hover:bg-[#2C3839] transition-all cursor-pointer inline-flex items-center gap-1.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span>Ver no site</span>
+                  </button>
+                  ${doc.url ? `
+                    <a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener noreferrer"
+                      class="text-[11px] font-medium text-[#1F6F78] hover:underline inline-flex items-center gap-1">
+                      <span>Abrir externo</span>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </a>
+                  ` : (doc.dataUrl ? `
+                    <a href="${doc.dataUrl}" download="${escapeHtml(doc.fileName || doc.label)}"
+                      class="text-[11px] font-medium text-[#1F6F78] hover:underline">Descarregar</a>
+                  ` : '<span class="text-[11px] text-[#6B7677]">Leitura integrada</span>')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function openFirstProjectDocOrTab() {
+      const proj = (localProjects || []).find(p => p.id === activeProjectId);
+      if (!proj) return;
+      const docs = getProjectDocuments(proj);
+      if (docs.length > 0) {
+        openProjectDocViewer(proj.id, docs[0].id);
+      } else {
+        switchProjectDetailTab('documents');
+        openProjectAddDocModal('link');
+      }
+    }
+
+    function setProjectAddDocMode(mode) {
+      const m = mode || 'link';
+      const modeInput = document.getElementById('proj-doc-mode-input');
+      if (modeInput) modeInput.value = m;
+
+      ['link', 'file', 'note'].forEach(k => {
+        const btn = document.getElementById(`proj-doc-mode-${k}`);
+        const panel = document.getElementById(`proj-doc-panel-${k}`);
+        if (btn) {
+          btn.className = k === m
+            ? 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer'
+            : 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer';
+        }
+        if (panel) panel.classList.toggle('hidden', k !== m);
+      });
+
+      const urlEl = document.getElementById('proj-doc-url');
+      const contentEl = document.getElementById('proj-doc-content');
+      if (urlEl) urlEl.required = (m === 'link');
+      if (contentEl) contentEl.required = (m === 'note');
+    }
+
+    function updateProjectDocUrlPreviewHint(val) {
+      const hint = document.getElementById('proj-doc-url-hint');
+      if (!hint) return;
+      const v = (val || '').trim();
+      if (!v) {
+        hint.textContent = 'Suporta Google Docs, Google Sheets, Google Slides, ficheiros e pastas Google Drive, Canva, Figma, Notion ou qualquer link web.';
+        hint.className = 'text-[11px] text-[#6B7677]';
+        return;
+      }
+      const prov = detectProjectDocProvider({ kind: 'link', url: v });
+      hint.textContent = `Detetado: ${prov.label} — será pré-visualizado diretamente no site.`;
+      hint.className = 'text-[11px] font-medium text-[#1F6F78]';
+    }
+
+    function onProjectDocFileSelected(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 4.2 * 1024 * 1024) {
+        showToast('O ficheiro ultrapassa 4 MB. Para ficheiros maiores, anexa o link do Google Drive.');
+        input.value = '';
+        pendingUploadDocFile = null;
+        return;
+      }
+      const lbl = document.getElementById('proj-doc-file-label');
+      const meta = document.getElementById('proj-doc-file-meta');
+      if (lbl) lbl.textContent = file.name;
+      if (meta) meta.textContent = `${formatDocFileSize(file.size)} · Pronto para carregar`;
+      const titleInput = document.getElementById('proj-doc-title');
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^.]+$/, '');
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        pendingUploadDocFile = {
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          sizeBytes: file.size,
+          dataUrl: reader.result
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openProjectAddDocModal(initialMode) {
+      const modal = document.getElementById('modal-project-add-doc');
+      if (!modal) return;
+      const form = document.getElementById('form-project-add-doc');
+      if (form) form.reset();
+      pendingUploadDocFile = null;
+      const fileLbl = document.getElementById('proj-doc-file-label');
+      const fileMeta = document.getElementById('proj-doc-file-meta');
+      if (fileLbl) fileLbl.textContent = 'Clica para selecionar um ficheiro';
+      if (fileMeta) fileMeta.textContent = 'PDF, imagens (PNG, JPG, WEBP), TXT, CSV, Word, Excel ou PowerPoint (até 4 MB)';
+      updateProjectDocUrlPreviewHint('');
+      setProjectAddDocMode(initialMode || 'link');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectAddDocModal() {
+      const modal = document.getElementById('modal-project-add-doc');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingUploadDocFile = null;
+    }
+
+    async function handleProjectAddDocSubmit(e) {
+      e.preventDefault();
+      const proj = (localProjects || []).find(p => p.id === activeProjectId);
+      if (!proj) return;
+
+      const mode = document.getElementById('proj-doc-mode-input')?.value || 'link';
+      const title = (document.getElementById('proj-doc-title')?.value || '').trim();
+      const category = document.getElementById('proj-doc-category')?.value || 'doc';
+      const notes = (document.getElementById('proj-doc-notes')?.value || '').trim();
+
+      if (!title) {
+        showToast('Indica o nome do documento.');
+        return;
+      }
+
+      const author = currentUser?.user_metadata?.full_name || currentUser?.name || (currentUser?.email?.includes('leonor') ? 'Leonor Rodrigues' : 'Tiago Mendes');
+      const newDoc = {
+        id: 'doc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        label: title,
+        kind: mode,
+        category,
+        notes,
+        addedBy: author,
+        addedAt: new Date().toISOString()
+      };
+
+      if (mode === 'link') {
+        const url = (document.getElementById('proj-doc-url')?.value || '').trim();
+        if (!url) { showToast('Cola o link do documento ou pasta.'); return; }
+        newDoc.url = /^https?:\/\//i.test(url) ? url : ('https://' + url);
+      } else if (mode === 'file') {
+        if (!pendingUploadDocFile || !pendingUploadDocFile.dataUrl) {
+          showToast('Seleciona primeiro um ficheiro do teu computador.');
+          return;
+        }
+        newDoc.fileName = pendingUploadDocFile.fileName;
+        newDoc.mimeType = pendingUploadDocFile.mimeType;
+        newDoc.sizeBytes = pendingUploadDocFile.sizeBytes;
+        newDoc.dataUrl = pendingUploadDocFile.dataUrl;
+      } else if (mode === 'note') {
+        const textContent = (document.getElementById('proj-doc-content')?.value || '').trim();
+        if (!textContent) { showToast('Escreve ou cola o conteúdo do documento.'); return; }
+        newDoc.content = textContent;
+      }
+
+      const currentDocs = getProjectDocuments(proj);
+      const updatedDocs = [newDoc, ...currentDocs];
+      proj.links_documents = updatedDocs;
+      proj.updated_at = new Date().toISOString();
+      saveProjectDocumentsStore(proj.id, updatedDocs);
+      syncLocalStorage();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('projects').update({
+            links_documents: updatedDocs.map(d => d.kind === 'file' && d.dataUrl && d.dataUrl.length > 200000 ? { ...d, dataUrl: '' } : d),
+            updated_at: proj.updated_at
+          }).eq('id', proj.id);
+        } catch (_) { }
+      }
+
+      closeProjectAddDocModal();
+      renderProjectDocuments(proj);
+      if (typeof renderDashboardPendingApprovals === 'function') renderDashboardPendingApprovals();
+      showToast('Documento adicionado ao projeto.');
+    }
+
+    async function deleteProjectDocument(projectId, docId) {
+      const proj = (localProjects || []).find(p => p.id === projectId);
+      if (!proj) return;
+      const updatedDocs = getProjectDocuments(proj).filter(d => d.id !== docId);
+      proj.links_documents = updatedDocs;
+      proj.updated_at = new Date().toISOString();
+      saveProjectDocumentsStore(proj.id, updatedDocs);
+      syncLocalStorage();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('projects').update({ links_documents: updatedDocs, updated_at: proj.updated_at }).eq('id', proj.id);
+        } catch (_) { }
+      }
+
+      renderProjectDocuments(proj);
+      if (typeof renderDashboardPendingApprovals === 'function') renderDashboardPendingApprovals();
+      showToast('Documento removido do projeto.');
+    }
+
+    function dataUrlToBlobUrl(dataUrl) {
+      try {
+        const parts = dataUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([arr], { type: mime }));
+      } catch (_) {
+        return dataUrl;
+      }
+    }
+
+    function openProjectDocViewer(projectId, docId) {
+      const proj = (localProjects || []).find(p => p.id === projectId) || (localProjects || []).find(p => p.id === activeProjectId);
+      if (!proj) return;
+      const docs = getProjectDocuments(proj);
+      const docIndex = Math.max(0, docs.findIndex(d => d.id === docId));
+      const doc = docs[docIndex];
+      if (!doc) return;
+
+      if (projectDocViewerState.blobUrl) {
+        try { URL.revokeObjectURL(projectDocViewerState.blobUrl); } catch (_) {}
+        projectDocViewerState.blobUrl = null;
+      }
+      projectDocViewerState.projectId = proj.id;
+      projectDocViewerState.docId = doc.id;
+
+      const modal = document.getElementById('modal-project-doc-viewer');
+      const prov = detectProjectDocProvider(doc);
+
+      const iconEl = document.getElementById('doc-viewer-icon');
+      if (iconEl) {
+        iconEl.style.backgroundColor = prov.badgeBg;
+        iconEl.style.color = prov.badgeFg;
+        iconEl.innerHTML = getProjectDocIconSvg(prov.iconType);
+      }
+      const titleEl = document.getElementById('doc-viewer-title');
+      if (titleEl) titleEl.textContent = doc.label;
+      const badgeEl = document.getElementById('doc-viewer-type-badge');
+      if (badgeEl) {
+        badgeEl.textContent = prov.label;
+        badgeEl.style.backgroundColor = prov.badgeBg;
+        badgeEl.style.color = prov.badgeFg;
+      }
+      const metaEl = document.getElementById('doc-viewer-meta');
+      if (metaEl) {
+        const dateStr = doc.addedAt ? ` · ${formatShortDate(doc.addedAt)}` : '';
+        metaEl.textContent = `${proj.name} · Adicionado por ${doc.addedBy || 'Equipa'}${dateStr}`;
+      }
+
+      const extBtn = document.getElementById('doc-viewer-external-btn');
+      const dlBtn = document.getElementById('doc-viewer-download-btn');
+      if (extBtn) {
+        if (doc.url) { extBtn.href = doc.url; extBtn.classList.remove('hidden'); }
+        else extBtn.classList.add('hidden');
+      }
+      if (dlBtn) {
+        if (doc.dataUrl) { dlBtn.href = doc.dataUrl; dlBtn.download = doc.fileName || doc.label; dlBtn.classList.remove('hidden'); }
+        else dlBtn.classList.add('hidden');
+      }
+
+      // Barra de troca rápida entre documentos do projeto
+      const switcher = document.getElementById('doc-viewer-switcher');
+      if (switcher) {
+        if (docs.length > 1) {
+          switcher.classList.remove('hidden');
+          switcher.innerHTML = docs.map(d => {
+            const active = d.id === doc.id;
+            return `
+              <button type="button" onclick="openProjectDocViewer('${proj.id}', '${d.id}')"
+                class="px-3 py-1.5 rounded-full text-xs shrink-0 transition-all cursor-pointer ${active ? 'bg-[#1C2526] text-white font-semibold shadow-2xs' : 'bg-white border border-[#1F2A2B]/12 text-[#5B6668] hover:border-[#1F6F78] hover:text-[#1F2A2B] font-medium'}">
+                ${escapeHtml(d.label)}
+              </button>
+            `;
+          }).join('');
+        } else {
+          switcher.classList.add('hidden');
+        }
+      }
+
+      // Rodapé: navegação + aprovação direta pelo Diretor
+      const counter = document.getElementById('doc-viewer-counter');
+      if (counter) counter.textContent = `Documento ${docIndex + 1} de ${docs.length}`;
+      const prevBtn = document.getElementById('doc-viewer-prev-btn');
+      const nextBtn = document.getElementById('doc-viewer-next-btn');
+      if (prevBtn) prevBtn.classList.toggle('hidden', docs.length <= 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', docs.length <= 1);
+
+      const approvalSlot = document.getElementById('doc-viewer-approval-slot');
+      if (approvalSlot) {
+        approvalSlot.innerHTML = (isCurrentUserDirector() && proj.status === 'aguarda_aprovacao')
+          ? `<button type="button" onclick="approveProject('${proj.id}'); closeProjectDocViewer();"
+               class="px-4 py-2 rounded-full text-xs font-semibold bg-[#166534] text-white hover:bg-[#14532D] transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs">
+               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+               <span>Aprovar projeto</span>
+             </button>`
+          : '';
+      }
+
+      // Corpo de pré-visualização no site
+      const body = document.getElementById('doc-viewer-body');
+      if (body) {
+        if (doc.kind === 'note') {
+          body.innerHTML = `
+            <div class="flex-1 overflow-y-auto p-6 sm:p-10">
+              <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-[#1F2A2B]/10 shadow-xs p-7 sm:p-10 space-y-5">
+                <div class="pb-4 border-b border-[#1F2A2B]/[0.08] space-y-1.5">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1F6F78]">${escapeHtml(prov.label)} · ${escapeHtml(proj.name)}</div>
+                  <h3 class="text-xl font-bold text-[#1F2A2B] font-title tracking-tight">${escapeHtml(doc.label)}</h3>
+                  ${doc.notes ? `<p class="text-xs text-[#5B6668]">${escapeHtml(doc.notes)}</p>` : ''}
+                </div>
+                <div class="text-[13.5px] leading-relaxed text-[#1F2A2B] whitespace-pre-wrap">${escapeHtml(doc.content || '')}</div>
+              </div>
+            </div>
+          `;
+        } else if (doc.kind === 'file' && doc.dataUrl) {
+          const mime = (doc.mimeType || '').toLowerCase();
+          const fname = (doc.fileName || doc.label || '').toLowerCase();
+          if (mime.includes('pdf') || fname.endsWith('.pdf')) {
+            const blobUrl = dataUrlToBlobUrl(doc.dataUrl);
+            projectDocViewerState.blobUrl = blobUrl;
+            body.innerHTML = `<iframe src="${blobUrl}" title="${escapeHtml(doc.label)}" class="w-full h-full border-0 bg-white"></iframe>`;
+          } else if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/.test(fname)) {
+            body.innerHTML = `
+              <div class="flex-1 overflow-auto p-6 flex items-center justify-center">
+                <img src="${doc.dataUrl}" alt="${escapeHtml(doc.label)}" class="max-w-full max-h-full rounded-xl shadow-md border border-[#1F2A2B]/10 bg-white">
+              </div>
+            `;
+          } else if (mime.startsWith('text/') || /\.(txt|md|csv)$/.test(fname)) {
+            let decodedText = '';
+            try {
+              const b64 = doc.dataUrl.split(',')[1] || '';
+              decodedText = decodeURIComponent(escape(atob(b64)));
+            } catch (_) {
+              try { decodedText = atob(doc.dataUrl.split(',')[1] || ''); } catch (__) { decodedText = 'Não foi possível descodificar o texto.'; }
+            }
+            body.innerHTML = `
+              <div class="flex-1 overflow-y-auto p-6 sm:p-10">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-[#1F2A2B]/10 shadow-xs p-7">
+                  <pre class="text-xs leading-relaxed text-[#1F2A2B] whitespace-pre-wrap" style="font-family: var(--font-body);">${escapeHtml(decodedText)}</pre>
+                </div>
+              </div>
+            `;
+          } else {
+            body.innerHTML = `
+              <div class="flex-1 flex items-center justify-center p-8">
+                <div class="max-w-md w-full bg-white rounded-2xl border border-[#1F2A2B]/10 shadow-xs p-7 text-center space-y-4">
+                  <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background-color: ${prov.badgeBg}; color: ${prov.badgeFg};">
+                    ${getProjectDocIconSvg(prov.iconType)}
+                  </div>
+                  <div class="space-y-1">
+                    <h4 class="text-sm font-bold text-[#1F2A2B]">${escapeHtml(doc.fileName || doc.label)}</h4>
+                    <p class="text-xs text-[#6B7677]">${formatDocFileSize(doc.sizeBytes)} · Os ficheiros Office locais abrem diretamente ao descarregar. Para pré-visualização imediata no navegador, utiliza PDF ou Google Docs / Drive.</p>
+                  </div>
+                  <a href="${doc.dataUrl}" download="${escapeHtml(doc.fileName || doc.label)}" class="modo-btn-submit inline-flex items-center gap-2">Descarregar ficheiro</a>
+                </div>
+              </div>
+            `;
+          }
+        } else if (doc.url) {
+          const { embedUrl } = buildEmbeddableUrl(doc.url);
+          body.innerHTML = `
+            <div class="px-5 py-2 bg-[#F2F7F7] border-b border-[#1F6F78]/12 flex items-center justify-between gap-3 text-[11px] text-[#4A6265] shrink-0">
+              <span class="truncate">A pré-visualizar no site: <strong class="text-[#1F2A2B]">${escapeHtml(doc.url)}</strong></span>
+              <span class="shrink-0">Se o serviço exigir sessão ou bloquear incorporação, clica em «Abrir num separador».</span>
+            </div>
+            <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(doc.label)}" class="w-full flex-1 border-0 bg-white" allow="autoplay; fullscreen"></iframe>
+          `;
+        } else {
+          body.innerHTML = `<div class="p-8 text-center text-xs text-[#6B7677]">Sem conteúdo disponível para pré-visualização.</div>`;
+        }
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function stepProjectDocViewer(delta) {
+      const proj = (localProjects || []).find(p => p.id === projectDocViewerState.projectId);
+      if (!proj) return;
+      const docs = getProjectDocuments(proj);
+      if (docs.length <= 1) return;
+      const curIdx = docs.findIndex(d => d.id === projectDocViewerState.docId);
+      const nextIdx = (curIdx + delta + docs.length) % docs.length;
+      openProjectDocViewer(proj.id, docs[nextIdx].id);
+    }
+
+    function closeProjectDocViewer() {
+      const modal = document.getElementById('modal-project-doc-viewer');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const body = document.getElementById('doc-viewer-body');
+      if (body) body.innerHTML = '';
+      if (projectDocViewerState.blobUrl) {
+        try { URL.revokeObjectURL(projectDocViewerState.blobUrl); } catch (_) {}
+        projectDocViewerState.blobUrl = null;
+      }
+    }
+
+    // Fechar visualizador / modal de documentos com Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      const viewer = document.getElementById('modal-project-doc-viewer');
+      if (viewer && !viewer.classList.contains('hidden')) {
+        closeProjectDocViewer();
+        return;
+      }
+      const addDoc = document.getElementById('modal-project-add-doc');
+      if (addDoc && !addDoc.classList.contains('hidden')) {
+        closeProjectAddDocModal();
+      }
+    });
 
     function saveProjectTypeInline(val) {
       const proj = localProjects.find(p => p.id === activeProjectId);
