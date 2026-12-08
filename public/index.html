@@ -544,6 +544,148 @@
     }
 
     /* ======================================================== */
+    /* SISTEMA UNIFICADO DE MODAIS MODO (LIQUID GLASS + LINEAR) */
+    /* ======================================================== */
+    .modo-modal-backdrop {
+      background: rgba(31, 42, 43, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modo-modal-shell {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 248, 245, 0.94) 100%);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 60px -12px rgba(31, 42, 43, 0.22), 0 0 0 1px rgba(31, 42, 43, 0.06);
+      border-radius: 24px;
+      animation: modoGeminiReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modo-modal-header {
+      background: linear-gradient(120deg, rgba(140, 197, 201, 0.11) 0%, rgba(246, 216, 196, 0.13) 55%, rgba(191, 224, 200, 0.08) 100%), rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid rgba(31, 42, 43, 0.08);
+    }
+
+    .modo-modal-body {
+      background: rgba(247, 245, 240, 0.78);
+    }
+
+    .modo-modal-footer {
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid rgba(31, 42, 43, 0.08);
+    }
+
+    .modo-field {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(31, 42, 43, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #1F2A2B;
+      box-shadow: 0 1px 2px rgba(31, 42, 43, 0.03);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+
+    .modo-field::placeholder {
+      color: #8C9698;
+    }
+
+    .modo-field:hover {
+      border-color: rgba(31, 42, 43, 0.22);
+    }
+
+    .modo-field:focus {
+      outline: none;
+      border-color: #1F6F78;
+      box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.13);
+    }
+
+    .modo-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    .modo-segmented {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: rgba(235, 232, 224, 0.88);
+      border: 1px solid rgba(31, 42, 43, 0.07);
+      border-radius: 12px;
+      min-height: 40px;
+    }
+
+    .modo-btn-cancel {
+      padding: 9px 20px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1F2A2B;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(31, 42, 43, 0.14);
+      transition: background-color 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+
+    .modo-btn-cancel:hover {
+      background-color: #F6F1EA;
+      border-color: rgba(31, 42, 43, 0.22);
+    }
+
+    .modo-btn-submit {
+      padding: 9px 22px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background-color: #1C2526;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(28, 37, 38, 0.2);
+      transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      cursor: pointer;
+    }
+
+    .modo-btn-submit:hover:not(:disabled) {
+      background-color: #2C3839;
+      transform: translateY(-0.5px);
+      box-shadow: 0 6px 16px rgba(28, 37, 38, 0.26);
+    }
+
+    .modo-btn-submit:disabled {
+      background-color: #A6AEAF;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .modo-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 1px solid rgba(31, 42, 43, 0.11);
+      background-color: rgba(255, 255, 255, 0.9);
+      color: #5B6668;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modo-close-btn:hover {
+      background-color: #FFFFFF;
+      color: #1F2A2B;
+      border-color: rgba(31, 42, 43, 0.22);
+    }
+    /* ======================================================== */
     /* BOTÕES, INPUTS E CONTROLOS LIQUID GLASS                  */
     /* ======================================================== */
     .hidden { display: none !important; }
@@ -3184,618 +3326,657 @@
   <!-- ======================================================== -->
   <!-- JANELA MODAL: NOVO ANÚNCIO DA DIREÇÃO                     -->
   <!-- ======================================================== -->
+  <!-- MODAL: NOVO ANÚNCIO DA DIREÇÃO (MODO LIQUID GLASS + LINEAR) -->
   <div id="modal-announcement"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/40 backdrop-blur-md">
-    <div
-      class="glass-dense w-full max-w-lg rounded-[28px] border border-white/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[92vh]">
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Cabeçalho -->
-      <div class="px-6 py-5 border-b border-[#E4DDD3] flex items-center justify-between bg-[#FBF9F6]">
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
         <div>
-          <h3 class="text-base font-bold text-[#1A1A1A] font-title">Novo Anúncio da Direção</h3>
-          <p class="text-xs text-[#6B6B6B] mt-0.5">Publica uma diretiva ou aviso oficial para a equipa.</p>
-        </div>
-        <button onclick="closeAnnouncementModal()" class="text-[#8A8A8A] hover:text-[#1A1A1A] p-1.5 rounded-lg transition-colors cursor-pointer" title="Fechar (Esc)">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-
-      <!-- Formulário -->
-      <form onsubmit="handleCreateAnnouncement(event)" class="p-6 space-y-4 overflow-y-auto">
-        <div>
-          <label class="block text-xs font-medium text-[#1A1A1A] mb-1.5">Título do Anúncio *</label>
-          <input type="text" id="announcement-title-input" required placeholder="Ex: Alinhamento de Campanhas Q4"
-            class="crm-input py-2 px-3 text-xs w-full">
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1.5">Prioridade / Categoria *</label>
-            <select id="announcement-priority-select" class="crm-select text-xs py-2 px-3 w-full bg-white border-[#E4DDD3] rounded-xl text-[#1A1A1A]">
-              <option value="geral" selected>Geral (Informativo)</option>
-              <option value="importante">Importante (Atenção)</option>
-              <option value="urgente">Urgente (Ação Imediata)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1.5">Destinatários</label>
-            <select id="announcement-target-select" class="crm-select text-xs py-2 px-3 w-full bg-white border-[#E4DDD3] rounded-xl text-[#1A1A1A]">
-              <option value="all" selected>Toda a Agência</option>
-              <option value="tech">Técnicos de Comunicação</option>
-              <option value="press">Assessores de Imprensa</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-[#1A1A1A] mb-1.5">Conteúdo do Anúncio *</label>
-          <textarea id="announcement-content-input" required rows="5"
-            placeholder="Escreve o texto completo do anúncio ou diretiva..."
-            class="crm-input py-2 px-3 text-xs w-full leading-relaxed"></textarea>
-        </div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <input type="checkbox" id="announcement-pinned-checkbox" checked
-            class="rounded border-[#D1C7BA] text-[#1F6F78] focus:ring-[#1F6F78] cursor-pointer">
-          <label for="announcement-pinned-checkbox" class="text-xs text-[#1A1A1A] cursor-pointer select-none">
-            Fixar este anúncio no topo
-          </label>
-        </div>
-
-        <!-- Rodapé do Modal -->
-        <div class="pt-4 border-t border-[#E4DDD3] flex items-center justify-between">
-          <span class="text-[11px] text-[#6B6B6B]">Emitido por: <strong>Tiago Mendes (Diretor)</strong></span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeAnnouncementModal()" class="btn-secondary py-2 px-3 text-xs">
-              Cancelar
-            </button>
-            <button type="submit" class="btn-primary py-2 px-4 text-xs font-medium shadow-xs">
-              Publicar Anúncio
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="modal-new-task"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
-    <div
-      class="bg-white w-full max-w-[540px] rounded-[24px] border border-white/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
-
-      <!-- Topo / Cabeçalho -->
-      <div class="p-5 sm:p-6 pb-4 flex items-start justify-between bg-white shrink-0">
-        <div class="space-y-0.5">
-          <h2 class="text-base font-bold text-[#1A1A1A] font-title">Nova tarefa</h2>
-          <p class="text-xs text-[#8A8A8A]">Só precisas de 3 campos para começar. O resto podes preencher depois.</p>
-        </div>
-        <button type="button" onclick="closeTaskModal()"
-          class="text-[#8A8A8A] hover:text-[#1A1A1A] p-1.5 rounded-full hover:bg-[#F0ECE7] transition-colors cursor-pointer"
-          title="Fechar">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Formulário com campos obrigatórios (*) e opcionais -->
-      <form id="form-new-task" onsubmit="handleNewTaskSubmit(event)"
-        class="overflow-y-auto flex-1 px-6 py-5 space-y-4 text-xs bg-[#E6E5E1]">
-
-        <!-- 1. Título da tarefa * -->
-        <div>
-          <label class="block font-semibold text-[#1A1A1A] mb-1.5">Título da tarefa *</label>
-          <input type="text" id="task-title" required oninput="checkNewTaskFormValidity()"
-            placeholder="Ex.: Contactar Rui Almeida sobre fecho de caderno"
-            class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-        </div>
-
-        <!-- 2. Tipo de tarefa * (Chips segmentados) -->
-        <div>
-          <label class="block font-semibold text-[#1A1A1A] mb-1.5">Tipo de tarefa *</label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="task-type-buttons-container">
-            <button type="button" onclick="setNewTaskType('contacto_jornalista')"
-              id="btn-task-type-contacto_jornalista"
-              class="task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#163B42] text-white shadow-xs transition-all cursor-pointer text-center">
-              Contacto com jornalista
-            </button>
-            <button type="button" onclick="setNewTaskType('redacao')"
-              id="btn-task-type-redacao"
-              class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1A1A1A] hover:bg-[#F7F5F0] shadow-2xs transition-all cursor-pointer text-center">
-              Redação
-            </button>
-            <button type="button" onclick="setNewTaskType('reuniao')"
-              id="btn-task-type-reuniao"
-              class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1A1A1A] hover:bg-[#F7F5F0] shadow-2xs transition-all cursor-pointer text-center">
-              Reunião
-            </button>
-            <button type="button" onclick="setNewTaskType('aprovacao_cliente')"
-              id="btn-task-type-aprovacao_cliente"
-              class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1A1A1A] hover:bg-[#F7F5F0] shadow-2xs transition-all cursor-pointer text-center">
-              Aprovação do cliente
-            </button>
-            <button type="button" onclick="setNewTaskType('outra')"
-              id="btn-task-type-outra"
-              class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1A1A1A] hover:bg-[#F7F5F0] shadow-2xs transition-all cursor-pointer text-center">
-              Outra
-            </button>
-          </div>
-          <input type="hidden" id="task-type-select" value="contacto_jornalista">
-        </div>
-
-        <!-- 2.1 Jornalista * (Aparece apenas quando Tipo = Contacto com jornalista) -->
-        <div id="task-journalist-field-wrapper" class="space-y-1.5 transition-all">
-          <label class="block font-semibold text-[#1A1A1A]">Jornalista-alvo (Opcional)</label>
-          <div class="relative">
-            <select id="task-journalist-select" onchange="checkNewTaskFormValidity()"
-              class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-              <option value="">Selecionar jornalista...</option>
-              <!-- Preenchido dinamicamente com localJournalists -->
-            </select>
-            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Prazo (Data) * e Responsável (2 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Prazo (Data) *</label>
-            <input type="date" id="task-duedate" required onchange="checkNewTaskFormValidity()"
-              class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors font-mono">
-          </div>
-
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Responsável</label>
-            <div class="relative">
-              <select id="task-responsible-select"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-                <option value="Tiago Mendes" selected>Tiago Mendes</option>
-                <option value="Leonor Rodrigues">Leonor Rodrigues</option>
-                <option value="Helena Ramos">Helena Ramos</option>
-                <option value="Carlos Silva">Carlos Silva</option>
-              </select>
-              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Projeto e Prioridade (2 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Projeto (Opcional)</label>
-            <div class="relative">
-              <select id="task-project-select"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-                <option value="">Nenhum / Geral</option>
-                <!-- Preenchido dinamicamente com localProjects -->
-              </select>
-              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Prioridade</label>
-            <div class="flex items-center p-0.5 bg-[#FAF8F5] border border-[#E4DDD3] rounded-xl text-xs h-[42px]" id="new-task-priority-segmented">
-              <button type="button" onclick="setNewTaskPriority('alta')" id="btn-task-prio-alta"
-                class="flex-1 py-2 rounded-lg font-medium text-center transition-all text-[#6B6B6B] hover:text-[#1A1A1A] cursor-pointer">Alta</button>
-              <button type="button" onclick="setNewTaskPriority('media')" id="btn-task-prio-media"
-                class="flex-1 py-2 rounded-lg font-semibold text-center transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer">Média</button>
-              <button type="button" onclick="setNewTaskPriority('baixa')" id="btn-task-prio-baixa"
-                class="flex-1 py-2 rounded-lg font-medium text-center transition-all text-[#6B6B6B] hover:text-[#1A1A1A] cursor-pointer">Baixa</button>
-            </div>
-            <input type="hidden" id="task-priority-select" value="media">
-          </div>
-        </div>
-
-        <!-- 5. Secção Recolhível "Mais detalhes (opcional)" -->
-        <div class="rounded-xl overflow-hidden bg-[#EEEDE9] shadow-2xs">
-          <button type="button" onclick="toggleTaskDetailsSection()"
-            class="w-full flex items-center justify-between p-3.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F6F2EC] transition-colors cursor-pointer select-none">
-            <span class="flex items-center gap-2">
-              <span>Mais detalhes (opcional)</span>
-            </span>
-            <svg id="task-details-chevron" class="w-4 h-4 text-[#6B6B6B] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-
-          <div id="task-details-content" class="hidden p-4 space-y-3.5 bg-white border-t border-[#E4DDD3]">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block font-semibold text-[#1A1A1A] mb-1.5">Hora Limite (Opcional)</label>
-                <input type="time" id="task-duetime" value="18:00"
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors font-mono">
-              </div>
-
-              <div>
-                <label class="block font-semibold text-[#1A1A1A] mb-1.5">Estado</label>
-                <div class="relative">
-                  <select id="task-status-select"
-                    class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-                    <option value="por_fazer" selected>Por fazer</option>
-                    <option value="em_curso">Em curso</option>
-                    <option value="concluida">Concluída</option>
-                  </select>
-                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label class="block font-semibold text-[#1A1A1A] mb-1.5">Notas ou contexto</label>
-              <textarea id="task-notes" rows="2"
-                placeholder="Instruções adicionais, ângulos de pauta ou contexto relevante..."
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors resize-none"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rodapé Fixo -->
-        <div class="p-4 px-6 border-t border-[#E4DDD3]/70 flex items-center justify-between bg-white shrink-0 -mx-6 -mb-5 mt-5">
-          <div class="flex items-center gap-2">
-            <span id="task-modal-missing-msg" class="text-xs text-[#8A8A8A]">Falta: título da tarefa</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="closeTaskModal()"
-              class="px-5 py-2 rounded-xl text-xs font-medium text-[#1A1A1A] hover:bg-[#F0ECE7] transition-colors cursor-pointer">Cancelar</button>
-            <button type="submit" id="btn-submit-new-task" disabled
-              class="px-5 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#2A3739] transition-all cursor-pointer shadow-xs">Criar tarefa</button>
-          </div>
-        </div>
-
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- MODAL: NOVO PROJETO (MÓDULO 1)                            -->
-  <!-- ======================================================== -->
-  <div id="modal-new-project"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
-    <div
-      class="bg-white w-full max-w-[540px] rounded-[24px] border border-white/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
-      
-      <!-- Topo / Cabeçalho -->
-      <div class="p-5 sm:p-6 pb-4 flex items-start justify-between bg-white shrink-0">
-        <div class="space-y-0.5">
-          <h2 class="text-base font-bold text-[#1A1A1A] font-title">Novo projeto</h2>
-          <p class="text-xs text-[#8A8A8A]">Só precisas de 5 campos para começar. O resto podes preencher depois.</p>
-        </div>
-        <button type="button" onclick="closeProjectModal()" class="text-[#8A8A8A] hover:text-[#1A1A1A] p-1.5 rounded-full hover:bg-[#F0ECE7] transition-colors cursor-pointer" title="Fechar">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Formulário com 5 obrigatórios (*) + opcionais -->
-      <form id="form-new-project" onsubmit="handleNewProjectSubmit(event)" class="overflow-y-auto flex-1 px-6 py-5 space-y-4 text-xs bg-[#E6E5E1]">
-        
-        <!-- 1. Nome do projeto * -->
-        <div>
-          <label class="block font-semibold text-[#1A1A1A] mb-1.5">Nome do projeto *</label>
-          <input type="text" id="project-name" required oninput="checkNewProjectFormValidity()"
-            placeholder="Expansão Ibérica 2026"
-            class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-        </div>
-
-        <!-- 2. Cliente * e Tipo * (2 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Cliente *</label>
-            <div class="relative">
-              <input type="text" id="project-client" required oninput="onProjectClientInput(this.value); checkNewProjectFormValidity()"
-                onfocus="onProjectClientInput(this.value)" autocomplete="off"
-                placeholder="Grupo M"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-              <div id="project-client-suggestions"
-                class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#E4DDD3] rounded-xl shadow-lg hidden max-h-48 overflow-y-auto py-1">
-              </div>
-            </div>
-            <p class="text-[11px] text-[#8A8A8A] mt-1">Escreve um nome novo para o criar.</p>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Tipo *</label>
-            <div class="relative">
-              <select id="project-type" required onchange="checkNewProjectFormValidity()"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-                <option value="campanha" selected>Campanha</option>
-                <option value="comunicado">Comunicado</option>
-                <option value="evento">Evento</option>
-                <option value="entrevista">Entrevista</option>
-                <option value="lancamento">Lançamento</option>
-                <option value="crise">Gestão de crise</option>
-              </select>
-              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Data de entrega * e Responsável * (2 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Data de entrega *</label>
-            <input type="date" id="project-deadline" required oninput="checkNewProjectFormValidity()"
-              class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer">
-          </div>
-
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Responsável *</label>
-            <div class="relative">
-              <select id="project-responsible" required onchange="onProjectResponsibleChange(this.value); checkNewProjectFormValidity()"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
-                <option value="Tiago Mendes" selected>Tiago Mendes</option>
-                <option value="Leonor Rodrigues">Leonor Rodrigues</option>
-                <option value="Helena Ramos">Helena Ramos</option>
-                <option value="Carlos Silva">Carlos Silva</option>
-              </select>
-              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Prioridade e Data de início (2 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Prioridade</label>
-            <div class="flex bg-[#F0ECE7] p-1 rounded-xl gap-1">
-              <button type="button" onclick="setNewProjectPriority('alta')" id="btn-prio-alta"
-                class="flex-1 py-1.5 text-xs font-medium rounded-lg text-[#6B6B6B] transition-all cursor-pointer">Alta</button>
-              <button type="button" onclick="setNewProjectPriority('media')" id="btn-prio-media"
-                class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#1A1A1A] shadow-xs transition-all cursor-pointer">Média</button>
-              <button type="button" onclick="setNewProjectPriority('baixa')" id="btn-prio-baixa"
-                class="flex-1 py-1.5 text-xs font-medium rounded-lg text-[#6B6B6B] transition-all cursor-pointer">Baixa</button>
-            </div>
-            <input type="hidden" id="project-priority" value="media">
-          </div>
-
-          <div>
-            <label class="block font-semibold text-[#1A1A1A] mb-1.5">Data de início</label>
-            <input type="date" id="project-start-date"
-              class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer">
-          </div>
-        </div>
-
-        <!-- 5. Equipa (Chips multi-seleção com avatar) -->
-        <div>
-          <label class="block font-semibold text-[#1A1A1A] mb-1.5">Equipa</label>
-          <div class="flex flex-wrap items-center gap-2" id="project-team-chips-container">
-            <!-- Gerado dinamicamente: LE Leonor, TI Tiago, HE Helena, CA Carlos -->
-          </div>
-        </div>
-
-        <!-- 6. Secção colapsável "Mais detalhes (opcional)" -->
-        <div class="border-t border-[#E4DDD3]/70 pt-3">
-          <button type="button" onclick="toggleNewProjectDetails()"
-            class="w-full flex items-center justify-between py-1 text-xs font-semibold text-[#1A1A1A] cursor-pointer group">
-            <span>Mais detalhes (opcional)</span>
-            <svg id="new-project-details-chevron" class="w-4 h-4 text-[#8A8A8A] group-hover:text-[#1A1A1A] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-            </svg>
-          </button>
-
-          <div id="new-project-details-content" class="space-y-3.5 pt-2">
-            <!-- Objetivo -->
-            <div>
-              <label class="block font-semibold text-[#1A1A1A] mb-1.5">Objetivo</label>
-              <textarea id="project-objective" rows="2"
-                placeholder="Coordenação do anúncio ibérico e abertura de sede em Madrid com entrevistas exclusivas."
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors resize-none"></textarea>
-            </div>
-
-            <!-- Jornalistas-alvo -->
-            <div>
-              <label class="block font-semibold text-[#1A1A1A] mb-1.5">Jornalistas-alvo</label>
-              <div class="border border-[#E4DDD3] rounded-xl p-2.5 bg-white space-y-2">
-                <div id="project-selected-journalists-chips" class="flex flex-wrap items-center gap-1.5 empty:hidden">
-                  <!-- Chips selecionadas: Marta Figueiredo · Público × -->
-                </div>
-                <div class="relative">
-                  <input type="text" id="project-jour-search-input" oninput="onProjectJourSearchInput(this.value)"
-                    autocomplete="off"
-                    placeholder="Pesquisar jornalista, meio ou área..."
-                    class="w-full bg-[#FAF8F5] border border-[#E4DDD3]/60 rounded-lg px-3 py-1.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-                  <div id="project-jour-search-results"
-                    class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#E4DDD3] rounded-xl shadow-lg hidden max-h-44 overflow-y-auto py-1">
-                  </div>
-                </div>
-              </div>
-              <p class="text-[11px] text-[#8A8A8A] mt-1">Também podes adicionar mais tarde, na ficha do projeto.</p>
-            </div>
-
-            <!-- Links: Briefing e Pasta partilhada (2 colunas) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block font-semibold text-[#1A1A1A] mb-1.5">Link do briefing</label>
-                <input type="url" id="project-link-briefing" placeholder="https://..."
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-              </div>
-              <div>
-                <label class="block font-semibold text-[#1A1A1A] mb-1.5">Pasta partilhada</label>
-                <input type="url" id="project-link-folder" placeholder="https://..."
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rodapé Fixo (dentro do form para submissão universal) -->
-        <div class="p-4 px-6 border-t border-[#E4DDD3]/70 flex items-center justify-between bg-white shrink-0 -mx-6 -mb-5 mt-5">
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-[#8A8A8A]">Estado inicial</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EDE6DE] text-[#5C554E]">Em preparação</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="closeProjectModal()"
-              class="px-5 py-2 rounded-xl text-xs font-medium text-[#1A1A1A] hover:bg-[#F0ECE7] transition-colors cursor-pointer">Cancelar</button>
-            <button type="submit" id="btn-submit-new-project" disabled
-              class="px-5 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#2A3739] transition-all cursor-pointer shadow-xs">Criar projeto</button>
-          </div>
-        </div>
-
-      </form>
-    </div>
-  </div>
-
-<!-- ======================================================== -->
-  <div id="modal-new-contact"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/40 backdrop-blur-md">
-    <div
-      class="glass-dense w-full max-w-lg rounded-[28px] border border-white/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div class="p-5 sm:p-6 border-b border-black/[0.06] flex items-center justify-between bg-white/40 backdrop-blur-sm">
-        <div>
-          <h3 class="text-sm font-semibold text-[#1A1A1A] font-title">Registar Contacto Efetuado Hoje</h3>
-          <p class="text-[11px] text-[#6B6B6B]">Regista chamadas telefónicas, emails de pauta e contactos com
-            jornalistas.</p>
-        </div>
-        <button onclick="closeContactModal()" class="text-[#6B6B6B] hover:text-[#1A1A1A] p-1" title="Fechar">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <form onsubmit="handleNewContactSubmit(event)" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Nome do Jornalista / Contacto *</label>
-            <input type="text" id="contact-name" required placeholder="Ex: Helena Ramos" list="journalists-datalist"
-              class="crm-input">
-            <datalist id="journalists-datalist"></datalist>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Órgão de Comunicação (OCS) *</label>
-            <select id="contact-outlet" class="crm-input font-medium">
-              <!-- Preenchido dinamicamente -->
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Tipo de Contacto *</label>
-            <select id="contact-type" class="crm-input font-medium">
-              <option value="chamada">Chamada Telefónica</option>
-              <option value="email">Email de Pauta / Pitch</option>
-              <option value="whatsapp">WhatsApp / Mensagem</option>
-              <option value="reuniao">Reunião Presencial</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Hora do Contacto</label>
-            <input type="time" id="contact-time" class="crm-input font-mono">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Pauta / Assunto Tratado *</label>
-          <textarea id="contact-notes" required rows="3"
-            placeholder="Ex: Apresentação de pitch exclusivo sobre expansão ibérica. Jornalista demonstrou interesse..."
-            class="crm-input resize-none"></textarea>
-        </div>
-
-        <div class="pt-3 border-t border-[#E4DDD3] flex items-center justify-end gap-2">
-          <button type="button" onclick="closeContactModal()" class="btn-secondary">Cancelar</button>
-          <button type="submit" class="btn-primary">Registar Contacto</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- MODAL: NOVO JORNALISTA (BASE 2 COMPLETA)                  -->
-  <!-- ======================================================== -->
-  <!-- ======================================================== -->
-  <!-- MODAL: NOVO JORNALISTA (BASE 2 COMPLETA)                  -->
-  <!-- ======================================================== -->
-    <!-- MODAL: NOVO JORNALISTA (REDESENHADO - HIERARQUIA LINEAR) -->
-  <div id="modal-new-journalist"
-    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
-    <div
-      class="bg-white w-full max-w-[720px] rounded-[24px] border border-[#E4DDD3] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-      
-      <!-- Cabeçalho -->
-      <div class="px-7 py-5 border-b border-[#EAE5DF] flex items-start justify-between bg-white shrink-0">
-        <div>
-          <h3 class="text-xl font-bold text-[#1A1A1A] font-title">Novo jornalista</h3>
-          <p class="text-xs text-[#6B7677] mt-1">Só precisas de 3 campos para começar. O resto podes preencher depois.</p>
+          <h3 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Novo anúncio da direção</h3>
+          <p class="text-xs text-[#5B6668] mt-0.5">Publica uma diretiva ou aviso oficial para a equipa.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-jour-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors" aria-live="polite">
-            <span id="new-jour-required-icon" class="hidden text-xs font-bold text-[#1E7E34]">✓</span>
-            <span id="new-jour-required-text">0 de 3 obrigatórios</span>
+          <span id="announcement-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+            <span id="announcement-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
+            <span id="announcement-required-text">0 de 2 obrigatórios</span>
           </span>
-          <button onclick="closeJournalistModal()" type="button" class="w-8 h-8 rounded-full border border-[#E4DDD3] flex items-center justify-center text-[#6B7677] hover:text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer" title="Fechar" aria-label="Fechar">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+          <button type="button" onclick="closeAnnouncementModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
       </div>
 
       <!-- Formulário com scroll -->
-      <form id="form-new-journalist" onsubmit="handleNewJournalistSubmit(event)" class="px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1 bg-[#E6E5E1]">
-        
+      <form id="form-announcement" onsubmit="handleCreateAnnouncement(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
         <!-- SECÇÃO: ESSENCIAL -->
         <div>
           <div class="flex items-center gap-3 mb-3.5">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="space-y-4">
-            <!-- 1. Nome do jornalista * -->
             <div>
-              <label for="new-jour-name" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Nome completo <span class="text-[#C53030]">*</span></label>
-              <input type="text" id="new-jour-name" required placeholder="Ex.: Marta Figueiredo"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors" oninput="validateNewJourForm()">
+              <label for="announcement-title-input" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Título do anúncio <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="announcement-title-input" required oninput="checkAnnouncementFormValidity()" placeholder="Ex.: Alinhamento de Campanhas Q4" class="modo-field">
             </div>
 
-            <!-- 2. Meio * (com pesquisa, múltiplos e tags) -->
             <div>
-              <label class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Meio de comunicação <span class="text-[#C53030]">*</span></label>
-              <div id="new-jour-outlets-box" class="min-h-[44px] p-2 border border-[#E4DDD3] rounded-xl bg-white flex flex-wrap items-center gap-2 focus-within:border-[#1F6F78] transition-all">
+              <label for="announcement-content-input" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Conteúdo do anúncio <span class="text-[#C0392B]">*</span></label>
+              <textarea id="announcement-content-input" required rows="4" oninput="checkAnnouncementFormValidity()" placeholder="Escreve o texto completo do anúncio ou diretiva..." class="modo-field leading-relaxed resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: CLASSIFICAÇÃO & DESTINATÁRIOS -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CLASSIFICAÇÃO &amp; DESTINATÁRIOS</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Prioridade / Categoria <span class="text-[#C0392B]">*</span></label>
+              <div class="modo-segmented" id="announcement-priority-segmented">
+                <button type="button" onclick="setAnnouncementPriority('geral')" data-ann-prio="geral"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer">Geral</button>
+                <button type="button" onclick="setAnnouncementPriority('importante')" data-ann-prio="importante"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">Importante</button>
+                <button type="button" onclick="setAnnouncementPriority('urgente')" data-ann-prio="urgente"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">Urgente</button>
+              </div>
+              <select id="announcement-priority-select" class="hidden">
+                <option value="geral" selected>Geral (Informativo)</option>
+                <option value="importante">Importante (Atenção)</option>
+                <option value="urgente">Urgente (Ação Imediata)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="announcement-target-select" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Destinatários</label>
+              <div class="relative">
+                <select id="announcement-target-select" class="modo-field modo-select">
+                  <option value="all" selected>Toda a Agência</option>
+                  <option value="tech">Técnicos de Comunicação</option>
+                  <option value="press">Assessores de Imprensa</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3.5 bg-white rounded-xl border border-[#1F2A2B]/[0.1] shadow-2xs">
+            <label for="announcement-pinned-checkbox" class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="announcement-pinned-checkbox" checked class="rounded border-[#1F2A2B]/25 text-[#1F6F78] focus:ring-[#1F6F78] cursor-pointer">
+              <div>
+                <span class="text-xs font-semibold text-[#1F2A2B] block">Fixar este anúncio no topo</span>
+                <span class="text-[11px] text-[#6B7677]">Mantém o comunicado visível em destaque no mural da equipa.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rodapé Fixo -->
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+        <span class="text-[11px] text-[#6B7677]">Emitido por: <strong class="text-[#1F2A2B]">Tiago Mendes (Diretor)</strong></span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeAnnouncementModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-announcement" id="btn-submit-announcement" class="modo-btn-submit">Publicar anúncio</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA TAREFA (MODO LIQUID GLASS + LINEAR) -->
+  <div id="modal-new-task"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h2 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Nova tarefa</h2>
+          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 2 campos para começar. O resto podes preencher depois.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="new-task-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+            <span id="new-task-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
+            <span id="new-task-required-text">1 de 2 obrigatórios</span>
+          </span>
+          <button type="button" onclick="closeTaskModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário com scroll -->
+      <form id="form-new-task" onsubmit="handleNewTaskSubmit(event)" class="modo-modal-body overflow-y-auto flex-1 px-7 py-5 space-y-5 text-xs">
+        <!-- SECÇÃO: ESSENCIAL -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label for="task-title" class="block font-semibold text-[#1F2A2B] mb-1.5">Título da tarefa <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="task-title" required oninput="checkNewTaskFormValidity()" placeholder="Ex.: Contactar Rui Almeida sobre fecho de caderno" class="modo-field">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Tipo de tarefa <span class="text-[#C0392B]">*</span></label>
+              <div class="flex flex-wrap gap-2" id="task-type-buttons-container">
+                <button type="button" onclick="setNewTaskType('contacto_jornalista')" id="btn-task-type-contacto_jornalista"
+                  class="task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#1C2526] text-white border border-[#1C2526] shadow-xs transition-all cursor-pointer">
+                  Contacto com jornalista
+                </button>
+                <button type="button" onclick="setNewTaskType('redacao')" id="btn-task-type-redacao"
+                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
+                  Redação
+                </button>
+                <button type="button" onclick="setNewTaskType('reuniao')" id="btn-task-type-reuniao"
+                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
+                  Reunião
+                </button>
+                <button type="button" onclick="setNewTaskType('aprovacao_cliente')" id="btn-task-type-aprovacao_cliente"
+                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
+                  Aprovação do cliente
+                </button>
+                <button type="button" onclick="setNewTaskType('outra')" id="btn-task-type-outra"
+                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
+                  Outra
+                </button>
+              </div>
+              <input type="hidden" id="task-type-select" value="contacto_jornalista">
+            </div>
+
+            <div id="task-journalist-field-wrapper" class="transition-all">
+              <label for="task-journalist-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Jornalista-alvo <span class="font-normal text-[#6B7677]">(opcional)</span></label>
+              <div class="relative">
+                <select id="task-journalist-select" onchange="checkNewTaskFormValidity()" class="modo-field modo-select">
+                  <option value="">Selecionar jornalista...</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: CALENDÁRIO & PRIORIDADE -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CALENDÁRIO &amp; PRIORIDADE</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="task-duedate" class="block font-semibold text-[#1F2A2B] mb-1.5">Prazo (Data) <span class="text-[#C0392B]">*</span></label>
+                <input type="date" id="task-duedate" required onchange="checkNewTaskFormValidity()" class="modo-field font-mono">
+              </div>
+
+              <div>
+                <label for="task-responsible-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Responsável</label>
+                <div class="relative">
+                  <select id="task-responsible-select" class="modo-field modo-select">
+                    <option value="Tiago Mendes" selected>Tiago Mendes</option>
+                    <option value="Leonor Rodrigues">Leonor Rodrigues</option>
+                    <option value="Helena Ramos">Helena Ramos</option>
+                    <option value="Carlos Silva">Carlos Silva</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="task-project-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Projeto <span class="font-normal text-[#6B7677]">(opcional)</span></label>
+                <div class="relative">
+                  <select id="task-project-select" class="modo-field modo-select">
+                    <option value="">Nenhum / Geral</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-[#1F2A2B] mb-1.5">Prioridade</label>
+                <div class="modo-segmented" id="new-task-priority-segmented">
+                  <button type="button" onclick="setNewTaskPriority('alta')" id="btn-task-prio-alta"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6"/><rect x="11" y="3" width="2.2" height="11" rx="0.6"/></svg>
+                    <span>Alta</span>
+                  </button>
+                  <button type="button" onclick="setNewTaskPriority('media')" id="btn-task-prio-media"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6"/><rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25"/></svg>
+                    <span>Média</span>
+                  </button>
+                  <button type="button" onclick="setNewTaskPriority('baixa')" id="btn-task-prio-baixa"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6" opacity="0.25"/><rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25"/></svg>
+                    <span>Baixa</span>
+                  </button>
+                </div>
+                <input type="hidden" id="task-priority-select" value="media">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: MAIS DETALHES (RECOLHÍVEL) -->
+        <div class="bg-white rounded-2xl border border-[#1F2A2B]/[0.1] overflow-hidden shadow-2xs">
+          <button type="button" onclick="toggleTaskDetailsSection()"
+            class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
+            <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
+            <div class="flex items-center gap-2 text-xs text-[#6B7677]">
+              <span>Hora limite, estado, notas</span>
+              <svg id="task-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </button>
+
+          <div id="task-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="task-duetime" class="block font-semibold text-[#1F2A2B] mb-1.5">Hora limite</label>
+                <input type="time" id="task-duetime" value="18:00" class="modo-field font-mono">
+              </div>
+
+              <div>
+                <label for="task-status-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Estado</label>
+                <div class="relative">
+                  <select id="task-status-select" class="modo-field modo-select">
+                    <option value="por_fazer" selected>Por fazer</option>
+                    <option value="em_curso">Em curso</option>
+                    <option value="em_revisao">Em revisão</option>
+                    <option value="concluida">Concluída</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="task-notes" class="block font-semibold text-[#1F2A2B] mb-1.5">Notas ou contexto</label>
+              <textarea id="task-notes" rows="2" placeholder="Instruções adicionais, ângulos de pauta ou contexto relevante..." class="modo-field resize-none"></textarea>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rodapé Fixo -->
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+        <span id="task-modal-missing-msg" class="text-[11px] text-[#6B7677]">Falta: título da tarefa</span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeTaskModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-new-task" id="btn-submit-new-task" disabled class="modo-btn-submit">Criar tarefa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVO PROJETO (MODO LIQUID GLASS + LINEAR) -->
+  <div id="modal-new-project"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h2 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Novo projeto</h2>
+          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 5 campos para começar. O resto podes preencher depois.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="new-proj-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+            <span id="new-proj-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
+            <span id="new-proj-required-text">2 de 5 obrigatórios</span>
+          </span>
+          <button type="button" onclick="closeProjectModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário com scroll -->
+      <form id="form-new-project" onsubmit="handleNewProjectSubmit(event)" class="modo-modal-body overflow-y-auto flex-1 px-7 py-5 space-y-5 text-xs">
+        <!-- SECÇÃO: ESSENCIAL -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label for="project-name" class="block font-semibold text-[#1F2A2B] mb-1.5">Nome do projeto <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="project-name" required oninput="checkNewProjectFormValidity()" placeholder="Expansão Ibérica 2026" class="modo-field">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="project-client" class="block font-semibold text-[#1F2A2B] mb-1.5">Cliente <span class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <input type="text" id="project-client" required oninput="onProjectClientInput(this.value); checkNewProjectFormValidity()" onfocus="onProjectClientInput(this.value)" autocomplete="off" placeholder="Grupo M" class="modo-field">
+                  <div id="project-client-suggestions" class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#1F2A2B]/12 rounded-xl shadow-lg hidden max-h-48 overflow-y-auto py-1"></div>
+                </div>
+                <p class="text-[11px] text-[#6B7677] mt-1">Escreve um nome novo para o criar.</p>
+              </div>
+
+              <div>
+                <label for="project-type" class="block font-semibold text-[#1F2A2B] mb-1.5">Tipo <span class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <select id="project-type" required onchange="checkNewProjectFormValidity()" class="modo-field modo-select">
+                    <option value="campanha" selected>Campanha</option>
+                    <option value="comunicado">Comunicado</option>
+                    <option value="evento">Evento</option>
+                    <option value="entrevista">Entrevista</option>
+                    <option value="lancamento">Lançamento</option>
+                    <option value="crise">Gestão de crise</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="project-deadline" class="block font-semibold text-[#1F2A2B] mb-1.5">Data de entrega <span class="text-[#C0392B]">*</span></label>
+                <input type="date" id="project-deadline" required oninput="checkNewProjectFormValidity()" onchange="checkNewProjectFormValidity()" class="modo-field font-mono cursor-pointer">
+              </div>
+
+              <div>
+                <label for="project-responsible" class="block font-semibold text-[#1F2A2B] mb-1.5">Responsável <span class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <select id="project-responsible" required onchange="onProjectResponsibleChange(this.value); checkNewProjectFormValidity()" class="modo-field modo-select">
+                    <option value="Tiago Mendes" selected>Tiago Mendes</option>
+                    <option value="Leonor Rodrigues">Leonor Rodrigues</option>
+                    <option value="Helena Ramos">Helena Ramos</option>
+                    <option value="Carlos Silva">Carlos Silva</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: PLANEAMENTO & EQUIPA -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">PLANEAMENTO &amp; EQUIPA</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold text-[#1F2A2B] mb-1.5">Prioridade</label>
+                <div class="modo-segmented">
+                  <button type="button" onclick="setNewProjectPriority('alta')" id="btn-prio-alta"
+                    class="flex-1 py-1.5 text-xs font-medium rounded-lg text-[#5B6668] hover:text-[#1F2A2B] flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6"/><rect x="11" y="3" width="2.2" height="11" rx="0.6"/></svg>
+                    <span>Alta</span>
+                  </button>
+                  <button type="button" onclick="setNewProjectPriority('media')" id="btn-prio-media"
+                    class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-[#1F2A2B] shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6"/><rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25"/></svg>
+                    <span>Média</span>
+                  </button>
+                  <button type="button" onclick="setNewProjectPriority('baixa')" id="btn-prio-baixa"
+                    class="flex-1 py-1.5 text-xs font-medium rounded-lg text-[#5B6668] hover:text-[#1F2A2B] flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="10" width="2.2" height="4" rx="0.6"/><rect x="6.5" y="7" width="2.2" height="7" rx="0.6" opacity="0.25"/><rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25"/></svg>
+                    <span>Baixa</span>
+                  </button>
+                </div>
+                <input type="hidden" id="project-priority" value="media">
+              </div>
+
+              <div>
+                <label for="project-start-date" class="block font-semibold text-[#1F2A2B] mb-1.5">Data de início</label>
+                <input type="date" id="project-start-date" class="modo-field font-mono cursor-pointer">
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Equipa</label>
+              <div class="flex flex-wrap items-center gap-2" id="project-team-chips-container">
+                <!-- Gerado dinamicamente por renderTeamChips() -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: MAIS DETALHES (RECOLHÍVEL POR DEFEITO) -->
+        <div class="bg-white rounded-2xl border border-[#1F2A2B]/[0.1] overflow-hidden shadow-2xs">
+          <button type="button" onclick="toggleNewProjectDetails()"
+            class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
+            <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
+            <div class="flex items-center gap-2 text-xs text-[#6B7677]">
+              <span>Objetivo, jornalistas-alvo, briefing, pasta</span>
+              <svg id="new-project-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </button>
+
+          <div id="new-project-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+            <div>
+              <label for="project-objective" class="block font-semibold text-[#1F2A2B] mb-1.5">Objetivo</label>
+              <textarea id="project-objective" rows="2" placeholder="Coordenação do anúncio ibérico e abertura de sede em Madrid com entrevistas exclusivas." class="modo-field resize-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Jornalistas-alvo</label>
+              <div class="border border-[#1F2A2B]/12 rounded-xl p-2.5 bg-white space-y-2 shadow-2xs">
+                <div id="project-selected-journalists-chips" class="flex flex-wrap items-center gap-1.5 empty:hidden"></div>
+                <div class="relative">
+                  <input type="text" id="project-jour-search-input" oninput="onProjectJourSearchInput(this.value)" autocomplete="off" placeholder="Pesquisar jornalista, meio ou área..."
+                    class="w-full bg-[#FAF9F6] border border-[#1F2A2B]/10 rounded-lg px-3 py-1.5 text-xs text-[#1F2A2B] placeholder-[#8C9698] focus:outline-none focus:border-[#1F6F78] transition-colors">
+                  <div id="project-jour-search-results" class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#1F2A2B]/12 rounded-xl shadow-lg hidden max-h-44 overflow-y-auto py-1"></div>
+                </div>
+              </div>
+              <p class="text-[11px] text-[#6B7677] mt-1">Também podes adicionar mais tarde, na ficha do projeto.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="project-link-briefing" class="block font-semibold text-[#1F2A2B] mb-1.5">Link do briefing</label>
+                <input type="url" id="project-link-briefing" placeholder="https://..." class="modo-field">
+              </div>
+              <div>
+                <label for="project-link-folder" class="block font-semibold text-[#1F2A2B] mb-1.5">Pasta partilhada</label>
+                <input type="url" id="project-link-folder" placeholder="https://..." class="modo-field">
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rodapé Fixo -->
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-[#6B7677]">Estado inicial</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F2EFE9] text-[#5B6668]">
+            <span class="w-1.5 h-1.5 rounded-full border border-dashed border-[#6B7677]"></span>
+            <span>Em preparação</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeProjectModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-new-project" id="btn-submit-new-project" disabled class="modo-btn-submit">Criar projeto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ======================================================== -->
+  <!-- MODAL: REGISTAR CONTACTO (MODO LIQUID GLASS + LINEAR)    -->
+  <!-- ======================================================== -->
+  <div id="modal-new-contact"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Registar contacto</h3>
+          <p class="text-xs text-[#5B6668] mt-0.5">Regista chamadas telefónicas, emails de pauta e contactos efetuados hoje.</p>
+        </div>
+        <button type="button" onclick="closeContactModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Formulário com scroll -->
+      <form id="form-new-contact" onsubmit="handleNewContactSubmit(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
+        <!-- SECÇÃO: ESSENCIAL -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="contact-name" class="block font-semibold text-[#1F2A2B] mb-1.5">Nome do jornalista / contacto <span class="text-[#C0392B]">*</span></label>
+                <input type="text" id="contact-name" required placeholder="Ex.: Marta Figueiredo" list="journalists-datalist" class="modo-field">
+                <datalist id="journalists-datalist"></datalist>
+              </div>
+
+              <div>
+                <label for="contact-outlet" class="block font-semibold text-[#1F2A2B] mb-1.5">Meio de comunicação <span class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <select id="contact-outlet" class="modo-field modo-select"></select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-[#1F2A2B] mb-1.5">Canal de contacto <span class="text-[#C0392B]">*</span></label>
+                <div class="modo-segmented" id="contact-type-segmented">
+                  <button type="button" onclick="setContactType('chamada')" data-ctype="chamada"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer">Chamada</button>
+                  <button type="button" onclick="setContactType('email')" data-ctype="email"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">Email</button>
+                  <button type="button" onclick="setContactType('whatsapp')" data-ctype="whatsapp"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">WhatsApp</button>
+                  <button type="button" onclick="setContactType('reuniao')" data-ctype="reuniao"
+                    class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer">Reunião</button>
+                </div>
+                <select id="contact-type" class="hidden">
+                  <option value="chamada" selected>Chamada Telefónica</option>
+                  <option value="email">Email de Pauta / Pitch</option>
+                  <option value="whatsapp">WhatsApp / Mensagem</option>
+                  <option value="reuniao">Reunião Presencial</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contact-time" class="block font-semibold text-[#1F2A2B] mb-1.5">Hora do contacto</label>
+                <input type="time" id="contact-time" class="modo-field font-mono">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECÇÃO: CONTEXTO -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CONTEXTO</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div>
+            <label for="contact-notes" class="block font-semibold text-[#1F2A2B] mb-1.5">Pauta / assunto tratado <span class="text-[#C0392B]">*</span></label>
+            <textarea id="contact-notes" required rows="3" placeholder="Ex.: Apresentação de pitch exclusivo sobre expansão ibérica. Jornalista demonstrou interesse..." class="modo-field resize-none leading-relaxed"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rodapé Fixo -->
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+        <span class="text-[11px] text-[#6B7677]">O registo atualiza a lista de contactos do dia.</span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeContactModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-new-contact" class="modo-btn-submit">Registar contacto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: NOVO JORNALISTA (MODO LIQUID GLASS + LINEAR)      -->
+  <!-- ======================================================== -->
+  <div id="modal-new-journalist"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[720px] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Novo jornalista</h3>
+          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 3 campos para começar. O resto podes preencher depois.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="new-jour-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors" aria-live="polite">
+            <span id="new-jour-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
+            <span id="new-jour-required-text">0 de 3 obrigatórios</span>
+          </span>
+          <button onclick="closeJournalistModal()" type="button" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário com scroll -->
+      <form id="form-new-journalist" onsubmit="handleNewJournalistSubmit(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
+        <!-- SECÇÃO: ESSENCIAL -->
+        <div>
+          <div class="flex items-center gap-3 mb-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label for="new-jour-name" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Nome completo <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="new-jour-name" required placeholder="Ex.: Marta Figueiredo" class="modo-field" oninput="validateNewJourForm()">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Meio de comunicação <span class="text-[#C0392B]">*</span></label>
+              <div id="new-jour-outlets-box" class="min-h-[42px] px-3 py-1.5 border border-[#1F2A2B]/12 rounded-xl bg-white flex flex-wrap items-center gap-2 focus-within:border-[#1F6F78] focus-within:ring-3 focus-within:ring-[#1F6F78]/15 shadow-2xs transition-all">
                 <div id="new-jour-selected-outlets" class="flex flex-wrap items-center gap-1.5"></div>
                 <div class="relative flex-1 min-w-[150px]">
                   <input type="text" id="new-jour-outlet-input" placeholder="Pesquisar meio..." autocomplete="off"
                     oninput="handleJourOutletSearch(this.value)" onfocus="handleJourOutletSearch(this.value)"
-                    class="w-full bg-transparent border-none text-xs focus:outline-none p-1 text-[#1A1A1A]">
-                  <div id="new-jour-outlet-suggestions" class="hidden absolute top-full left-0 mt-1 w-full min-w-[220px] max-h-48 overflow-y-auto bg-white border border-[#E4DDD3] rounded-xl shadow-lg z-30 py-1 text-xs"></div>
+                    class="w-full bg-transparent border-none text-xs focus:outline-none py-1 text-[#1F2A2B] placeholder-[#8C9698]">
+                  <div id="new-jour-outlet-suggestions" class="hidden absolute top-full left-0 mt-1 w-full min-w-[220px] max-h-48 overflow-y-auto bg-white border border-[#1F2A2B]/12 rounded-xl shadow-lg z-30 py-1 text-xs"></div>
                 </div>
               </div>
               <p class="text-[11px] text-[#6B7677] mt-1">Podes escolher mais do que um meio (ex.: freelancers ou colaborações fixas).</p>
             </div>
 
-            <!-- 3. Email * com ícone -->
             <div>
-              <label for="new-jour-email" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Email profissional <span class="text-[#C53030]">*</span></label>
+              <label for="new-jour-email" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Email profissional <span class="text-[#C0392B]">*</span></label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B7677]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                 </span>
-                <input type="email" id="new-jour-email" required placeholder="marta.figueiredo@exemplo.pt"
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors" oninput="validateNewJourForm()">
+                <input type="email" id="new-jour-email" required placeholder="marta.figueiredo@exemplo.pt" class="modo-field pl-10" oninput="validateNewJourForm()">
               </div>
             </div>
           </div>
@@ -3803,30 +3984,28 @@
 
         <!-- SECÇÃO: CONTACTO -->
         <div>
-          <div class="flex items-center gap-3 mb-3.5 pt-2">
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CONTACTO</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="new-jour-phone" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Telemóvel</label>
-                <input type="text" id="new-jour-phone" placeholder="+351 910 000 000"
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
+                <label for="new-jour-phone" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Telemóvel</label>
+                <input type="text" id="new-jour-phone" placeholder="+351 910 000 000" class="modo-field">
               </div>
               <div>
-                <label for="new-jour-role" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Cargo</label>
-                <input type="text" id="new-jour-role" placeholder="Ex.: Redatora Principal, Editor"
-                  class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors">
+                <label for="new-jour-role" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Cargo</label>
+                <input type="text" id="new-jour-role" placeholder="Ex.: Redatora Principal, Editor" class="modo-field">
               </div>
             </div>
 
             <div>
-              <label class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Preferência de contacto</label>
-              <div class="flex items-center p-1 bg-[#EEECE7] rounded-xl text-xs h-[40px] max-w-sm" id="new-jour-pref-segmented">
-                <button type="button" onclick="setJourPref('email')" class="flex-1 py-1.5 rounded-lg font-semibold text-center transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer" data-pref="email">Email</button>
-                <button type="button" onclick="setJourPref('telefone')" class="flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer" data-pref="telefone">Telefone</button>
-                <button type="button" onclick="setJourPref('whatsapp')" class="flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer" data-pref="whatsapp">WhatsApp</button>
+              <label class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Preferência de contacto</label>
+              <div class="modo-segmented max-w-sm" id="new-jour-pref-segmented">
+                <button type="button" onclick="setJourPref('email')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer" data-pref="email">Email</button>
+                <button type="button" onclick="setJourPref('telefone')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer" data-pref="telefone">Telefone</button>
+                <button type="button" onclick="setJourPref('whatsapp')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer" data-pref="whatsapp">WhatsApp</button>
               </div>
               <input type="hidden" id="new-jour-pref-value" value="email">
             </div>
@@ -3835,21 +4014,19 @@
 
         <!-- SECÇÃO: ÁREAS DE INTERVENÇÃO -->
         <div>
-          <div class="flex items-center gap-3 mb-1.5 pt-2">
+          <div class="flex items-center gap-3 mb-1.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ÁREAS DE INTERVENÇÃO</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
-          <p class="text-xs text-[#6B7677] mb-2.5">Mesma lista das especialidades dos meios.</p>
-          <div id="new-jour-areas-chips" class="flex flex-wrap gap-2 pt-0.5">
-            <!-- Gerado dinamicamente -->
-          </div>
+          <p class="text-[11px] text-[#6B7677] mb-2.5">Mesma lista das especialidades dos meios.</p>
+          <div id="new-jour-areas-chips" class="flex flex-wrap gap-2 pt-0.5"></div>
         </div>
 
         <!-- SECÇÃO: MAIS DETALHES (RECOLHÍVEL) -->
-        <div class="border border-[#E4DDD3] rounded-2xl overflow-hidden bg-white transition-all shadow-2xs">
+        <div class="bg-white rounded-2xl border border-[#1F2A2B]/[0.1] overflow-hidden shadow-2xs">
           <button type="button" onclick="toggleJourDetailsSection()"
-            class="w-full flex items-center justify-between p-4 text-xs text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
-            <span class="font-bold text-[#1A1A1A] text-xs">Mais detalhes</span>
+            class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
+            <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
             <div class="flex items-center gap-2 text-xs text-[#6B7677]">
               <span>Links, notas, RGPD, origem do contacto</span>
               <svg id="jour-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3857,149 +4034,136 @@
               </svg>
             </div>
           </button>
-          
-          <div id="jour-details-content" class="hidden p-5 space-y-4 bg-white border-t border-[#EAE5DF]">
-            <!-- Redes e Autor -->
+
+          <div id="jour-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="new-jour-linkedin" class="block text-xs font-semibold text-[#1A1A1A] mb-1">LinkedIn</label>
-                <input type="text" id="new-jour-linkedin" placeholder="linkedin.com/in/..." class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78]">
+                <label for="new-jour-linkedin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">LinkedIn</label>
+                <input type="text" id="new-jour-linkedin" placeholder="linkedin.com/in/..." class="modo-field">
               </div>
               <div>
-                <label for="new-jour-twitter" class="block text-xs font-semibold text-[#1A1A1A] mb-1">X</label>
-                <input type="text" id="new-jour-twitter" placeholder="x.com/..." class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78]">
+                <label for="new-jour-twitter" class="block text-xs font-semibold text-[#1F2A2B] mb-1">X</label>
+                <input type="text" id="new-jour-twitter" placeholder="x.com/..." class="modo-field">
               </div>
               <div>
-                <label for="new-jour-author" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Página de autor</label>
-                <input type="text" id="new-jour-author" placeholder="https://..." class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78]">
+                <label for="new-jour-author" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Página de autor</label>
+                <input type="text" id="new-jour-author" placeholder="https://..." class="modo-field">
               </div>
             </div>
 
-            <!-- Estado e Origem -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="new-jour-status" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Estado</label>
-                <select id="new-jour-status" class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78]">
-                  <option value="ativo" selected>Ativo</option>
-                  <option value="mudou_de_meio">Mudou de meio</option>
-                  <option value="reformado">Reformado</option>
-                </select>
+                <label for="new-jour-status" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Estado</label>
+                <div class="relative">
+                  <select id="new-jour-status" class="modo-field modo-select">
+                    <option value="ativo" selected>Ativo</option>
+                    <option value="mudou_de_meio">Mudou de meio</option>
+                    <option value="reformado">Reformado</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
               </div>
               <div>
-                <label for="new-jour-origin" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Origem do contacto</label>
-                <input type="text" id="new-jour-origin" placeholder="Ex.: evento, indicação, site do meio" class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3 py-2 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78]">
+                <label for="new-jour-origin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Origem do contacto</label>
+                <input type="text" id="new-jour-origin" placeholder="Ex.: evento, indicação, site do meio" class="modo-field">
               </div>
             </div>
 
-            <!-- RGPD -->
-            <div class="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#E4DDD3] space-y-2.5">
+            <div class="p-3.5 bg-white rounded-xl border border-[#1F2A2B]/10 space-y-2.5">
               <label class="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" id="new-jour-rgpd" checked class="rounded border-[#D1C7BA] text-[#1F6F78] focus:ring-[#1F6F78]">
-                <span class="text-xs font-semibold text-[#1A1A1A]">Consentimento RGPD</span>
-                <span class="text-xs text-[#6B7677]">— Tenho consentimento para guardar estes dados</span>
+                <input type="checkbox" id="new-jour-rgpd" checked class="rounded border-[#1F2A2B]/25 text-[#1F6F78] focus:ring-[#1F6F78]">
+                <span class="text-xs font-semibold text-[#1F2A2B]">Consentimento RGPD</span>
+                <span class="text-[11px] text-[#6B7677]">— Tenho consentimento para guardar estes dados</span>
               </label>
               <div>
-                <label for="new-jour-rgpd-date" class="block text-xs text-[#6B7677] mb-1">Data do consentimento</label>
-                <input type="date" id="new-jour-rgpd-date" class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] max-w-[180px]">
+                <label for="new-jour-rgpd-date" class="block text-[11px] text-[#6B7677] mb-1">Data do consentimento</label>
+                <input type="date" id="new-jour-rgpd-date" class="modo-field max-w-[190px] font-mono">
               </div>
             </div>
 
-            <!-- Notas -->
             <div>
-              <label for="new-jour-notes" class="block text-xs font-semibold text-[#1A1A1A] mb-1">Notas</label>
-              <textarea id="new-jour-notes" rows="3" placeholder="Temas que cobre, melhor hora para contactar, o que correu bem ou mal..." class="w-full bg-white border border-[#E4DDD3] rounded-xl p-3 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] resize-none"></textarea>
+              <label for="new-jour-notes" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Notas</label>
+              <textarea id="new-jour-notes" rows="3" placeholder="Temas que cobre, melhor hora para contactar, o que correu bem ou mal..." class="modo-field resize-none"></textarea>
             </div>
           </div>
         </div>
       </form>
 
       <!-- Rodapé Fixo -->
-      <div class="px-7 py-4 border-t border-[#EAE5DF] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <span class="text-xs text-[#6B7677] leading-tight">
+      <div class="modo-modal-footer px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-[#6B7677] leading-tight">
           O último contacto atualiza-se sozinho quando concluíres uma tarefa de contacto.
         </span>
         <div class="flex items-center justify-end gap-2.5 shrink-0">
-          <button type="button" onclick="closeJournalistModal()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-[#1A1A1A] bg-white border border-[#E4DDD3] hover:bg-[#F5F2ED] transition-colors cursor-pointer">Cancelar</button>
-          <button type="button" onclick="document.getElementById('form-new-journalist').requestSubmit()" id="new-jour-submit-btn" disabled class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white disabled:bg-[#9CA2A4] disabled:cursor-not-allowed hover:bg-[#2A3739] transition-all cursor-pointer shadow-xs">Criar jornalista</button>
+          <button type="button" onclick="closeJournalistModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="button" onclick="document.getElementById('form-new-journalist').requestSubmit()" id="new-jour-submit-btn" disabled class="modo-btn-submit">Criar jornalista</button>
         </div>
       </div>
     </div>
   </div>
 
-
-<!-- ======================================================== -->
-  <!-- MODAL: NOVO ÓRGÃO DE COMUNICAÇÃO SOCIAL (BASE 1 COMPLETA) -->
   <!-- ======================================================== -->
-    <!-- MODAL: NOVO MEIO (REDESENHADO - HIERARQUIA LINEAR) -->
+  <!-- MODAL: NOVO MEIO (MODO LIQUID GLASS + LINEAR)            -->
+  <!-- ======================================================== -->
   <div id="modal-new-outlet"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/35 backdrop-blur-md">
-    <div
-      class="bg-white w-full max-w-[720px] rounded-[24px] border border-[#E4DDD3] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-      
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[720px] overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Cabeçalho -->
-      <div class="px-7 py-5 border-b border-[#EAE5DF] flex items-start justify-between bg-white shrink-0">
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
         <div>
-          <h3 class="text-xl font-bold text-[#1A1A1A] font-title">Novo meio</h3>
-          <p class="text-xs text-[#6B7677] mt-1">Só precisas de 4 campos para começar. O resto podes preencher depois.</p>
+          <h3 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Novo meio</h3>
+          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 4 campos para começar. O resto podes preencher depois.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-outlet-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors" aria-live="polite">
-            <span id="new-outlet-required-icon" class="hidden text-xs font-bold text-[#1E7E34]">✓</span>
+          <span id="new-outlet-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors" aria-live="polite">
+            <span id="new-outlet-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="new-outlet-required-text">0 de 4 obrigatórios</span>
           </span>
-          <button onclick="closeOutletModal()" type="button" class="w-8 h-8 rounded-full border border-[#E4DDD3] flex items-center justify-center text-[#6B7677] hover:text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer" title="Fechar" aria-label="Fechar">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
+          <button onclick="closeOutletModal()" type="button" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
       </div>
 
       <!-- Formulário com scroll -->
-      <form id="form-new-outlet" onsubmit="handleNewOutletSubmit(event)" class="px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1 bg-[#E6E5E1]">
-        
+      <form id="form-new-outlet" onsubmit="handleNewOutletSubmit(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
         <!-- SECÇÃO: ESSENCIAL -->
         <div>
           <div class="flex items-center gap-3 mb-3.5">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="space-y-4">
-            <!-- 1. Nome do meio * -->
             <div>
-              <label for="new-outlet-name" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Nome do meio <span class="text-[#C53030]">*</span></label>
-              <input type="text" id="new-outlet-name" required placeholder="Jornal de Negócios"
-                class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors" oninput="validateNewOutletForm()">
+              <label for="new-outlet-name" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Nome do meio <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="new-outlet-name" required placeholder="Jornal de Negócios" class="modo-field" oninput="validateNewOutletForm()">
             </div>
 
-            <!-- 2. Formatos * · um ou vários -->
             <div>
-              <label class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Formatos <span class="text-[#C53030]">*</span> <span class="text-[#6B7677] font-normal">· um ou vários</span></label>
-              <div id="new-outlet-formats-chips" class="flex flex-wrap gap-2 pt-0.5">
-                <!-- Gerado dinamicamente -->
-              </div>
+              <label class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Formatos <span class="text-[#C0392B]">*</span> <span class="text-[#6B7677] font-normal">· um ou vários</span></label>
+              <div id="new-outlet-formats-chips" class="flex flex-wrap gap-2 pt-0.5"></div>
             </div>
 
-            <!-- 3. Âmbito * e 4. Email de agenda * -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Âmbito <span class="text-[#C53030]">*</span></label>
-                <div class="flex items-center p-1 bg-[#EEECE7] rounded-xl text-xs h-[40px]" id="new-outlet-scope-segmented">
-                  <button type="button" onclick="setOutletScope('nacional')" class="flex-1 py-1.5 rounded-lg font-semibold text-center transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer" data-scope="nacional">Nacional</button>
-                  <button type="button" onclick="setOutletScope('regional')" class="flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer" data-scope="regional">Regional</button>
-                  <button type="button" onclick="setOutletScope('local')" class="flex-1 py-1.5 rounded-lg font-medium text-center transition-all text-[#6B7677] hover:text-[#1A1A1A] cursor-pointer" data-scope="local">Local</button>
+                <label class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Âmbito <span class="text-[#C0392B]">*</span></label>
+                <div class="modo-segmented" id="new-outlet-scope-segmented">
+                  <button type="button" onclick="setOutletScope('nacional')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer" data-scope="nacional">Nacional</button>
+                  <button type="button" onclick="setOutletScope('regional')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer" data-scope="regional">Regional</button>
+                  <button type="button" onclick="setOutletScope('local')" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-center transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer" data-scope="local">Local</button>
                 </div>
                 <input type="hidden" id="new-outlet-scope-value" value="nacional">
               </div>
 
               <div>
-                <label for="new-outlet-agenda-email" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Email de agenda <span class="text-[#C53030]">*</span></label>
+                <label for="new-outlet-agenda-email" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Email de agenda <span class="text-[#C0392B]">*</span></label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B7677]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                   </span>
-                  <input type="email" id="new-outlet-agenda-email" required placeholder="agenda@jornaldenegocios.pt"
-                    class="w-full bg-white border border-[#E4DDD3] rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-[#1A1A1A] placeholder-[#8A8A8A] focus:outline-none focus:border-[#1F6F78] transition-colors" oninput="validateNewOutletForm()">
+                  <input type="email" id="new-outlet-agenda-email" required placeholder="agenda@jornaldenegocios.pt" class="modo-field pl-10" oninput="validateNewOutletForm()">
                 </div>
               </div>
             </div>
@@ -4008,18 +4172,18 @@
 
         <!-- SECÇÃO: ORGANIZAÇÃO -->
         <div>
-          <div class="flex items-center gap-3 mb-3.5 pt-2">
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ORGANIZAÇÃO</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="new-outlet-group" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Grupo</label>
+              <label for="new-outlet-group" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Grupo</label>
               <div class="relative">
-                <select id="new-outlet-group" class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
+                <select id="new-outlet-group" class="modo-field modo-select">
                   <option value="">Sem grupo</option>
                 </select>
-                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
               </div>
@@ -4029,16 +4193,16 @@
             </div>
 
             <div>
-              <label for="new-outlet-periodicity" class="block font-semibold text-[#1A1A1A] text-xs mb-1.5">Periodicidade</label>
+              <label for="new-outlet-periodicity" class="block font-semibold text-[#1F2A2B] text-xs mb-1.5">Periodicidade</label>
               <div class="relative">
-                <select id="new-outlet-periodicity" class="w-full bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8">
+                <select id="new-outlet-periodicity" class="modo-field modo-select">
                   <option value="diario" selected>Diário</option>
                   <option value="semanal">Semanal</option>
                   <option value="mensal">Mensal</option>
                   <option value="continua">Contínua</option>
                   <option value="outra">Outra</option>
                 </select>
-                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#8A8A8A]">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
               </div>
@@ -4048,21 +4212,19 @@
 
         <!-- SECÇÃO: ESPECIALIDADES -->
         <div>
-          <div class="flex items-center gap-3 mb-1.5 pt-2">
+          <div class="flex items-center gap-3 mb-1.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESPECIALIDADES</span>
-            <div class="flex-1 h-px bg-[#D3D1CC]"></div>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
-          <p class="text-xs text-[#6B7677] mb-2.5">Mesma lista das áreas dos jornalistas.</p>
-          <div id="new-outlet-specialties-chips" class="flex flex-wrap gap-2 pt-0.5">
-            <!-- Gerado dinamicamente -->
-          </div>
+          <p class="text-[11px] text-[#6B7677] mb-2.5">Mesma lista das áreas dos jornalistas.</p>
+          <div id="new-outlet-specialties-chips" class="flex flex-wrap gap-2 pt-0.5"></div>
         </div>
 
         <!-- SECÇÃO: MAIS DETALHES (RECOLHÍVEL) -->
-        <div class="border border-[#E4DDD3] rounded-2xl overflow-hidden bg-white transition-all shadow-2xs">
+        <div class="bg-white rounded-2xl border border-[#1F2A2B]/[0.1] overflow-hidden shadow-2xs">
           <button type="button" onclick="toggleOutletDetailsSection()"
-            class="w-full flex items-center justify-between p-4 text-xs text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
-            <span class="font-bold text-[#1A1A1A] text-xs">Mais detalhes</span>
+            class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
+            <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
             <div class="flex items-center gap-2 text-xs text-[#6B7677]">
               <span>Morada, registo ERC, site, logótipo</span>
               <svg id="outlet-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4070,17 +4232,16 @@
               </svg>
             </div>
           </button>
-          
-          <div id="outlet-details-content" class="hidden p-5 space-y-4 bg-white border-t border-[#EAE5DF]">
-            <!-- Site e Logo -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <div id="outlet-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="new-outlet-website" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Site</label>
-                <input type="url" id="new-outlet-website" placeholder="https://www.jornal.pt" class="crm-input text-xs py-1.5">
+                <label for="new-outlet-website" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Site</label>
+                <input type="url" id="new-outlet-website" placeholder="https://www.jornal.pt" class="modo-field">
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Logótipo</label>
-                <button type="button" onclick="triggerOutletLogoUpload()" class="w-full flex items-center justify-center gap-2 border border-dashed border-[#D1C7BA] hover:border-[#1F6F78] rounded-xl py-1.5 px-3 text-xs text-[#1A1A1A] transition-all cursor-pointer bg-[#FAF8F5]">
+                <label class="block text-xs font-semibold text-[#1F2A2B] mb-1">Logótipo</label>
+                <button type="button" onclick="triggerOutletLogoUpload()" class="w-full flex items-center justify-center gap-2 border border-dashed border-[#1F2A2B]/20 hover:border-[#1F6F78] rounded-xl py-2.5 px-3 text-xs text-[#1F2A2B] transition-all cursor-pointer bg-white">
                   <svg class="w-4 h-4 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                   </svg>
@@ -4091,56 +4252,57 @@
               </div>
             </div>
 
-            <!-- Morada e Telefone -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="new-outlet-address" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Morada da redação</label>
-                <input type="text" id="new-outlet-address" placeholder="Rua, código postal, localidade" class="crm-input text-xs py-1.5">
+                <label for="new-outlet-address" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Morada da redação</label>
+                <input type="text" id="new-outlet-address" placeholder="Rua, código postal, localidade" class="modo-field">
               </div>
               <div>
-                <label for="new-outlet-phone" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Telefone da redação</label>
-                <input type="text" id="new-outlet-phone" placeholder="+351 210 000 000" class="crm-input text-xs py-1.5">
-              </div>
-            </div>
-
-            <!-- Tipo de meio e Registo ERC -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="new-outlet-erc-type" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Tipo de meio (registo ERC)</label>
-                <select id="new-outlet-erc-type" class="crm-select text-xs py-1.5 bg-white">
-                  <option value="Publicação periódica" selected>Publicação periódica</option>
-                  <option value="Rádio">Rádio</option>
-                  <option value="Televisão">Televisão</option>
-                  <option value="Órgão de comunicação social digital">Órgão de comunicação social digital</option>
-                  <option value="Agência noticiosa">Agência noticiosa</option>
-                </select>
-              </div>
-              <div>
-                <label for="new-outlet-erc-reg" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">N.º de registo na ERC</label>
-                <input type="text" id="new-outlet-erc-reg" placeholder="Ex.: ERC-12345" class="crm-input text-xs py-1.5">
+                <label for="new-outlet-phone" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Telefone da redação</label>
+                <input type="text" id="new-outlet-phone" placeholder="+351 210 000 000" class="modo-field">
               </div>
             </div>
 
-            <!-- Audiência Estimada -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="new-outlet-erc-type" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Tipo de meio (registo ERC)</label>
+                <div class="relative">
+                  <select id="new-outlet-erc-type" class="modo-field modo-select">
+                    <option value="Publicação periódica" selected>Publicação periódica</option>
+                    <option value="Rádio">Rádio</option>
+                    <option value="Televisão">Televisão</option>
+                    <option value="Órgão de comunicação social digital">Órgão de comunicação social digital</option>
+                    <option value="Agência noticiosa">Agência noticiosa</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="new-outlet-erc-reg" class="block text-xs font-semibold text-[#1F2A2B] mb-1">N.º de registo na ERC</label>
+                <input type="text" id="new-outlet-erc-reg" placeholder="Ex.: ERC-12345" class="modo-field">
+              </div>
+            </div>
+
             <div>
-              <label for="new-outlet-audience" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Audiência estimada</label>
-              <input type="number" id="new-outlet-audience" placeholder="Ex.: 500000" class="crm-input text-xs py-1.5 max-w-xs">
-              <p class="text-[11px] text-[#8A8A8A] mt-1">Só se tiveres uma fonte fiável.</p>
+              <label for="new-outlet-audience" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Audiência estimada</label>
+              <input type="number" id="new-outlet-audience" placeholder="Ex.: 500000" class="modo-field max-w-xs">
+              <p class="text-[11px] text-[#6B7677] mt-1">Só se tiveres uma fonte fiável.</p>
             </div>
 
-            <!-- Redes Sociais -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="new-outlet-linkedin" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">LinkedIn</label>
-                <input type="text" id="new-outlet-linkedin" placeholder="linkedin.com/company/..." class="crm-input text-xs py-1.5">
+                <label for="new-outlet-linkedin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">LinkedIn</label>
+                <input type="text" id="new-outlet-linkedin" placeholder="linkedin.com/company/..." class="modo-field">
               </div>
               <div>
-                <label for="new-outlet-twitter" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">X</label>
-                <input type="text" id="new-outlet-twitter" placeholder="x.com/..." class="crm-input text-xs py-1.5">
+                <label for="new-outlet-twitter" class="block text-xs font-semibold text-[#1F2A2B] mb-1">X</label>
+                <input type="text" id="new-outlet-twitter" placeholder="x.com/..." class="modo-field">
               </div>
               <div>
-                <label for="new-outlet-instagram" class="block text-[11px] font-medium text-[#1A1A1A] mb-1">Instagram</label>
-                <input type="text" id="new-outlet-instagram" placeholder="instagram.com/..." class="crm-input text-xs py-1.5">
+                <label for="new-outlet-instagram" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Instagram</label>
+                <input type="text" id="new-outlet-instagram" placeholder="instagram.com/..." class="modo-field">
               </div>
             </div>
           </div>
@@ -4148,93 +4310,114 @@
       </form>
 
       <!-- Rodapé Fixo -->
-      <div class="px-7 py-4 border-t border-[#EAE5DF] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+      <div class="modo-modal-footer px-7 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div>
-          <span class="block text-xs text-[#6B7677] leading-tight">
-            Podes acrescentar jornalistas a este meio depois de o criares.
-          </span>
-          <span id="new-outlet-missing-msg" class="block text-[11px] text-[#8A8A8A] mt-0.5">
-            Falta: nome do meio e email de agenda
-          </span>
+          <span class="block text-[11px] text-[#6B7677] leading-tight">Podes acrescentar jornalistas a este meio depois de o criares.</span>
+          <span id="new-outlet-missing-msg" class="block text-[11px] text-[#8C9698] mt-0.5">Falta: nome do meio e email de agenda</span>
         </div>
         <div class="flex items-center justify-end gap-2.5 shrink-0">
-          <button type="button" onclick="closeOutletModal()" class="btn-secondary py-2 px-4 text-xs font-medium cursor-pointer min-h-[44px]">Cancelar</button>
-          <button type="button" onclick="document.getElementById('form-new-outlet').requestSubmit()" id="new-outlet-submit-btn" disabled class="btn-primary py-2 px-4 text-xs font-medium opacity-50 cursor-not-allowed min-h-[44px]">Criar meio</button>
+          <button type="button" onclick="closeOutletModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="button" onclick="document.getElementById('form-new-outlet').requestSubmit()" id="new-outlet-submit-btn" disabled class="modo-btn-submit">Criar meio</button>
         </div>
       </div>
     </div>
   </div>
 
-<!-- ======================================================== -->
-  <!-- MODAL: REGISTAR PEDIDO DE IMPRENSA (HISTÓRICO AVE)       -->
+  <!-- ======================================================== -->
+  <!-- MODAL: REGISTAR PEDIDO DE IMPRENSA (MODO LIQUID GLASS)   -->
   <!-- ======================================================== -->
   <div id="modal-new-request"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F2A2B]/40 backdrop-blur-md">
-    <div
-      class="glass-dense w-full max-w-lg rounded-[28px] border border-white/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-      <div class="p-5 sm:p-6 border-b border-black/[0.06] flex items-center justify-between bg-white/40 backdrop-blur-sm">
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
         <div>
-          <h3 class="text-sm font-semibold text-[#1A1A1A] font-title">Registar Pedido de Imprensa</h3>
-          <p class="text-[11px] text-[#6B6B6B]">Controla prazos de resposta a jornalistas e calcula retorno em AVE.</p>
+          <h3 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Registar pedido de imprensa</h3>
+          <p class="text-xs text-[#5B6668] mt-0.5">Controla prazos de resposta a jornalistas e calcula retorno em AVE.</p>
         </div>
-        <button onclick="closeRequestModal()" class="text-[#6B6B6B] hover:text-[#1A1A1A] p-1" title="Fechar">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+        <button type="button" onclick="closeRequestModal()" class="modo-close-btn" title="Fechar (Esc)" aria-label="Fechar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
-      <form onsubmit="handleNewRequestSubmit(event)" class="p-5 space-y-4">
+      <!-- Formulário com scroll -->
+      <form id="form-new-request" onsubmit="handleNewRequestSubmit(event)" class="modo-modal-body px-7 py-5 space-y-5 text-xs overflow-y-auto flex-1">
+        <!-- SECÇÃO: ESSENCIAL -->
         <div>
-          <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Assunto / Pauta *</label>
-          <input type="text" id="form-title" required placeholder="Ex: Pedido de entrevista sobre novos resultados..."
-            class="crm-input">
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Nome do Jornalista *</label>
-            <input type="text" id="form-journalist" required placeholder="Ex: Ana Rodrigues" class="crm-input">
+          <div class="flex items-center gap-3 mb-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">ESSENCIAL</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
+          <div class="space-y-4">
+            <div>
+              <label for="form-title" class="block font-semibold text-[#1F2A2B] mb-1.5">Assunto / pauta <span class="text-[#C0392B]">*</span></label>
+              <input type="text" id="form-title" required placeholder="Ex.: Pedido de entrevista sobre novos resultados..." class="modo-field">
+            </div>
 
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Órgão de Comunicação (OCS) *</label>
-            <select id="form-outlet" class="crm-input font-medium">
-              <!-- Preenchido dinamicamente -->
-            </select>
-          </div>
-        </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="form-journalist" class="block font-semibold text-[#1F2A2B] mb-1.5">Nome do jornalista <span class="text-[#C0392B]">*</span></label>
+                <input type="text" id="form-journalist" required placeholder="Ex.: Ana Rodrigues" class="modo-field">
+              </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Nível de Urgência</label>
-            <select id="form-urgency" class="crm-input font-medium">
-              <option value="urgente_crise">Urgente / Crise (&lt; 2 Horas)</option>
-              <option value="alta" selected>Alta Prioridade (Hoje)</option>
-              <option value="media">Média Prioridade (24h)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Prazo de Resposta (Horas)</label>
-            <input type="number" id="form-hours" value="2" min="1" max="72" class="crm-input font-mono">
+              <div>
+                <label for="form-outlet" class="block font-semibold text-[#1F2A2B] mb-1.5">Meio de comunicação <span class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <select id="form-outlet" class="modo-field modo-select"></select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
+        <!-- SECÇÃO: URGÊNCIA & DETALHES -->
         <div>
-          <label class="block text-xs font-medium text-[#1A1A1A] mb-1">Perguntas ou Ângulo Colocado pelo Jornalista
-            *</label>
-          <textarea id="form-details" required rows="3" placeholder="O que é que o jornalista pediu concretamente?"
-            class="crm-input resize-none"></textarea>
-        </div>
+          <div class="flex items-center gap-3 mb-3.5 pt-1">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">URGÊNCIA &amp; DETALHES</span>
+            <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
+          </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="form-urgency" class="block font-semibold text-[#1F2A2B] mb-1.5">Nível de urgência</label>
+                <div class="relative">
+                  <select id="form-urgency" class="modo-field modo-select">
+                    <option value="urgente_crise">Urgente / Crise (&lt; 2 Horas)</option>
+                    <option value="alta" selected>Alta Prioridade (Hoje)</option>
+                    <option value="media">Média Prioridade (24h)</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label for="form-hours" class="block font-semibold text-[#1F2A2B] mb-1.5">Prazo de resposta (horas)</label>
+                <input type="number" id="form-hours" value="2" min="1" max="72" class="modo-field font-mono">
+              </div>
+            </div>
 
-        <div class="pt-3 border-t border-[#E4DDD3] flex items-center justify-end gap-2">
-          <button type="button" onclick="closeRequestModal()" class="btn-secondary">Cancelar</button>
-          <button type="submit" class="btn-primary">Guardar Pedido</button>
+            <div>
+              <label for="form-details" class="block font-semibold text-[#1F2A2B] mb-1.5">Perguntas ou ângulo colocado pelo jornalista <span class="text-[#C0392B]">*</span></label>
+              <textarea id="form-details" required rows="3" placeholder="O que é que o jornalista pediu concretamente?" class="modo-field resize-none leading-relaxed"></textarea>
+            </div>
+          </div>
         </div>
       </form>
+
+      <!-- Rodapé Fixo -->
+      <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
+        <span class="text-[11px] text-[#6B7677]">O pedido entra imediatamente em acompanhamento.</span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="closeRequestModal()" class="modo-btn-cancel">Cancelar</button>
+          <button type="submit" form="form-new-request" class="modo-btn-submit">Guardar pedido</button>
+        </div>
+      </div>
     </div>
   </div>
-
   <!-- ======================================================== -->
   <!-- MODAL: CONFIGURAÇÃO DO SUPABASE                          -->
   <!-- ======================================================== -->
@@ -10886,6 +11069,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
       populateDropdowns();
       document.getElementById('contact-time').value = formatCurrentTime();
+      setContactType('chamada');
       document.getElementById('modal-new-contact').classList.remove('hidden');
       document.getElementById('modal-new-contact').classList.add('flex');
     }
@@ -11749,9 +11933,9 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const btn = document.getElementById(`btn-task-type-${t}`);
         if (btn) {
           if (t === type) {
-            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#163B42] text-white shadow-xs transition-all cursor-pointer text-center';
+            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#1C2526] text-white border border-[#1C2526] shadow-xs transition-all cursor-pointer';
           } else {
-            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1A1A1A] hover:bg-[#F7F5F0] shadow-2xs transition-all cursor-pointer text-center';
+            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer';
           }
         }
       });
@@ -11802,38 +11986,44 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
     function checkNewTaskFormValidity() {
       const titleInput = document.getElementById('task-title');
       const dateInput = document.getElementById('task-duedate');
-      const typeInput = document.getElementById('task-type-select');
-      const jourSelect = document.getElementById('task-journalist-select');
       const missingMsg = document.getElementById('task-modal-missing-msg');
       const submitBtn = document.getElementById('btn-submit-new-task');
 
       const title = titleInput ? titleInput.value.trim() : '';
       const date = dateInput ? dateInput.value : '';
-      const type = typeInput ? typeInput.value : 'contacto_jornalista';
-      const jour = jourSelect ? jourSelect.value : '';
 
+      let count = 0;
       const missing = [];
-      if (!title) missing.push('título da tarefa');
-      if (!date) missing.push('prazo');
-      // Jornalista-alvo é opcional para permitir criação rápida de qualquer tarefa
+      if (title) count++; else missing.push('título da tarefa');
+      if (date) count++; else missing.push('prazo');
 
-      if (missing.length > 0) {
+      const isReady = missing.length === 0;
+
+      const badge = document.getElementById('new-task-required-badge');
+      const icon = document.getElementById('new-task-required-icon');
+      const text = document.getElementById('new-task-required-text');
+      if (text) text.innerText = `${count} de 2 obrigatórios`;
+      if (badge && icon) {
+        if (isReady) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
+          icon.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          icon.classList.add('hidden');
+        }
+      }
+
+      if (!isReady) {
         if (missingMsg) {
-          missingMsg.innerHTML = `<span class="text-[#8A8A8A]">Falta: ${missing.join(' e ')}</span>`;
+          missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta: ${missing.join(' e ')}</span>`;
         }
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.classList.add('opacity-40', 'cursor-not-allowed');
-        }
+        if (submitBtn) submitBtn.disabled = true;
         return false;
       } else {
         if (missingMsg) {
-          missingMsg.innerHTML = `<span class="text-[#3F5A2E] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#3F5A2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Pronto para guardar</span>`;
+          missingMsg.innerHTML = `<span class="text-[#2E7D32] font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-[#2E7D32]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Pronto para guardar</span>`;
         }
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove('opacity-40', 'cursor-not-allowed');
-        }
+        if (submitBtn) submitBtn.disabled = false;
         return true;
       }
     }
@@ -11852,7 +12042,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const titleEl = document.querySelector('#modal-new-task h2');
       if (titleEl) titleEl.innerText = 'Nova tarefa';
       const subtitleEl = document.querySelector('#modal-new-task p');
-      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 3 campos para começar. O resto podes preencher depois.';
+      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 2 campos para começar. O resto podes preencher depois.';
       const submitBtn = document.getElementById('btn-submit-new-task');
       if (submitBtn) submitBtn.innerText = 'Criar tarefa';
 
@@ -13333,10 +13523,10 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const isHidden = content.classList.contains('hidden');
       if (isHidden) {
         content.classList.remove('hidden');
-        if (chevron) chevron.style.transform = 'rotate(0deg)';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
       } else {
         content.classList.add('hidden');
-        if (chevron) chevron.style.transform = 'rotate(180deg)';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
       }
     }
 
@@ -13345,20 +13535,22 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (!container) return;
 
       const members = [
-        { name: 'Leonor Rodrigues', shortName: 'Leonor', initials: 'LE', color: '#8C5036' },
-        { name: 'Tiago Mendes', shortName: 'Tiago', initials: 'TI', color: '#6C1C37' },
-        { name: 'Helena Ramos', shortName: 'Helena', initials: 'HE', color: '#2D6A4F' },
-        { name: 'Carlos Silva', shortName: 'Carlos', initials: 'CA', color: '#2F4A63' }
+        { name: 'Leonor Rodrigues', shortName: 'Leonor', initials: 'LR', bg: '#F6E8CC', fg: '#8A6A1C' },
+        { name: 'Tiago Mendes', shortName: 'Tiago', initials: 'TM', bg: '#D5EAEC', fg: '#1F6F78' },
+        { name: 'Helena Ramos', shortName: 'Helena', initials: 'HR', bg: '#F6D9D5', fg: '#A3281E' },
+        { name: 'Carlos Silva', shortName: 'Carlos', initials: 'CS', bg: '#DCEDE2', fg: '#3F7A5A' }
       ];
 
       container.innerHTML = members.map(m => {
         const isSelected = modalSelectedTeam.includes(m.name);
-        const borderClass = isSelected ? 'border-[#1A1A1A] bg-[#FAF8F5] shadow-xs' : 'border-[#E4DDD3] bg-white hover:border-[#1A1A1A]/40';
+        const pillClass = isSelected
+          ? 'border-[#1F6F78] bg-[#D5EAEC]/35 text-[#1F2A2B] font-semibold shadow-2xs'
+          : 'border-[#1F2A2B]/12 bg-white text-[#1F2A2B] font-medium hover:border-[#1F6F78]/50';
         return `
           <button type="button" onclick="toggleTeamMemberChip('${m.name}')"
-            class="px-3 py-1.5 rounded-full border ${borderClass} flex items-center gap-2 cursor-pointer transition-all">
-            <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] text-white shrink-0" style="background-color: ${m.color};">${m.initials}</span>
-            <span class="text-xs text-[#1A1A1A] font-medium">${m.shortName}</span>
+            class="px-3 py-1.5 rounded-full border ${pillClass} flex items-center gap-2 cursor-pointer transition-all">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[9px] shrink-0" style="background-color: ${m.bg}; color: ${m.fg};">${m.initials}</span>
+            <span class="text-xs">${m.shortName}</span>
           </button>
         `;
       }).join('');
@@ -13496,15 +13688,31 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const deadline = document.getElementById('project-deadline')?.value;
       const responsible = document.getElementById('project-responsible')?.value;
 
-      const submitBtn = document.getElementById('btn-submit-new-project');
-      if (!submitBtn) return;
+      let count = 0;
+      if (name) count++;
+      if (client) count++;
+      if (type) count++;
+      if (deadline) count++;
+      if (responsible) count++;
 
-      const isValid = Boolean(name && client && type && deadline && responsible);
-      submitBtn.disabled = !isValid;
-      if (isValid) {
-        submitBtn.classList.remove('opacity-40', 'cursor-not-allowed');
-      } else {
-        submitBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      const isValid = count === 5;
+      const badge = document.getElementById('new-proj-required-badge');
+      const icon = document.getElementById('new-proj-required-icon');
+      const text = document.getElementById('new-proj-required-text');
+      if (text) text.innerText = `${count} de 5 obrigatórios`;
+      if (badge && icon) {
+        if (isValid) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
+          icon.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          icon.classList.add('hidden');
+        }
+      }
+
+      const submitBtn = document.getElementById('btn-submit-new-project');
+      if (submitBtn) {
+        submitBtn.disabled = !isValid;
       }
     }
 
@@ -13551,6 +13759,12 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       // Jornalistas alvo
       modalSelectedJourIds = [];
       renderSelectedJournalistChips();
+
+      // Recolher detalhes opcionais por defeito
+      const projDetails = document.getElementById('new-project-details-content');
+      const projChevron = document.getElementById('new-project-details-chevron');
+      if (projDetails) projDetails.classList.add('hidden');
+      if (projChevron) projChevron.style.transform = 'rotate(0deg)';
 
       // Verificar validade dos 5 campos
       checkNewProjectFormValidity();
@@ -15190,6 +15404,59 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       }
     });
 
+    function setAnnouncementPriority(prio) {
+      const sel = document.getElementById('announcement-priority-select');
+      if (sel) sel.value = prio;
+      const seg = document.getElementById('announcement-priority-segmented');
+      if (seg) {
+        seg.querySelectorAll('button[data-ann-prio]').forEach(btn => {
+          if (btn.getAttribute('data-ann-prio') === prio) {
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer';
+          } else {
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer';
+          }
+        });
+      }
+    }
+
+    function checkAnnouncementFormValidity() {
+      const title = (document.getElementById('announcement-title-input')?.value || '').trim();
+      const body = (document.getElementById('announcement-content-input')?.value || '').trim();
+      let count = 0;
+      if (title) count++;
+      if (body) count++;
+      const isReady = count === 2;
+      const badge = document.getElementById('announcement-required-badge');
+      const icon = document.getElementById('announcement-required-icon');
+      const text = document.getElementById('announcement-required-text');
+      if (text) text.innerText = `${count} de 2 obrigatórios`;
+      if (badge && icon) {
+        if (isReady) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
+          icon.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          icon.classList.add('hidden');
+        }
+      }
+      const btn = document.getElementById('btn-submit-announcement');
+      if (btn) btn.disabled = !isReady;
+    }
+
+    function setContactType(type) {
+      const sel = document.getElementById('contact-type');
+      if (sel) sel.value = type;
+      const seg = document.getElementById('contact-type-segmented');
+      if (seg) {
+        seg.querySelectorAll('button[data-ctype]').forEach(btn => {
+          if (btn.getAttribute('data-ctype') === type) {
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F2A2B] shadow-xs transition-all cursor-pointer';
+          } else {
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium text-[#5B6668] hover:text-[#1F2A2B] transition-all cursor-pointer';
+          }
+        });
+      }
+    }
     function openAnnouncementModal() {
       const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
       if (!isDirector) {
@@ -15207,6 +15474,8 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         }
         const contentInput = document.getElementById('announcement-content-input');
         if (contentInput) contentInput.value = '';
+        setAnnouncementPriority('geral');
+        checkAnnouncementFormValidity();
       }
     }
 
