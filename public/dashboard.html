@@ -1789,12 +1789,7 @@
             </div>
 
             <!-- Botão Circular de Notificações com ponto vermelho -->
-            <button onclick="switchView('communication')" class="w-10 h-10 rounded-full bg-white/80 hover:bg-white border border-white/80 shadow-sm flex items-center justify-center text-[#1F2A2B] relative transition-all cursor-pointer backdrop-blur-md" title="Notificações">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-              </svg>
-              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#C0392B]"></span>
-            </button>
+
           </div>
         </div>
 
@@ -2281,85 +2276,96 @@
           </div>
         </div>
 
-        <!-- Linha 2 de Controlos: Filtros por PRAZO (Referência Exata) -->
+        <!-- Linha 2 de Controlos: Filtros por PRAZO -->
         <div class="flex items-center gap-3 text-xs pt-0.5 flex-wrap">
           <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A] w-12 shrink-0">PRAZO</span>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <button type="button" id="task-filter-prazo-all" onclick="setTasksDeadlineFilter('all')"
               class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs">
               <span>Todas</span>
-              <span id="task-prazo-count-all" class="text-[11px] font-semibold opacity-90">20</span>
+              <span id="task-prazo-count-all" class="text-[11px] font-semibold opacity-90">0</span>
             </button>
             <button type="button" id="task-filter-prazo-overdue" onclick="setTasksDeadlineFilter('overdue')"
               class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-1.5">
               <span>Atrasadas</span>
-              <span id="task-prazo-count-overdue" class="text-[11px] font-bold">2</span>
+              <span id="task-prazo-count-overdue" class="text-[11px] font-bold">0</span>
             </button>
             <button type="button" id="task-filter-prazo-today" onclick="setTasksDeadlineFilter('today')"
               class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
               <span>Hoje</span>
-              <span id="task-prazo-count-today" class="text-[11px] text-[#8A8A8A]">3</span>
+              <span id="task-prazo-count-today" class="text-[11px] text-[#8A8A8A]">0</span>
             </button>
             <button type="button" id="task-filter-prazo-week" onclick="setTasksDeadlineFilter('week')"
               class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
               <span>Esta semana</span>
-              <span id="task-prazo-count-week" class="text-[11px] text-[#8A8A8A]">8</span>
+              <span id="task-prazo-count-week" class="text-[11px] text-[#8A8A8A]">0</span>
             </button>
 
-            <!-- Popover Datas... -->
+            <!-- Popover Datas... (posicionamento fixo dinâmico sem clipping) -->
             <div class="relative">
               <button type="button" id="btn-tasks-dates-toggle" onclick="toggleTasksDatesMenu(event)"
                 class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
-                <span>Datas...</span>
-                <svg class="w-3.5 h-3.5 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                <span id="btn-tasks-dates-label">Datas...</span>
+                <svg id="btn-tasks-dates-chevron" class="w-3.5 h-3.5 text-[#8A8A8A] transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
               </button>
 
               <!-- Popover de Períodos e Intervalo Personalizado -->
-              <div id="tasks-dates-popover" class="hidden absolute left-0 top-full mt-2 w-64 bg-white border border-[#E4DDD3] rounded-2xl shadow-xl z-50 p-3 text-xs space-y-2">
+              <div id="tasks-dates-popover" class="hidden fixed w-72 bg-white border border-[#E4DDD3] rounded-2xl shadow-xl z-[9990] p-3 text-xs space-y-2.5">
                 <div class="space-y-1">
-                  <button type="button" onclick="applyQuickTaskDate('today')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FAF8F5] text-left text-[#1A1A1A]">
+                  <button type="button" onclick="applyQuickTaskDate('today')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
                     <span>Hoje</span>
-                    <span class="text-[#8A8A8A] text-[11px]">24 nov</span>
+                    <span id="tasks-date-hint-today" class="text-[#6B7677] text-[11px]">—</span>
                   </button>
-                  <button type="button" onclick="applyQuickTaskDate('tomorrow')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FAF8F5] text-left text-[#1A1A1A]">
+                  <button type="button" onclick="applyQuickTaskDate('tomorrow')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
                     <span>Amanhã</span>
-                    <span class="text-[#8A8A8A] text-[11px]">25 nov</span>
+                    <span id="tasks-date-hint-tomorrow" class="text-[#6B7677] text-[11px]">—</span>
                   </button>
-                  <button type="button" onclick="applyQuickTaskDate('week')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#EBF5F5] font-semibold text-[#1F6F78] text-left">
+                  <button type="button" onclick="applyQuickTaskDate('week')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
                     <span>Esta semana</span>
-                    <span class="text-[#1F6F78] text-[11px]">24–30 nov</span>
+                    <span id="tasks-date-hint-week" class="text-[#6B7677] text-[11px]">—</span>
                   </button>
-                  <button type="button" onclick="applyQuickTaskDate('next_week')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FAF8F5] text-left text-[#1A1A1A]">
+                  <button type="button" onclick="applyQuickTaskDate('next_week')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
                     <span>Próxima semana</span>
-                    <span class="text-[#8A8A8A] text-[11px]">1–7 dez</span>
+                    <span id="tasks-date-hint-nextweek" class="text-[#6B7677] text-[11px]">—</span>
                   </button>
-                  <button type="button" onclick="applyQuickTaskDate('overdue')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FAF8F5] text-left text-[#E11D48]">
+                  <button type="button" onclick="applyQuickTaskDate('overdue')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#E11D48] cursor-pointer">
                     <span>Atrasadas</span>
                     <span class="text-[#E11D48] text-[11px]">antes de hoje</span>
                   </button>
                 </div>
-                <div class="pt-2 border-t border-[#E4DDD3]/60 space-y-2">
-                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A] block">INTERVALO PERSONALIZADO</span>
+                <div class="pt-2.5 border-t border-[#1F2A2B]/[0.08] space-y-2">
+                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B7677] block">INTERVALO PERSONALIZADO</span>
                   <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="task-custom-date-start" value="24 nov" placeholder="Início" class="p-1.5 bg-[#FAF8F5] border border-[#E4DDD3] rounded-lg text-xs text-center text-[#1A1A1A]">
-                    <input type="text" id="task-custom-date-end" value="30 nov" placeholder="Fim" class="p-1.5 bg-[#FAF8F5] border border-[#E4DDD3] rounded-lg text-xs text-center text-[#1A1A1A]">
+                    <div>
+                      <label for="task-custom-date-start" class="block text-[10px] text-[#6B7677] mb-1">Início</label>
+                      <input type="date" id="task-custom-date-start" class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
+                    </div>
+                    <div>
+                      <label for="task-custom-date-end" class="block text-[10px] text-[#6B7677] mb-1">Fim</label>
+                      <input type="date" id="task-custom-date-end" class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
+                    </div>
                   </div>
-                  <button type="button" onclick="applyCustomTaskDateRange()" class="w-full py-1.5 rounded-xl bg-[#1C2526] text-white font-semibold text-xs hover:bg-[#2A3739] transition-all">
-                    Aplicar
-                  </button>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" onclick="clearCustomTaskDateRange()" class="flex-1 py-1.5 rounded-xl bg-white border border-[#1F2A2B]/14 text-[#5B6668] hover:text-[#1F2A2B] font-medium text-xs transition-all cursor-pointer">
+                      Limpar
+                    </button>
+                    <button type="button" onclick="applyCustomTaskDateRange()" class="flex-1 py-1.5 rounded-xl bg-[#1C2526] text-white font-semibold text-xs hover:bg-[#2C3839] transition-all cursor-pointer">
+                      Aplicar
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Linha 3 de Controlos: Filtros por ESTADO (Referência Exata) -->
+        <!-- Linha 3 de Controlos: Filtros por ESTADO -->
         <div class="flex items-center gap-3 text-xs pt-0.5 flex-wrap">
           <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A] w-12 shrink-0">ESTADO</span>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <button type="button" id="task-filter-state-todo" onclick="setTasksStateFilter('por_fazer')"
               class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
               <span>◌ Por fazer</span>
@@ -8507,7 +8513,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const container = document.getElementById('dashboard-tasks-table-body');
       if (!container) return;
 
-      let tasksToShow = localTasks.filter(t => t.status !== 'completed');
+      let tasksToShow = localTasks.filter(t => t.status !== 'completed' && t.status !== 'concluida');
       if (currentDashboardTaskFilter === 'today') {
         const todayTasks = tasksToShow.filter(t => isDueToday(t.due_date) || t.priority === 'urgente' || isOverdue(t.due_date));
         tasksToShow = todayTasks.length > 0 ? todayTasks : tasksToShow.slice(0, 5);
@@ -13616,8 +13622,65 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       container.innerHTML = html;
     }
 
+    let tasksCustomDateStart = '';
+    let tasksCustomDateEnd = '';
+
+    function toIsoDateLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function isCompletedWithinTwoWeeks(task) {
+      const rawDate = task.completed_at || task.updated_at || task.due_date;
+      if (!rawDate) return true;
+      const dateStr = String(rawDate).split('T')[0];
+      const parts = dateStr.split('-');
+      let ts;
+      if (parts.length === 3) {
+        ts = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).getTime();
+      } else {
+        ts = Date.parse(rawDate);
+      }
+      if (isNaN(ts)) return true;
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      const diffDays = (now.getTime() - ts) / (1000 * 60 * 60 * 24);
+      return diffDays <= 14;
+    }
+
+    function updateDatesButtonVisual() {
+      const btn = document.getElementById('btn-tasks-dates-toggle');
+      const lbl = document.getElementById('btn-tasks-dates-label');
+      if (!btn || !lbl) return;
+
+      const isSpecial = tasksPrazoFilter === 'tomorrow' || tasksPrazoFilter === 'next_week' || tasksPrazoFilter === 'custom';
+      if (tasksPrazoFilter === 'tomorrow') {
+        lbl.textContent = 'Amanhã';
+      } else if (tasksPrazoFilter === 'next_week') {
+        lbl.textContent = 'Próxima semana';
+      } else if (tasksPrazoFilter === 'custom' && (tasksCustomDateStart || tasksCustomDateEnd)) {
+        const s = tasksCustomDateStart ? formatShortDate(tasksCustomDateStart) : '…';
+        const e = tasksCustomDateEnd ? formatShortDate(tasksCustomDateEnd) : '…';
+        lbl.textContent = `${s} – ${e}`;
+      } else {
+        lbl.textContent = 'Datas...';
+      }
+
+      if (isSpecial) {
+        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
+      } else {
+        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
+      }
+    }
+
     function setTasksDeadlineFilter(prazo) {
       tasksPrazoFilter = prazo;
+      if (prazo !== 'custom') {
+        tasksCustomDateStart = '';
+        tasksCustomDateEnd = '';
+      }
       const prazos = ['all', 'overdue', 'today', 'week'];
       prazos.forEach(p => {
         const btn = document.getElementById(`task-filter-prazo-${p}`);
@@ -13633,6 +13696,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           }
         }
       });
+      updateDatesButtonVisual();
       renderFullTasks();
     }
 
@@ -13641,6 +13705,18 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         tasksStateFilter = 'all';
       } else {
         tasksStateFilter = state;
+        if (state === 'concluida' && tasksPrazoFilter !== 'all' && tasksPrazoFilter !== 'custom') {
+          tasksPrazoFilter = 'all';
+          const prazos = ['all', 'overdue', 'today', 'week'];
+          prazos.forEach(p => {
+            const b = document.getElementById(`task-filter-prazo-${p}`);
+            if (!b) return;
+            if (p === 'all') b.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
+            else if (p === 'overdue') b.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-1.5";
+            else b.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
+          });
+          updateDatesButtonVisual();
+        }
       }
       const states = ['todo', 'progress', 'review', 'done'];
       const mapKey = { 'todo': 'por_fazer', 'progress': 'em_curso', 'review': 'em_revisao', 'done': 'concluida' };
@@ -13657,26 +13733,113 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       renderFullTasks();
     }
 
+    function populateTasksDatesHints() {
+      const now = new Date();
+      const tom = new Date(now); tom.setDate(now.getDate() + 1);
+      const dayOfWeek = (now.getDay() + 6) % 7; // 0 = seg
+      const monThis = new Date(now); monThis.setDate(now.getDate() - dayOfWeek);
+      const sunThis = new Date(monThis); sunThis.setDate(monThis.getDate() + 6);
+      const monNext = new Date(monThis); monNext.setDate(monThis.getDate() + 7);
+      const sunNext = new Date(monNext); sunNext.setDate(monNext.getDate() + 6);
+
+      const elToday = document.getElementById('tasks-date-hint-today');
+      const elTom = document.getElementById('tasks-date-hint-tomorrow');
+      const elWeek = document.getElementById('tasks-date-hint-week');
+      const elNext = document.getElementById('tasks-date-hint-nextweek');
+      if (elToday) elToday.textContent = formatShortDate(toIsoDateLocal(now));
+      if (elTom) elTom.textContent = formatShortDate(toIsoDateLocal(tom));
+      if (elWeek) elWeek.textContent = `${formatShortDate(toIsoDateLocal(monThis))}–${formatShortDate(toIsoDateLocal(sunThis))}`;
+      if (elNext) elNext.textContent = `${formatShortDate(toIsoDateLocal(monNext))}–${formatShortDate(toIsoDateLocal(sunNext))}`;
+
+      const startInp = document.getElementById('task-custom-date-start');
+      const endInp = document.getElementById('task-custom-date-end');
+      if (startInp && !startInp.value) startInp.value = tasksCustomDateStart || toIsoDateLocal(now);
+      if (endInp && !endInp.value) endInp.value = tasksCustomDateEnd || toIsoDateLocal(sunThis);
+    }
+
+    function closeTasksDatesMenu() {
+      const popover = document.getElementById('tasks-dates-popover');
+      const chev = document.getElementById('btn-tasks-dates-chevron');
+      if (popover) popover.classList.add('hidden');
+      if (chev) chev.style.transform = '';
+    }
+
     function toggleTasksDatesMenu(e) {
       if (e) e.stopPropagation();
       const popover = document.getElementById('tasks-dates-popover');
-      if (popover) popover.classList.toggle('hidden');
+      const btn = document.getElementById('btn-tasks-dates-toggle');
+      const chev = document.getElementById('btn-tasks-dates-chevron');
+      if (!popover || !btn) return;
+      const isHidden = popover.classList.contains('hidden');
+      if (!isHidden) {
+        closeTasksDatesMenu();
+        return;
+      }
+      if (popover.parentElement !== document.body) document.body.appendChild(popover);
+      popover.style.position = 'fixed';
+      popover.style.zIndex = '9990';
+      populateTasksDatesHints();
+      popover.classList.remove('hidden');
+      if (chev) chev.style.transform = 'rotate(180deg)';
+
+      const rect = btn.getBoundingClientRect();
+      const popW = popover.offsetWidth || 288;
+      const popH = popover.offsetHeight || 320;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+      left = Math.max(12, left);
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12 && rect.top - popH - 8 > 12) {
+        top = rect.top - popH - 8;
+      }
+      popover.style.left = Math.round(left) + 'px';
+      popover.style.top = Math.round(top) + 'px';
     }
 
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('tasks-dates-popover');
+      const btn = document.getElementById('btn-tasks-dates-toggle');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeTasksDatesMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeTasksDatesMenu();
+    });
+
     function applyQuickTaskDate(type) {
-      const popover = document.getElementById('tasks-dates-popover');
-      if (popover) popover.classList.add('hidden');
+      closeTasksDatesMenu();
       if (type === 'today') setTasksDeadlineFilter('today');
-      else if (type === 'overdue') setTasksDeadlineFilter('overdue');
+      else if (type === 'tomorrow') setTasksDeadlineFilter('tomorrow');
       else if (type === 'week') setTasksDeadlineFilter('week');
+      else if (type === 'next_week') setTasksDeadlineFilter('next_week');
+      else if (type === 'overdue') setTasksDeadlineFilter('overdue');
       else setTasksDeadlineFilter('all');
     }
 
     function applyCustomTaskDateRange() {
-      const popover = document.getElementById('tasks-dates-popover');
-      if (popover) popover.classList.add('hidden');
-      showToast('Intervalo de datas personalizado aplicado');
-      renderFullTasks();
+      const startVal = (document.getElementById('task-custom-date-start')?.value || '').trim();
+      const endVal = (document.getElementById('task-custom-date-end')?.value || '').trim();
+      if (!startVal && !endVal) {
+        showToast('Escolhe pelo menos uma data de início ou fim.');
+        return;
+      }
+      tasksCustomDateStart = startVal;
+      tasksCustomDateEnd = endVal;
+      closeTasksDatesMenu();
+      setTasksDeadlineFilter('custom');
+    }
+
+    function clearCustomTaskDateRange() {
+      tasksCustomDateStart = '';
+      tasksCustomDateEnd = '';
+      const s = document.getElementById('task-custom-date-start');
+      const e = document.getElementById('task-custom-date-end');
+      if (s) s.value = '';
+      if (e) e.value = '';
+      closeTasksDatesMenu();
+      setTasksDeadlineFilter('all');
     }
 
     function toggleTasksCompletedSection() {
@@ -13713,11 +13876,17 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const isTaskTodo = (t) => !isTaskDone(t) && !isTaskInProgress(t) && !isTaskInReview(t);
 
         const nowDate = new Date();
-        const todayIso = nowDate.toISOString().split('T')[0];
+        const todayIso = toIsoDateLocal(nowDate);
+        const tomDate = new Date(nowDate); tomDate.setDate(nowDate.getDate() + 1);
+        const tomorrowIso = toIsoDateLocal(tomDate);
+        const dayOfWeek = (nowDate.getDay() + 6) % 7;
+        const monNext = new Date(nowDate); monNext.setDate(nowDate.getDate() - dayOfWeek + 7);
+        const sunNext = new Date(monNext); sunNext.setDate(monNext.getDate() + 6);
+        const monNextIso = toIsoDateLocal(monNext);
+        const sunNextIso = toIsoDateLocal(sunNext);
         const todayLabelPt = nowDate.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\.$/, '');
 
-        // 1. Aplicar primeiro filtros de âmbito (utilizador selecionado + filtros secundários)
-        // para que TODOS os contadores correspondam exatamente às tarefas do utilizador/vista atual
+        // 1. Aplicar filtros de âmbito (utilizador selecionado + filtros secundários)
         let baseScope = [...localTasks];
 
         const activeRespFilter = (tasksFilterMy || tasksFilterMyOnly || tasksFilterResponsible === 'me')
@@ -13742,29 +13911,37 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           baseScope = baseScope.filter(t => selLower.includes((t.journalist_name || '').toLowerCase()) || selLower.includes(String(t.journalist_id || '').toLowerCase()));
         }
 
-        // 2. Contagens 100% coerentes com o âmbito ativo (soma dos estados === totalCount)
-        const totalCount = baseScope.length;
-        const overdueTasks = baseScope.filter(t => !isTaskDone(t) && isOverdue(t.due_date));
-        const todayTasks = baseScope.filter(t => !isTaskDone(t) && t.due_date === todayIso);
-        const weekTasks = baseScope.filter(t => !isTaskDone(t) && isDueThisWeek(t.due_date));
-        const todoTasks = baseScope.filter(t => isTaskTodo(t));
-        const progressTasks = baseScope.filter(t => isTaskInProgress(t));
-        const reviewTasks = baseScope.filter(t => isTaskInReview(t));
-        const doneTasks = baseScope.filter(t => isTaskDone(t));
-        const openCount = totalCount - doneTasks.length;
+        // 2. Separar tarefas em aberto (vista principal) e tarefas concluídas recentes (<= 14 dias; desaparecem após 2 semanas)
+        const openScope = baseScope.filter(t => !isTaskDone(t));
+        const recentDoneTasks = baseScope.filter(t => isTaskDone(t) && isCompletedWithinTwoWeeks(t));
+
+        const openCount = openScope.length;
+        const overdueTasks = openScope.filter(t => isOverdue(t.due_date));
+        const todayTasks = openScope.filter(t => t.due_date === todayIso);
+        const weekTasks = openScope.filter(t => isDueThisWeek(t.due_date));
+        const todoTasks = openScope.filter(t => isTaskTodo(t));
+        const progressTasks = openScope.filter(t => isTaskInProgress(t));
+        const reviewTasks = openScope.filter(t => isTaskInReview(t));
+
+        const viewingCompletedTab = tasksStateFilter === 'concluida' || (typeof tasksFilterStatus !== 'undefined' && tasksFilterStatus === 'concluida');
 
         const summaryText = document.getElementById('tasks-summary-text');
         if (summaryText) {
           const scopePrefix = activeRespFilter === 'me'
             ? 'As minhas tarefas · '
             : (activeRespFilter !== 'all' ? `${activeRespFilter} · ` : '');
-          const tarefasLbl = totalCount === 1 ? 'tarefa' : 'tarefas';
-          const atrasadasLbl = overdueTasks.length === 1 ? 'atrasada' : 'atrasadas';
-          summaryText.innerText = `${scopePrefix}${totalCount} ${tarefasLbl} (${openCount} em aberto · ${overdueTasks.length} ${atrasadasLbl})`;
+          if (viewingCompletedTab) {
+            const cLbl = recentDoneTasks.length === 1 ? 'tarefa concluída' : 'tarefas concluídas';
+            summaryText.innerText = `${scopePrefix}${recentDoneTasks.length} ${cLbl} nos últimos 14 dias`;
+          } else {
+            const tarefasLbl = openCount === 1 ? 'tarefa em aberto' : 'tarefas em aberto';
+            const atrasadasLbl = overdueTasks.length === 1 ? 'atrasada' : 'atrasadas';
+            summaryText.innerText = `${scopePrefix}${openCount} ${tarefasLbl} · ${overdueTasks.length} ${atrasadasLbl}`;
+          }
         }
 
-        // Atualizar contadores das pílulas
-        const pAll = document.getElementById('task-prazo-count-all'); if (pAll) pAll.innerText = totalCount;
+        // Atualizar contadores das pílulas (Todas = tarefas ativas em aberto; Concluídas = últimos 14 dias)
+        const pAll = document.getElementById('task-prazo-count-all'); if (pAll) pAll.innerText = openCount;
         const pOvd = document.getElementById('task-prazo-count-overdue'); if (pOvd) pOvd.innerText = overdueTasks.length;
         const pTod = document.getElementById('task-prazo-count-today'); if (pTod) pTod.innerText = todayTasks.length;
         const pWk = document.getElementById('task-prazo-count-week'); if (pWk) pWk.innerText = weekTasks.length;
@@ -13772,41 +13949,48 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const sTodo = document.getElementById('task-state-count-todo'); if (sTodo) sTodo.innerText = todoTasks.length;
         const sProg = document.getElementById('task-state-count-progress'); if (sProg) sProg.innerText = progressTasks.length;
         const sRev = document.getElementById('task-state-count-review'); if (sRev) sRev.innerText = reviewTasks.length;
-        const sDone = document.getElementById('task-state-count-done'); if (sDone) sDone.innerText = doneTasks.length;
+        const sDone = document.getElementById('task-state-count-done'); if (sDone) sDone.innerText = recentDoneTasks.length;
 
-        // 3. Filtragem por Prazo e Estado sobre o âmbito atual
-        let filtered = [...baseScope];
+        // 3. Filtragem por Estado & Prazo (concluídas APENAS na aba Concluídas)
+        let filtered = viewingCompletedTab ? [...recentDoneTasks] : [...openScope];
+
+        if (!viewingCompletedTab) {
+          if (tasksStateFilter === 'por_fazer') filtered = filtered.filter(t => isTaskTodo(t));
+          else if (tasksStateFilter === 'em_curso') filtered = filtered.filter(t => isTaskInProgress(t));
+          else if (tasksStateFilter === 'em_revisao') filtered = filtered.filter(t => isTaskInReview(t));
+
+          if (typeof tasksFilterStatus !== 'undefined' && tasksFilterStatus !== 'all') {
+            if (tasksFilterStatus === 'por_fazer') filtered = filtered.filter(t => isTaskTodo(t));
+            else if (tasksFilterStatus === 'em_curso') filtered = filtered.filter(t => isTaskInProgress(t));
+            else if (tasksFilterStatus === 'em_revisao') filtered = filtered.filter(t => isTaskInReview(t));
+            else filtered = filtered.filter(t => t.status === tasksFilterStatus);
+          }
+        }
 
         if (tasksPrazoFilter === 'overdue') {
           filtered = filtered.filter(t => !isTaskDone(t) && isOverdue(t.due_date));
         } else if (tasksPrazoFilter === 'today') {
-          filtered = filtered.filter(t => !isTaskDone(t) && t.due_date === todayIso);
+          filtered = filtered.filter(t => t.due_date === todayIso);
+        } else if (tasksPrazoFilter === 'tomorrow') {
+          filtered = filtered.filter(t => t.due_date === tomorrowIso);
         } else if (tasksPrazoFilter === 'week') {
-          filtered = filtered.filter(t => !isTaskDone(t) && isDueThisWeek(t.due_date));
-        }
-
-        if (tasksStateFilter === 'por_fazer') {
-          filtered = filtered.filter(t => isTaskTodo(t));
-        } else if (tasksStateFilter === 'em_curso') {
-          filtered = filtered.filter(t => isTaskInProgress(t));
-        } else if (tasksStateFilter === 'em_revisao') {
-          filtered = filtered.filter(t => isTaskInReview(t));
-        } else if (tasksStateFilter === 'concluida') {
-          filtered = filtered.filter(t => isTaskDone(t));
-        }
-
-        if (typeof tasksFilterStatus !== 'undefined' && tasksFilterStatus !== 'all') {
-          if (tasksFilterStatus === 'por_fazer') filtered = filtered.filter(t => isTaskTodo(t));
-          else if (tasksFilterStatus === 'em_curso') filtered = filtered.filter(t => isTaskInProgress(t));
-          else if (tasksFilterStatus === 'em_revisao') filtered = filtered.filter(t => isTaskInReview(t));
-          else if (tasksFilterStatus === 'concluida') filtered = filtered.filter(t => isTaskDone(t));
-          else filtered = filtered.filter(t => t.status === tasksFilterStatus);
+          filtered = filtered.filter(t => isDueThisWeek(t.due_date));
+        } else if (tasksPrazoFilter === 'next_week') {
+          filtered = filtered.filter(t => t.due_date && t.due_date >= monNextIso && t.due_date <= sunNextIso);
+        } else if (tasksPrazoFilter === 'custom') {
+          filtered = filtered.filter(t => {
+            const d = (t.due_date || '').split('T')[0];
+            if (!d) return false;
+            if (tasksCustomDateStart && d < tasksCustomDateStart) return false;
+            if (tasksCustomDateEnd && d > tasksCustomDateEnd) return false;
+            return true;
+          });
         }
 
         if (typeof tasksFilterDueDate !== 'undefined' && tasksFilterDueDate !== 'all') {
           if (tasksFilterDueDate === 'overdue') filtered = filtered.filter(t => !isTaskDone(t) && isOverdue(t.due_date));
-          else if (tasksFilterDueDate === 'today') filtered = filtered.filter(t => !isTaskDone(t) && t.due_date === todayIso);
-          else if (tasksFilterDueDate === 'week') filtered = filtered.filter(t => !isTaskDone(t) && isDueThisWeek(t.due_date));
+          else if (tasksFilterDueDate === 'today') filtered = filtered.filter(t => t.due_date === todayIso);
+          else if (tasksFilterDueDate === 'week') filtered = filtered.filter(t => isDueThisWeek(t.due_date));
         }
 
         // 4. Renderização conforme a vista ativa
@@ -13815,12 +13999,13 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         if (!container) return;
 
         const currentMode = (typeof tasksViewMode !== 'undefined') ? tasksViewMode : (typeof tasksCurrentViewMode !== 'undefined' ? tasksCurrentViewMode : 'list');
+        const totalInActiveView = viewingCompletedTab ? recentDoneTasks.length : openCount;
 
         if (currentMode === 'board') {
           if (typeof renderTasksKanban === 'function') {
             container.innerHTML = renderTasksKanban(filtered);
           }
-          if (footer) footer.innerHTML = `<span>A mostrar ${filtered.length} de ${totalCount} tarefas em quadro</span>`;
+          if (footer) footer.innerHTML = `<span>A mostrar ${filtered.length} de ${totalInActiveView} tarefas em quadro</span>`;
           return;
         }
 
@@ -13828,17 +14013,46 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           if (typeof renderTasksCalendar === 'function') {
             container.innerHTML = renderTasksCalendar(filtered);
           }
-          if (footer) footer.innerHTML = `<span>A mostrar ${filtered.length} de ${totalCount} tarefas no calendário</span>`;
+          if (footer) footer.innerHTML = `<span>A mostrar ${filtered.length} de ${totalInActiveView} tarefas no calendário</span>`;
           return;
         }
 
-        // 5. VISTA LISTA AGRUPADA (Atrasadas, Hoje, Próximas, Concluídas)
-        const groupAtrasadas = filtered.filter(t => !isTaskDone(t) && isOverdue(t.due_date));
-        const groupHoje = filtered.filter(t => !isTaskDone(t) && t.due_date === todayIso && !isOverdue(t.due_date));
-        const groupEstaSemana = filtered.filter(t => !isTaskDone(t) && !groupAtrasadas.includes(t) && !groupHoje.includes(t));
-        const groupConcluidas = filtered.filter(t => isTaskDone(t));
-
+        // 5. VISTA LISTA AGRUPADA
         let html = '';
+
+        if (viewingCompletedTab) {
+          if (filtered.length > 0) {
+            html += `
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between gap-2 px-1 py-1.5 text-xs">
+                  <div class="flex items-center gap-2 font-semibold text-[#166534]">
+                    <span>✓ Concluídas</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] text-[10px] font-bold">${filtered.length}</span>
+                  </div>
+                  <span class="text-[11px] text-[#6B7677]">Visíveis durante 14 dias após conclusão</span>
+                </div>
+                <div class="bg-white rounded-2xl border border-[#E4DDD3] overflow-hidden shadow-xs divide-y divide-[#E4DDD3]/60">
+                  ${filtered.map((t, idx) => renderLinearTaskRowWithBar(t, idx, '')).join('')}
+                </div>
+              </div>
+            `;
+          } else {
+            html = `
+              <div class="p-12 text-center bg-white rounded-2xl border border-[#E4DDD3] text-xs text-[#6B7677]">
+                <p class="font-medium text-[#1A1A1A] text-sm mb-1">Sem tarefas concluídas nos últimos 14 dias</p>
+                <p>As tarefas concluídas ficam visíveis nesta aba durante 2 semanas e desaparecem automaticamente depois.</p>
+              </div>
+            `;
+          }
+          container.innerHTML = html;
+          if (footer) footer.innerHTML = `<span>A mostrar ${filtered.length} de ${recentDoneTasks.length} tarefas concluídas (últimos 14 dias)</span>`;
+          return;
+        }
+
+        // Vista principal de Tarefas: APENAS tarefas em aberto (Atrasadas, Hoje, Próximas)
+        const groupAtrasadas = filtered.filter(t => isOverdue(t.due_date));
+        const groupHoje = filtered.filter(t => t.due_date === todayIso && !isOverdue(t.due_date));
+        const groupProximas = filtered.filter(t => !groupAtrasadas.includes(t) && !groupHoje.includes(t));
 
         // Grupo 1: Atrasadas
         if (groupAtrasadas.length > 0) {
@@ -13872,37 +14086,16 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           `;
         }
 
-        // Grupo 3: Esta semana
-        if (groupEstaSemana.length > 0) {
+        // Grupo 3: Próximas entregas
+        if (groupProximas.length > 0) {
           html += `
             <div class="space-y-1 pt-2">
               <div class="flex items-center gap-2 px-1 py-1.5 text-xs font-semibold text-[#1A1A1A]">
-                <span>Esta semana</span>
-                <span class="text-xs text-[#8A8A8A] font-normal">${groupEstaSemana.length}</span>
+                <span>Próximas entregas</span>
+                <span class="text-xs text-[#8A8A8A] font-normal">${groupProximas.length}</span>
               </div>
               <div class="bg-white rounded-2xl border border-[#E4DDD3] overflow-hidden shadow-xs divide-y divide-[#E4DDD3]/60">
-                ${groupEstaSemana.map((t, idx) => renderLinearTaskRowWithBar(t, idx, '')).join('')}
-              </div>
-            </div>
-          `;
-        }
-
-        // Grupo 4: Concluídas (Colapsável)
-        if (groupConcluidas.length > 0) {
-          html += `
-            <div class="pt-2">
-              <button type="button" onclick="toggleTasksCompletedSection()" class="w-full flex items-center justify-between px-1 py-1.5 text-xs font-semibold text-[#1A1A1A] cursor-pointer">
-                <div class="flex items-center gap-2">
-                  <span class="text-[#2E7D32]">✔</span>
-                  <span>Concluídas</span>
-                  <span class="text-xs text-[#8A8A8A] font-normal">${groupConcluidas.length}</span>
-                </div>
-                <svg class="w-4 h-4 text-[#8A8A8A] transition-transform ${tasksCompletedCollapsed ? '' : 'rotate-180'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-              <div class="${tasksCompletedCollapsed ? 'hidden' : ''} bg-white rounded-2xl border border-[#E4DDD3] overflow-hidden shadow-xs divide-y divide-[#E4DDD3]/60 mt-1">
-                ${groupConcluidas.map((t, idx) => renderLinearTaskRowWithBar(t, idx, '')).join('')}
+                ${groupProximas.map((t, idx) => renderLinearTaskRowWithBar(t, idx, '')).join('')}
               </div>
             </div>
           `;
@@ -13912,7 +14105,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           html = `
             <div class="p-12 text-center bg-white rounded-2xl border border-[#E4DDD3] text-xs text-[#6B7677]">
               <p class="font-medium text-[#1A1A1A] text-sm mb-1">Nenhuma tarefa encontrada</p>
-              <p>Tenta ajustar os filtros de prazo ou de responsável.</p>
+              <p>Tenta ajustar os filtros de prazo, estado ou utilizador.</p>
             </div>
           `;
         }
@@ -13920,7 +14113,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         container.innerHTML = html;
 
         if (footer) {
-          footer.innerHTML = `<span>A mostrar ${filtered.length} de ${totalCount} tarefas</span>`;
+          footer.innerHTML = `<span>A mostrar ${filtered.length} de ${openCount} tarefas em aberto</span>`;
         }
       } catch (err) {
         console.error('Erro em renderFullTasks:', err);
