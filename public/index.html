@@ -685,6 +685,334 @@
       color: #1F2A2B;
       border-color: rgba(31, 42, 43, 0.22);
     }
+
+    /* ======================================================== */
+    /* SISTEMA GLOBAL DE SELETORES & POPOVERS MODO LIQUID GLASS */
+    /* ======================================================== */
+    .crm-select,
+    .modo-calendar-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: rgba(255, 255, 255, 0.92);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7677' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 13px 13px;
+      border: 1px solid rgba(31, 42, 43, 0.12);
+      border-radius: 11px;
+      padding: 5px 28px 5px 11px;
+      color: #1F2A2B;
+      cursor: pointer;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .crm-select:hover,
+    .modo-calendar-select:hover {
+      background-color: #FFFFFF;
+      border-color: rgba(31, 111, 120, 0.42);
+    }
+
+    .crm-select:focus,
+    .modo-calendar-select:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #1F6F78;
+      box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.14);
+    }
+
+    select.modo-select-open {
+      border-color: #1F6F78 !important;
+      box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.14) !important;
+      background-color: #FFFFFF !important;
+      outline: none !important;
+    }
+
+    .relative > div.pointer-events-none svg {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+    }
+
+    .modo-select-wrap-open > div.pointer-events-none svg {
+      transform: rotate(180deg);
+      color: #1F6F78;
+    }
+
+    @keyframes modoPopoverIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-5px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modoPopoverInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(5px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #modo-custom-select-popover {
+      position: fixed;
+      z-index: 99999;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 248, 245, 0.95) 100%);
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      border: 1px solid rgba(31, 42, 43, 0.12);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 18px 44px -10px rgba(31, 42, 43, 0.22), 0 4px 12px -2px rgba(31, 42, 43, 0.08);
+      padding: 6px;
+      transform-origin: top center;
+      animation: modoPopoverIn 155ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      font-family: var(--font-body);
+    }
+
+    #modo-custom-select-popover.is-flipped-up {
+      transform-origin: bottom center;
+      animation: modoPopoverInUp 155ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modo-select-search-wrap {
+      padding: 2px 2px 6px 2px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(31, 42, 43, 0.08);
+    }
+
+    .modo-select-search-input {
+      width: 100%;
+      background: rgba(246, 243, 238, 0.9);
+      border: 1px solid rgba(31, 42, 43, 0.10);
+      border-radius: 10px;
+      padding: 6px 10px 6px 28px;
+      font-size: 12px;
+      color: #1F2A2B;
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .modo-select-search-input::placeholder {
+      color: #8C9698;
+    }
+
+    .modo-select-search-input:focus {
+      background: #FFFFFF;
+      border-color: #1F6F78;
+      box-shadow: 0 0 0 2.5px rgba(31, 111, 120, 0.13);
+    }
+
+    .modo-select-list {
+      position: relative;
+      max-height: 292px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 2px;
+    }
+
+    .modo-select-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .modo-select-list::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .modo-select-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .modo-select-list::-webkit-scrollbar-thumb {
+      background: rgba(31, 42, 43, 0.16);
+      border-radius: 9999px;
+    }
+
+    .modo-select-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(31, 111, 120, 0.34);
+    }
+
+    .modo-select-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6B7677;
+      padding: 6px 10px 3px;
+      user-select: none;
+    }
+
+    .modo-select-option {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px 7px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #5D686A;
+      font-size: 12.5px;
+      font-weight: 450;
+      line-height: 1.35;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 115ms ease, border-color 115ms ease, color 115ms ease, box-shadow 115ms ease;
+    }
+
+    .modo-select-option::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 50%;
+      width: 2.5px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: #1F6F78;
+      opacity: 0;
+      transform: translateY(-50%) scaleY(0.4);
+      transition: opacity 130ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modo-select-option-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), color 115ms ease;
+    }
+
+    .modo-select-option.is-selected {
+      background: rgba(244, 239, 231, 0.92);
+      border-color: rgba(31, 42, 43, 0.07);
+      color: #1F6F78;
+      font-weight: 600;
+    }
+
+    .modo-select-option:hover,
+    .modo-select-option.is-active {
+      background: linear-gradient(135deg, rgba(213, 234, 236, 0.88) 0%, rgba(236, 246, 247, 0.82) 100%);
+      border-color: rgba(31, 111, 120, 0.24);
+      color: #0D4249;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 6px rgba(31, 111, 120, 0.10);
+    }
+
+    .modo-select-option:hover::before,
+    .modo-select-option.is-active::before {
+      opacity: 1;
+      transform: translateY(-50%) scaleY(1);
+    }
+
+    .modo-select-option:hover .modo-select-option-label,
+    .modo-select-option.is-active .modo-select-option-label {
+      transform: translateX(4px);
+    }
+
+    .modo-select-option:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .modo-select-check {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: #1F6F78;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .modo-select-option.is-selected .modo-select-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .modo-select-empty {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #6B7677;
+    }
+
+    /* Unificar visual Liquid Glass + destaque hover nos restantes popovers/menus de seleção */
+    #tasks-filter-popover,
+    #tasks-dates-popover,
+    #tasks-filter-journalist-flyout,
+    #project-client-suggestions,
+    #new-jour-outlet-suggestions,
+    #chat-mention-popover,
+    .task-row-menu-popover,
+    .proj-row-menu-popover,
+    .jour-row-menu-popover,
+    .outlet-row-menu-popover {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 248, 245, 0.95) 100%) !important;
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      border-color: rgba(31, 42, 43, 0.12) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 42px -10px rgba(31, 42, 43, 0.20), 0 4px 12px -2px rgba(31, 42, 43, 0.08) !important;
+      animation: modoPopoverIn 155ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #tasks-filter-popover button,
+    #tasks-dates-popover .space-y-1 button,
+    #tasks-filter-journalist-flyout #tasks-flyout-jour-list button,
+    #project-client-suggestions button,
+    #project-client-suggestions > div,
+    #new-jour-outlet-suggestions button,
+    #new-jour-outlet-suggestions > div,
+    .task-row-menu-popover button,
+    .proj-row-menu-popover button,
+    .jour-row-menu-popover button,
+    .outlet-row-menu-popover button {
+      border-radius: 10px;
+      transition: background-color 115ms ease, color 115ms ease, padding-left 120ms ease, box-shadow 115ms ease;
+    }
+
+    #tasks-filter-popover button:hover,
+    #tasks-dates-popover .space-y-1 button:hover,
+    #tasks-filter-journalist-flyout #tasks-flyout-jour-list button:hover,
+    #project-client-suggestions button:hover,
+    #project-client-suggestions > div:hover,
+    #new-jour-outlet-suggestions button:hover,
+    #new-jour-outlet-suggestions > div:hover,
+    .task-row-menu-popover button:hover,
+    .proj-row-menu-popover button:hover,
+    .jour-row-menu-popover button:hover,
+    .outlet-row-menu-popover button:hover {
+      background: linear-gradient(135deg, rgba(213, 234, 236, 0.86) 0%, rgba(236, 246, 247, 0.78) 100%) !important;
+      color: #0D4249 !important;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 0 0 1px rgba(31, 111, 120, 0.22);
+    }
+
+    #tasks-dates-popover .space-y-1 button.text-\[\#E11D48\]:hover,
+    .task-row-menu-popover button.text-\[\#C0392B\]:hover,
+    .proj-row-menu-popover button.text-\[\#C0392B\]:hover,
+    .jour-row-menu-popover button.text-\[\#C0392B\]:hover,
+    .outlet-row-menu-popover button.text-\[\#C0392B\]:hover,
+    .task-row-menu-popover button.text-red-600:hover,
+    .proj-row-menu-popover button.text-red-600:hover,
+    .jour-row-menu-popover button.text-red-600:hover,
+    .outlet-row-menu-popover button.text-red-600:hover {
+      background: linear-gradient(135deg, rgba(251, 234, 232, 0.92) 0%, rgba(253, 242, 240, 0.86) 100%) !important;
+      color: #A3281E !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(192, 57, 43, 0.24);
+    }
     /* ======================================================== */
     /* BOTÕES, INPUTS E CONTROLOS LIQUID GLASS                  */
     /* ======================================================== */
@@ -1945,7 +2273,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
                 <span>Datas...</span>
-                <span class="text-[#8A8A8A]">▾</span>
+                <svg class="w-3.5 h-3.5 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
               </button>
 
               <!-- Popover de Períodos e Intervalo Personalizado -->
@@ -2426,8 +2754,8 @@
             <!-- Dropdown Meio -->
             <div class="relative">
               <select id="filter-jour-outlet" onchange="renderJournalistsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Meio ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Meio</option>
               </select>
               <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -2437,8 +2765,8 @@
             <!-- Dropdown Área -->
             <div class="relative">
               <select id="filter-jour-area" onchange="renderJournalistsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Área ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Área</option>
               </select>
               <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -2448,8 +2776,8 @@
             <!-- Dropdown Último contacto -->
             <div class="relative">
               <select id="filter-jour-status" onchange="renderJournalistsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Último contacto ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Último contacto</option>
                 <option value="today">Hoje</option>
                 <option value="week">Esta semana (< 7 dias)</option>
                 <option value="followup">Precisa de follow-up (> 14 dias)</option>
@@ -2548,8 +2876,8 @@
             <!-- Dropdown Formato -->
             <div class="relative">
               <select id="filter-outlet-format" onchange="renderOutletsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Formato ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Formato</option>
                 <option value="Online">Online</option>
                 <option value="Impresso">Impresso</option>
                 <option value="TV">TV</option>
@@ -2564,8 +2892,8 @@
             <!-- Dropdown Especialidade -->
             <div class="relative">
               <select id="filter-outlet-specialty" onchange="renderOutletsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Especialidade ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Especialidade</option>
               </select>
               <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -2575,8 +2903,8 @@
             <!-- Dropdown Grupo -->
             <div class="relative">
               <select id="filter-outlet-group" onchange="renderOutletsTable()"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Grupo ▾</option>
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Grupo</option>
               </select>
               <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -8452,7 +8780,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (outletSelect && outletSelect.options.length <= 1) {
         const currentVal = outletSelect.value;
         const outletNames = [...new Set(localJournalists.map(j => j.outlet_name || (j.outlet_names && j.outlet_names[0])).filter(Boolean))].sort();
-        outletSelect.innerHTML = '<option value="all">Meio ▾</option>' + 
+        outletSelect.innerHTML = '<option value="all">Meio</option>' + 
           outletNames.map(on => `<option value="${on}">${on}</option>`).join('');
         if (currentVal) outletSelect.value = currentVal;
       }
@@ -8461,7 +8789,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const areaSelect = document.getElementById('filter-jour-area');
       if (areaSelect && areaSelect.options.length <= 1) {
         const currentVal = areaSelect.value;
-        areaSelect.innerHTML = '<option value="all">Área ▾</option>' + 
+        areaSelect.innerHTML = '<option value="all">Área</option>' + 
           sharedAreasList.map(a => `<option value="${a}">${a}</option>`).join('');
         if (currentVal) areaSelect.value = currentVal;
       }
@@ -8735,7 +9063,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const specSelect = document.getElementById('filter-outlet-specialty');
       if (specSelect && specSelect.options.length <= 1) {
         const currentVal = specSelect.value;
-        specSelect.innerHTML = '<option value="all">Especialidade ▾</option>' + 
+        specSelect.innerHTML = '<option value="all">Especialidade</option>' + 
           sharedAreasList.map(a => `<option value="${a}">${a}</option>`).join('');
         if (currentVal) specSelect.value = currentVal;
       }
@@ -8745,7 +9073,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (groupSelect && groupSelect.options.length <= 1) {
         const currentVal = groupSelect.value;
         const groups = [...new Set(localOutlets.map(o => o.media_group).filter(Boolean))].sort();
-        groupSelect.innerHTML = '<option value="all">Grupo ▾</option>' + 
+        groupSelect.innerHTML = '<option value="all">Grupo</option>' + 
           groups.map(g => `<option value="${g}">${g}</option>`).join('');
         if (currentVal) groupSelect.value = currentVal;
       }
@@ -13416,11 +13744,11 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
             <div class="flex items-center gap-2 flex-wrap">
               <select aria-label="Selecionar mês" onchange="setTasksCalendarMonthYear(this.value, ${year})"
-                class="bg-white border border-[#E4DDD3] rounded-lg px-2.5 py-1 text-xs text-[#1A1A1A] font-medium focus:outline-none focus:border-[#1F6F78] cursor-pointer">
+                class="modo-calendar-select text-xs font-medium">
                 ${monthNames.map((mn, idx) => `<option value="${idx}" ${idx === month ? 'selected' : ''}>${mn}</option>`).join('')}
               </select>
               <select aria-label="Selecionar ano" onchange="setTasksCalendarMonthYear(${month}, this.value)"
-                class="bg-white border border-[#E4DDD3] rounded-lg px-2 py-1 text-xs text-[#1A1A1A] font-medium focus:outline-none focus:border-[#1F6F78] cursor-pointer">
+                class="modo-calendar-select text-xs font-medium">
                 ${yearOptions.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
               </select>
 
@@ -16450,6 +16778,410 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         `).join('');
       }
     }
+
+    // ========================================================
+    // SISTEMA GLOBAL DE SELETORES PERSONALIZADOS MODO LIQUID GLASS
+    // Substitui os menus nativos do sistema operativo em todos os <select>
+    // preservando 100% dos IDs, valores, opções dinâmicas e onchange
+    // ========================================================
+    (function initModoCustomSelects() {
+      let popoverEl = null;
+      let activeSelect = null;
+      let activeWrap = null;
+      let activeListEl = null;
+      let visibleButtons = [];
+      let activeIndex = -1;
+      let typeaheadBuffer = '';
+      let typeaheadTimer = null;
+
+      function isEnhanceableSelect(el) {
+        if (!el || el.tagName !== 'SELECT') return false;
+        if (el.disabled || el.multiple) return false;
+        if (el.dataset && el.dataset.nativeSelect === 'true') return false;
+        if (el.classList.contains('hidden')) return false;
+        if (el.offsetParent === null) return false;
+        const sizeAttr = parseInt(el.getAttribute('size') || '0', 10);
+        if (sizeAttr > 1) return false;
+        return true;
+      }
+
+      function ensurePopover() {
+        if (popoverEl && document.body.contains(popoverEl)) return popoverEl;
+        popoverEl = document.createElement('div');
+        popoverEl.id = 'modo-custom-select-popover';
+        popoverEl.className = 'hidden';
+        popoverEl.setAttribute('role', 'listbox');
+        document.body.appendChild(popoverEl);
+        return popoverEl;
+      }
+
+      function scrollOptionIntoList(listEl, btn) {
+        if (!listEl || !btn) return;
+        const btnTop = btn.offsetTop;
+        const btnBottom = btnTop + btn.offsetHeight;
+        if (btnTop < listEl.scrollTop) {
+          listEl.scrollTop = Math.max(0, btnTop - 4);
+        } else if (btnBottom > listEl.scrollTop + listEl.clientHeight) {
+          listEl.scrollTop = btnBottom - listEl.clientHeight + 4;
+        }
+      }
+
+      function closeModoSelectPopover(returnFocus) {
+        if (!popoverEl) return;
+        popoverEl.classList.add('hidden');
+        popoverEl.classList.remove('is-flipped-up');
+        popoverEl.innerHTML = '';
+        if (activeSelect) {
+          activeSelect.classList.remove('modo-select-open');
+          activeSelect.removeAttribute('aria-expanded');
+          if (returnFocus) {
+            try { activeSelect.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }
+        if (activeWrap) {
+          activeWrap.classList.remove('modo-select-wrap-open');
+        }
+        activeSelect = null;
+        activeWrap = null;
+        activeListEl = null;
+        visibleButtons = [];
+        activeIndex = -1;
+      }
+      window.closeModoSelectPopover = closeModoSelectPopover;
+
+      function setActiveOption(idx, shouldScroll) {
+        if (!visibleButtons.length) {
+          activeIndex = -1;
+          return;
+        }
+        const bounded = Math.max(0, Math.min(idx, visibleButtons.length - 1));
+        visibleButtons.forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === bounded);
+        });
+        activeIndex = bounded;
+        if (shouldScroll && activeListEl && visibleButtons[bounded]) {
+          scrollOptionIntoList(activeListEl, visibleButtons[bounded]);
+        }
+      }
+
+      function commitSelection(optionIndex) {
+        if (!activeSelect) return;
+        const target = activeSelect;
+        const opt = target.options[optionIndex];
+        if (!opt || opt.disabled) return;
+        const changed = target.selectedIndex !== optionIndex;
+        target.selectedIndex = optionIndex;
+        closeModoSelectPopover(true);
+        if (changed) {
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+
+      function buildOptionButton(opt, isSelected) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'modo-select-option' + (isSelected ? ' is-selected' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        btn.dataset.optionIndex = String(opt.index);
+        if (opt.disabled) btn.disabled = true;
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'modo-select-option-label';
+        labelSpan.textContent = (opt.textContent || '').trim();
+        btn.appendChild(labelSpan);
+
+        const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        checkSvg.setAttribute('class', 'modo-select-check');
+        checkSvg.setAttribute('fill', 'none');
+        checkSvg.setAttribute('stroke', 'currentColor');
+        checkSvg.setAttribute('viewBox', '0 0 24 24');
+        const checkPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        checkPath.setAttribute('stroke-linecap', 'round');
+        checkPath.setAttribute('stroke-linejoin', 'round');
+        checkPath.setAttribute('stroke-width', '2.4');
+        checkPath.setAttribute('d', 'M5 13l4 4L19 7');
+        checkSvg.appendChild(checkPath);
+        btn.appendChild(checkSvg);
+
+        btn.addEventListener('mouseenter', function () {
+          const i = visibleButtons.indexOf(btn);
+          if (i !== -1) setActiveOption(i, false);
+        });
+
+        btn.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+        });
+
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          commitSelection(opt.index);
+        });
+
+        return btn;
+      }
+
+      function renderOptionsList(listContainer, selectEl, filterQuery) {
+        listContainer.innerHTML = '';
+        visibleButtons = [];
+        const q = (filterQuery || '').trim().toLowerCase();
+        const selectedIdx = selectEl.selectedIndex;
+
+        const appendOption = (opt) => {
+          const text = (opt.textContent || '').trim();
+          if (q && !text.toLowerCase().includes(q)) return false;
+          const btn = buildOptionButton(opt, opt.index === selectedIdx);
+          listContainer.appendChild(btn);
+          if (!opt.disabled) visibleButtons.push(btn);
+          return true;
+        };
+
+        let renderedCount = 0;
+        Array.from(selectEl.children).forEach(child => {
+          if (child.tagName === 'OPTGROUP') {
+            const groupOpts = Array.from(child.children).filter(c => c.tagName === 'OPTION');
+            const matching = groupOpts.filter(o => !q || (o.textContent || '').trim().toLowerCase().includes(q));
+            if (matching.length > 0) {
+              const grpLabel = document.createElement('div');
+              grpLabel.className = 'modo-select-group-label';
+              grpLabel.textContent = child.label || '';
+              listContainer.appendChild(grpLabel);
+              matching.forEach(o => {
+                if (appendOption(o)) renderedCount++;
+              });
+            }
+          } else if (child.tagName === 'OPTION') {
+            if (appendOption(child)) renderedCount++;
+          }
+        });
+
+        if (renderedCount === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'modo-select-empty';
+          empty.textContent = 'Nenhuma opção encontrada.';
+          listContainer.appendChild(empty);
+          activeIndex = -1;
+          return;
+        }
+
+        const selBtnIdx = visibleButtons.findIndex(b => b.classList.contains('is-selected'));
+        setActiveOption(selBtnIdx >= 0 ? selBtnIdx : 0, true);
+      }
+
+      function positionPopover(selectEl) {
+        if (!popoverEl || !selectEl) return;
+        const rect = selectEl.getBoundingClientRect();
+        const opts = Array.from(selectEl.options);
+        const maxLen = opts.reduce((acc, o) => Math.max(acc, (o.textContent || '').trim().length), 0);
+        const minComfortable = maxLen <= 6 ? 116 : 192;
+        const desiredWidth = Math.min(Math.max(rect.width, minComfortable), Math.min(360, window.innerWidth - 24));
+        popoverEl.style.width = desiredWidth + 'px';
+
+        const listEl = popoverEl.querySelector('.modo-select-list');
+        if (listEl) listEl.style.maxHeight = '276px';
+        const popHeight = popoverEl.offsetHeight || 220;
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+
+        let top;
+        if (spaceBelow >= popHeight || spaceBelow >= spaceAbove) {
+          popoverEl.classList.remove('is-flipped-up');
+          top = rect.bottom + 6;
+          if (listEl && spaceBelow < popHeight) {
+            listEl.style.maxHeight = Math.max(120, spaceBelow - 52) + 'px';
+          }
+        } else {
+          popoverEl.classList.add('is-flipped-up');
+          if (listEl && spaceAbove < popHeight) {
+            listEl.style.maxHeight = Math.max(120, spaceAbove - 52) + 'px';
+          }
+          const finalHeight = popoverEl.offsetHeight || popHeight;
+          top = Math.max(12, rect.top - finalHeight - 6);
+        }
+
+        let left = rect.left;
+        if (left + desiredWidth > window.innerWidth - 12) {
+          left = window.innerWidth - desiredWidth - 12;
+        }
+        left = Math.max(12, left);
+
+        popoverEl.style.top = Math.round(top) + 'px';
+        popoverEl.style.left = Math.round(left) + 'px';
+      }
+
+      function openModoSelectPopover(selectEl) {
+        if (!isEnhanceableSelect(selectEl)) return;
+        closeModoSelectPopover(false);
+
+        const pop = ensurePopover();
+        activeSelect = selectEl;
+        activeSelect.classList.add('modo-select-open');
+        activeSelect.setAttribute('aria-expanded', 'true');
+
+        if (selectEl.parentElement && selectEl.parentElement.classList.contains('relative')) {
+          activeWrap = selectEl.parentElement;
+          activeWrap.classList.add('modo-select-wrap-open');
+        }
+
+        pop.innerHTML = '';
+
+        const listEl = document.createElement('div');
+        listEl.className = 'modo-select-list';
+        activeListEl = listEl;
+
+        let searchInput = null;
+        if (selectEl.options.length >= 15) {
+          const searchWrap = document.createElement('div');
+          searchWrap.className = 'modo-select-search-wrap relative';
+          searchWrap.innerHTML = `
+            <svg class="w-3.5 h-3.5 text-[#8C9698] absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          `;
+          searchInput = document.createElement('input');
+          searchInput.type = 'text';
+          searchInput.className = 'modo-select-search-input';
+          searchInput.placeholder = 'Filtrar opções...';
+          searchInput.autocomplete = 'off';
+          searchInput.addEventListener('input', function () {
+            renderOptionsList(listEl, selectEl, searchInput.value);
+          });
+          searchWrap.appendChild(searchInput);
+          pop.appendChild(searchWrap);
+        }
+
+        pop.appendChild(listEl);
+        renderOptionsList(listEl, selectEl, '');
+
+        pop.classList.remove('hidden');
+        positionPopover(selectEl);
+
+        const selectedBtn = listEl.querySelector('.modo-select-option.is-selected');
+        if (selectedBtn) {
+          scrollOptionIntoList(listEl, selectedBtn);
+        }
+
+        if (searchInput) {
+          requestAnimationFrame(() => {
+            try { searchInput.focus({ preventScroll: true }); } catch (_) {}
+          });
+        }
+      }
+
+      // Interceptar clique em qualquer <select> visível para suprimir o menu nativo do SO
+      document.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+
+        if (popoverEl && !popoverEl.classList.contains('hidden') && popoverEl.contains(e.target)) {
+          return;
+        }
+
+        const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+        if (sel && isEnhanceableSelect(sel)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeSelect === sel && popoverEl && !popoverEl.classList.contains('hidden')) {
+            closeModoSelectPopover(true);
+          } else {
+            openModoSelectPopover(sel);
+            try { sel.focus({ preventScroll: true }); } catch (_) {}
+          }
+          return;
+        }
+
+        if (activeSelect) {
+          closeModoSelectPopover(false);
+        }
+      }, true);
+
+      // Evitar abertura nativa secundária em click
+      document.addEventListener('click', function (e) {
+        const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+        if (sel && isEnhanceableSelect(sel)) {
+          e.preventDefault();
+        }
+      }, true);
+
+      // Navegação por teclado acessível (setas, Enter, Escape, pesquisa rápida)
+      document.addEventListener('keydown', function (e) {
+        const isOpen = Boolean(activeSelect && popoverEl && !popoverEl.classList.contains('hidden'));
+
+        if (isOpen) {
+          const inSearch = popoverEl.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeModoSelectPopover(true);
+            return;
+          }
+          if (e.key === 'Tab') {
+            closeModoSelectPopover(false);
+            return;
+          }
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActiveOption(activeIndex < visibleButtons.length - 1 ? activeIndex + 1 : 0, true);
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActiveOption(activeIndex > 0 ? activeIndex - 1 : visibleButtons.length - 1, true);
+            return;
+          }
+          if (e.key === 'Home' && !inSearch) {
+            e.preventDefault();
+            setActiveOption(0, true);
+            return;
+          }
+          if (e.key === 'End' && !inSearch) {
+            e.preventDefault();
+            setActiveOption(visibleButtons.length - 1, true);
+            return;
+          }
+          if (e.key === 'Enter' || (e.key === ' ' && !inSearch)) {
+            e.preventDefault();
+            if (activeIndex >= 0 && visibleButtons[activeIndex]) {
+              const optIdx = parseInt(visibleButtons[activeIndex].dataset.optionIndex, 10);
+              commitSelection(optIdx);
+            } else {
+              closeModoSelectPopover(true);
+            }
+            return;
+          }
+          if (!inSearch && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            typeaheadBuffer += e.key.toLowerCase();
+            clearTimeout(typeaheadTimer);
+            typeaheadTimer = setTimeout(() => { typeaheadBuffer = ''; }, 650);
+            const matchIdx = visibleButtons.findIndex(b => (b.textContent || '').trim().toLowerCase().startsWith(typeaheadBuffer));
+            if (matchIdx >= 0) setActiveOption(matchIdx, true);
+            return;
+          }
+          return;
+        }
+
+        const focused = document.activeElement;
+        if (focused && isEnhanceableSelect(focused)) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            openModoSelectPopover(focused);
+          }
+        }
+      }, true);
+
+      // Fechar automaticamente ao fazer scroll fora da lista ou redimensionar janela
+      window.addEventListener('resize', function () {
+        if (activeSelect) closeModoSelectPopover(false);
+      });
+
+      document.addEventListener('scroll', function (e) {
+        if (!activeSelect || !popoverEl || popoverEl.classList.contains('hidden')) return;
+        if (e.target && popoverEl.contains(e.target)) return;
+        closeModoSelectPopover(false);
+      }, true);
+    })();
 
   </script>
 </body>
