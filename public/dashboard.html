@@ -49,9 +49,9 @@
             }
           },
           fontFamily: {
-            title: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'sans-serif'],
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            title: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'sans-serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'sans-serif'],
+            mono: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'sans-serif'],
           }
         }
       }
@@ -118,10 +118,10 @@
       --radius-xl: 24px;
       --radius-full: 9999px;
 
-      /* Tipografia Apple SF Pro / Inter */
-      --font-titles: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
-      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
-      --font-mono: "JetBrains Mono", monospace;
+      /* Tipografia Unificada MODO (Inter + números tabulares em toda a CRM) */
+      --font-titles: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      --font-mono: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
 
       /* Transições Fluídas (150-250ms ease-out) */
       --trans-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -424,7 +424,24 @@
     }
 
     .font-mono {
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
+      font-variant-numeric: tabular-nums no-slashed-zero !important;
+    }
+
+    input,
+    select,
+    textarea,
+    button,
+    input::-webkit-datetime-edit,
+    input::-webkit-datetime-edit-fields-wrapper,
+    input::-webkit-datetime-edit-text,
+    input::-webkit-datetime-edit-month-field,
+    input::-webkit-datetime-edit-day-field,
+    input::-webkit-datetime-edit-year-field,
+    input::-webkit-datetime-edit-hour-field,
+    input::-webkit-datetime-edit-minute-field {
+      font-family: var(--font-body) !important;
+      font-variant-numeric: tabular-nums no-slashed-zero !important;
     }
 
     /* ======================================================== */
@@ -547,45 +564,45 @@
     /* SISTEMA UNIFICADO DE MODAIS MODO (LIQUID GLASS + LINEAR) */
     /* ======================================================== */
     .modo-modal-backdrop {
-      background: rgba(31, 42, 43, 0.28);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(22, 54, 62, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
 
     .modo-modal-shell {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 248, 245, 0.94) 100%);
-      backdrop-filter: blur(28px) saturate(150%);
-      -webkit-backdrop-filter: blur(28px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 60px -12px rgba(31, 42, 43, 0.22), 0 0 0 1px rgba(31, 42, 43, 0.06);
+      background: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 24px 64px -12px rgba(22, 70, 80, 0.18), 0 0 0 1px rgba(31, 42, 43, 0.08);
       border-radius: 24px;
-      animation: modoGeminiReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: modoPopoverIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      font-family: var(--font-body);
     }
 
     .modo-modal-header {
-      background: linear-gradient(120deg, rgba(140, 197, 201, 0.11) 0%, rgba(246, 216, 196, 0.13) 55%, rgba(191, 224, 200, 0.08) 100%), rgba(255, 255, 255, 0.92);
-      border-bottom: 1px solid rgba(31, 42, 43, 0.08);
+      background: linear-gradient(120deg, rgba(213, 234, 236, 0.30) 0%, rgba(255, 255, 255, 0.98) 50%, rgba(246, 216, 196, 0.24) 100%), #FFFFFF;
+      border-bottom: 1px solid rgba(31, 42, 43, 0.07);
     }
 
     .modo-modal-body {
-      background: rgba(247, 245, 240, 0.78);
+      background: #FFFFFF;
     }
 
     .modo-modal-footer {
-      background: rgba(255, 255, 255, 0.95);
-      border-top: 1px solid rgba(31, 42, 43, 0.08);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F9FCFC 100%);
+      border-top: 1px solid rgba(31, 42, 43, 0.07);
     }
 
     .modo-field {
       width: 100%;
       background-color: #FFFFFF;
-      border: 1px solid rgba(31, 42, 43, 0.12);
+      border: 1px solid rgba(31, 42, 43, 0.14);
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
       line-height: 1.45;
       color: #1F2A2B;
-      box-shadow: 0 1px 2px rgba(31, 42, 43, 0.03);
+      box-shadow: 0 1px 2px rgba(31, 70, 80, 0.04);
       transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
     }
 
@@ -594,11 +611,12 @@
     }
 
     .modo-field:hover {
-      border-color: rgba(31, 42, 43, 0.22);
+      border-color: rgba(31, 111, 120, 0.36);
     }
 
     .modo-field:focus {
       outline: none;
+      background-color: #FFFFFF;
       border-color: #1F6F78;
       box-shadow: 0 0 0 3px rgba(31, 111, 120, 0.13);
     }
@@ -616,16 +634,17 @@
       align-items: center;
       gap: 4px;
       padding: 4px;
-      background-color: rgba(235, 232, 224, 0.88);
-      border: 1px solid rgba(31, 42, 43, 0.07);
+      background-color: #F2F7F7;
+      border: 1px solid rgba(31, 111, 120, 0.11);
       border-radius: 12px;
-      min-height: 40px;
+      min-height: 42px;
     }
 
     .modo-btn-cancel {
       padding: 9px 20px;
       border-radius: 9999px;
-      font-size: 12px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
       font-weight: 600;
       color: #1F2A2B;
       background-color: #FFFFFF;
@@ -635,19 +654,20 @@
     }
 
     .modo-btn-cancel:hover {
-      background-color: #F6F1EA;
-      border-color: rgba(31, 42, 43, 0.22);
+      background-color: #F2F7F7;
+      border-color: rgba(31, 111, 120, 0.28);
     }
 
     .modo-btn-submit {
       padding: 9px 22px;
       border-radius: 9999px;
-      font-size: 12px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
       font-weight: 600;
       color: #FFFFFF;
       background-color: #1C2526;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 4px 12px rgba(28, 37, 38, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 12px rgba(28, 37, 38, 0.18);
       transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
       cursor: pointer;
     }
@@ -655,14 +675,14 @@
     .modo-btn-submit:hover:not(:disabled) {
       background-color: #2C3839;
       transform: translateY(-0.5px);
-      box-shadow: 0 6px 16px rgba(28, 37, 38, 0.26);
+      box-shadow: 0 6px 16px rgba(28, 37, 38, 0.24);
     }
 
     .modo-btn-submit:disabled {
-      background-color: #A6AEAF;
+      background-color: rgba(28, 37, 38, 0.36);
       box-shadow: none;
       cursor: not-allowed;
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
     .modo-close-btn {
@@ -1295,14 +1315,15 @@
       flex-shrink: 0;
     }
 
-    /* Desativação estrita de zeros com corte/traço (slashed zeros) */
+    /* Tipografia e números unificados sem zeros cortados (tabular-nums) */
     *, *::before, *::after {
-      font-variant-numeric: normal no-slashed-zero !important;
+      font-variant-numeric: tabular-nums no-slashed-zero !important;
       font-feature-settings: "zero" 0 !important;
     }
 
     .font-mono, [class*="font-mono"] {
-      font-variant-numeric: normal no-slashed-zero !important;
+      font-family: var(--font-body) !important;
+      font-variant-numeric: tabular-nums no-slashed-zero !important;
       font-feature-settings: "zero" 0 !important;
     }
 
@@ -2428,26 +2449,41 @@
             </button>
           </div>
 
-          <!-- Alternador Lista / Quadro -->
-          <div class="flex items-center bg-[#FAF8F5] border border-[#E4DDD3] rounded-xl p-1 shadow-2xs shrink-0 self-start sm:self-auto">
-            <button id="btn-proj-view-list" onclick="setProjectsViewMode('list')"
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-              </svg>
-              <span>Lista</span>
-            </button>
-            <button id="btn-proj-view-kanban" onclick="setProjectsViewMode('kanban')"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
-              </svg>
-              <span>Quadro</span>
-            </button>
+          <!-- Filtro Prioridade + Alternador Lista / Quadro -->
+          <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <div class="relative">
+              <select id="filter-proj-priority" onchange="filterProjectsByPriority(this.value)"
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
+                <option value="all">Prioridade</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+
+            <div class="flex items-center bg-[#FAF8F5] border border-[#E4DDD3] rounded-xl p-1 shadow-2xs">
+              <button id="btn-proj-view-list" onclick="setProjectsViewMode('list')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <span>Lista</span>
+              </button>
+              <button id="btn-proj-view-kanban" onclick="setProjectsViewMode('kanban')"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
+                </svg>
+                <span>Quadro</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Vista Lista: Tabela de Projetos Linear (5 Colunas) -->
+        <!-- Vista Lista: Tabela de Projetos Linear (6 Colunas) -->
         <div id="projects-list-container" class="bg-white rounded-2xl border border-[#E4DDD3] overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs" id="projects-table">
@@ -2455,6 +2491,7 @@
                 <tr class="text-[#6B7677] text-[11px] font-semibold uppercase tracking-[0.08em]">
                   <th class="py-3.5 px-5">Projeto</th>
                   <th class="py-3.5 px-4">Estado</th>
+                  <th class="py-3.5 px-4">Prioridade</th>
                   <th class="py-3.5 px-4">Entrega</th>
                   <th class="py-3.5 px-4">Resp.</th>
                   <th class="py-3.5 px-4">Progresso</th>
@@ -2562,7 +2599,7 @@
               <span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center bg-[#EBF5F5] text-[#1F6F78]">TM</span>
             </div>
             <div id="proj-detail-manager-prio" class="text-xs text-[#6B7677]">
-              Responsável: <strong class="text-[#1A1A1A] font-medium" id="proj-detail-manager-name">Carlos Silva</strong> · <span id="proj-detail-priority-label">Alta</span>
+              Responsável: <strong class="text-[#1A1A1A] font-medium" id="proj-detail-manager-name">Tiago Mendes</strong> · <span id="proj-detail-priority-label">Alta</span>
             </div>
           </div>
         </div>
@@ -3219,10 +3256,11 @@
             <div class="col-span-2 sm:col-span-3">
               <select id="task-detail-assignee-select" onchange="saveTaskProperty('assignee', this.value)"
                 class="crm-select py-1 text-xs font-medium">
-                <option value="Leonor Rodrigues">Leonor Rodrigues</option>
                 <option value="Tiago Mendes">Tiago Mendes</option>
-                <option value="Helena Ramos">Helena Ramos</option>
-                <option value="Carlos Silva">Carlos Silva</option>
+                <option value="Leonor Rodrigues">Leonor Rodrigues</option>
+                <option value="Leonor Costa">Leonor Costa</option>
+                <option value="Leonor">Leonor</option>
+                <option value="Inês">Inês</option>
               </select>
             </div>
           </div>
@@ -3665,7 +3703,7 @@
           <p class="text-xs text-[#5B6668] mt-0.5">Publica uma diretiva ou aviso oficial para a equipa.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="announcement-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+          <span id="announcement-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="announcement-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="announcement-required-text">0 de 2 obrigatórios</span>
           </span>
@@ -3769,7 +3807,7 @@
           <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 2 campos para começar. O resto podes preencher depois.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-task-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+          <span id="new-task-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="new-task-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="new-task-required-text">1 de 2 obrigatórios</span>
           </span>
@@ -3844,7 +3882,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="task-duedate" class="block font-semibold text-[#1F2A2B] mb-1.5">Prazo (Data) <span class="text-[#C0392B]">*</span></label>
-                <input type="date" id="task-duedate" required onchange="checkNewTaskFormValidity()" class="modo-field font-mono">
+                <input type="date" id="task-duedate" required onchange="checkNewTaskFormValidity()" class="modo-field">
               </div>
 
               <div>
@@ -3853,8 +3891,9 @@
                   <select id="task-responsible-select" class="modo-field modo-select">
                     <option value="Tiago Mendes" selected>Tiago Mendes</option>
                     <option value="Leonor Rodrigues">Leonor Rodrigues</option>
-                    <option value="Helena Ramos">Helena Ramos</option>
-                    <option value="Carlos Silva">Carlos Silva</option>
+                    <option value="Leonor Costa">Leonor Costa</option>
+                    <option value="Leonor">Leonor</option>
+                    <option value="Inês">Inês</option>
                   </select>
                   <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -3914,11 +3953,11 @@
             </div>
           </button>
 
-          <div id="task-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+          <div id="task-details-content" class="hidden p-4 space-y-4 bg-[#FAFCFC] border-t border-[#1F2A2B]/[0.07]">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="task-duetime" class="block font-semibold text-[#1F2A2B] mb-1.5">Hora limite</label>
-                <input type="time" id="task-duetime" value="18:00" class="modo-field font-mono">
+                <input type="time" id="task-duetime" value="18:00" class="modo-field">
               </div>
 
               <div>
@@ -3967,7 +4006,7 @@
           <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 5 campos para começar. O resto podes preencher depois.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-proj-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors">
+          <span id="new-proj-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="new-proj-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="new-proj-required-text">2 de 5 obrigatórios</span>
           </span>
@@ -4022,7 +4061,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="project-deadline" class="block font-semibold text-[#1F2A2B] mb-1.5">Data de entrega <span class="text-[#C0392B]">*</span></label>
-                <input type="date" id="project-deadline" required oninput="checkNewProjectFormValidity()" onchange="checkNewProjectFormValidity()" class="modo-field font-mono cursor-pointer">
+                <input type="date" id="project-deadline" required oninput="checkNewProjectFormValidity()" onchange="checkNewProjectFormValidity()" class="modo-field cursor-pointer">
               </div>
 
               <div>
@@ -4031,8 +4070,9 @@
                   <select id="project-responsible" required onchange="onProjectResponsibleChange(this.value); checkNewProjectFormValidity()" class="modo-field modo-select">
                     <option value="Tiago Mendes" selected>Tiago Mendes</option>
                     <option value="Leonor Rodrigues">Leonor Rodrigues</option>
-                    <option value="Helena Ramos">Helena Ramos</option>
-                    <option value="Carlos Silva">Carlos Silva</option>
+                    <option value="Leonor Costa">Leonor Costa</option>
+                    <option value="Leonor">Leonor</option>
+                    <option value="Inês">Inês</option>
                   </select>
                   <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -4075,7 +4115,7 @@
 
               <div>
                 <label for="project-start-date" class="block font-semibold text-[#1F2A2B] mb-1.5">Data de início</label>
-                <input type="date" id="project-start-date" class="modo-field font-mono cursor-pointer">
+                <input type="date" id="project-start-date" class="modo-field cursor-pointer">
               </div>
             </div>
 
@@ -4101,7 +4141,7 @@
             </div>
           </button>
 
-          <div id="new-project-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+          <div id="new-project-details-content" class="hidden p-4 space-y-4 bg-[#FAFCFC] border-t border-[#1F2A2B]/[0.07]">
             <div>
               <label for="project-objective" class="block font-semibold text-[#1F2A2B] mb-1.5">Objetivo</label>
               <textarea id="project-objective" rows="2" placeholder="Coordenação do anúncio ibérico e abertura de sede em Madrid com entrevistas exclusivas." class="modo-field resize-none"></textarea>
@@ -4113,7 +4153,7 @@
                 <div id="project-selected-journalists-chips" class="flex flex-wrap items-center gap-1.5 empty:hidden"></div>
                 <div class="relative">
                   <input type="text" id="project-jour-search-input" oninput="onProjectJourSearchInput(this.value)" autocomplete="off" placeholder="Pesquisar jornalista, meio ou área..."
-                    class="w-full bg-[#FAF9F6] border border-[#1F2A2B]/10 rounded-lg px-3 py-1.5 text-xs text-[#1F2A2B] placeholder-[#8C9698] focus:outline-none focus:border-[#1F6F78] transition-colors">
+                    class="w-full bg-[#F8FAFA] border border-[#1F2A2B]/12 rounded-lg px-3 py-1.5 text-[13px] text-[#1F2A2B] placeholder-[#8C9698] focus:outline-none focus:border-[#1F6F78] transition-colors">
                   <div id="project-jour-search-results" class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#1F2A2B]/12 rounded-xl shadow-lg hidden max-h-44 overflow-y-auto py-1"></div>
                 </div>
               </div>
@@ -4138,7 +4178,7 @@
       <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-[11px] text-[#6B7677]">Estado inicial</span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F2EFE9] text-[#5B6668]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/12">
             <span class="w-1.5 h-1.5 rounded-full border border-dashed border-[#6B7677]"></span>
             <span>Em preparação</span>
           </span>
@@ -4260,7 +4300,7 @@
           <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 3 campos para começar. O resto podes preencher depois.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-jour-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors" aria-live="polite">
+          <span id="new-jour-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors" aria-live="polite">
             <span id="new-jour-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="new-jour-required-text">0 de 3 obrigatórios</span>
           </span>
@@ -4363,7 +4403,7 @@
             </div>
           </button>
 
-          <div id="jour-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+          <div id="jour-details-content" class="hidden p-4 space-y-4 bg-[#FAFCFC] border-t border-[#1F2A2B]/[0.07]">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
                 <label for="new-jour-linkedin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">LinkedIn</label>
@@ -4407,7 +4447,7 @@
               </label>
               <div>
                 <label for="new-jour-rgpd-date" class="block text-[11px] text-[#6B7677] mb-1">Data do consentimento</label>
-                <input type="date" id="new-jour-rgpd-date" class="modo-field max-w-[190px] font-mono">
+                <input type="date" id="new-jour-rgpd-date" class="modo-field max-w-[190px]">
               </div>
             </div>
 
@@ -4445,7 +4485,7 @@
           <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 4 campos para começar. O resto podes preencher depois.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="new-outlet-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors" aria-live="polite">
+          <span id="new-outlet-required-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors" aria-live="polite">
             <span id="new-outlet-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
             <span id="new-outlet-required-text">0 de 4 obrigatórios</span>
           </span>
@@ -4561,7 +4601,7 @@
             </div>
           </button>
 
-          <div id="outlet-details-content" class="hidden p-4 space-y-4 bg-[#FAF9F6]/60 border-t border-[#1F2A2B]/[0.08]">
+          <div id="outlet-details-content" class="hidden p-4 space-y-4 bg-[#FAFCFC] border-t border-[#1F2A2B]/[0.07]">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label for="new-outlet-website" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Site</label>
@@ -4724,7 +4764,7 @@
               </div>
               <div>
                 <label for="form-hours" class="block font-semibold text-[#1F2A2B] mb-1.5">Prazo de resposta (horas)</label>
-                <input type="number" id="form-hours" value="2" min="1" max="72" class="modo-field font-mono">
+                <input type="number" id="form-hours" value="2" min="1" max="72" class="modo-field">
               </div>
             </div>
 
@@ -5776,8 +5816,8 @@
     type: 'contacto_jornalista',
     journalist_id: 'jour-10',
     journalist_name: 'Bernardo Silva',
-    responsible: 'Carlos Silva',
-    assignee_name: 'Carlos Silva',
+    responsible: 'Leonor Costa',
+    assignee_name: 'Leonor Costa',
     due_date: '2026-11-19',
     due_time: '14:00',
     priority: 'alta',
@@ -5794,8 +5834,8 @@
     client: 'Holdings SA',
     client_or_brand: 'Holdings SA',
     type: 'aprovacao_cliente',
-    responsible: 'Carlos Silva',
-    assignee_name: 'Carlos Silva',
+    responsible: 'Leonor Costa',
+    assignee_name: 'Leonor Costa',
     due_date: '2026-11-18',
     due_time: '18:00',
     priority: 'alta',
@@ -5888,8 +5928,8 @@
     type: 'contacto_jornalista',
     journalist_id: 'jour-8',
     journalist_name: 'Rita Valente',
-    responsible: 'Helena Ramos',
-    assignee_name: 'Helena Ramos',
+    responsible: 'Inês',
+    assignee_name: 'Inês',
     due_date: '2026-11-24',
     due_time: '14:30',
     priority: 'media',
@@ -5907,8 +5947,8 @@
     type: 'contacto_jornalista',
     journalist_id: 'jour-16',
     journalist_name: 'Miguel Carmo',
-    responsible: 'Helena Ramos',
-    assignee_name: 'Helena Ramos',
+    responsible: 'Inês',
+    assignee_name: 'Inês',
     due_date: '2026-11-23',
     due_time: '12:00',
     priority: 'alta',
@@ -5924,8 +5964,8 @@
     client: 'Innovate Tech',
     client_or_brand: 'Innovate Tech',
     type: 'outra',
-    responsible: 'Carlos Silva',
-    assignee_name: 'Carlos Silva',
+    responsible: 'Leonor Costa',
+    assignee_name: 'Leonor Costa',
     due_date: '2026-11-23',
     due_time: '16:00',
     priority: 'baixa',
@@ -5943,8 +5983,8 @@
     type: 'contacto_jornalista',
     journalist_id: 'jour-9',
     journalist_name: 'Tiago Mendes',
-    responsible: 'Helena Ramos',
-    assignee_name: 'Helena Ramos',
+    responsible: 'Inês',
+    assignee_name: 'Inês',
     due_date: '2026-11-15',
     due_time: '16:00',
     priority: 'alta',
@@ -5981,8 +6021,8 @@
     client: 'BioFarma',
     client_or_brand: 'BioFarma',
     type: 'reuniao',
-    responsible: 'Carlos Silva',
-    assignee_name: 'Carlos Silva',
+    responsible: 'Leonor Costa',
+    assignee_name: 'Leonor Costa',
     due_date: '2026-11-21',
     due_time: '14:30',
     priority: 'alta',
@@ -6019,8 +6059,8 @@
     type: 'contacto_jornalista',
     journalist_id: 'jour-6',
     journalist_name: 'Gonçalo Neves',
-    responsible: 'Carlos Silva',
-    assignee_name: 'Carlos Silva',
+    responsible: 'Leonor Costa',
+    assignee_name: 'Leonor Costa',
     due_date: '2026-11-18',
     due_time: '11:00',
     priority: 'media',
@@ -6132,10 +6172,10 @@
         priority: 'alta',
         start_date: '2026-10-01',
         deadline: '2026-11-20',
-        responsible: 'Carlos Silva',
-        manager_name: 'Carlos Silva',
-        team: ['Carlos Silva', 'Helena Ramos', 'Tiago Mendes'],
-        team_members: ['Carlos Silva', 'Helena Ramos', 'Tiago Mendes'],
+        responsible: 'Leonor Costa',
+        manager_name: 'Leonor Costa',
+        team: ['Leonor Costa', 'Inês', 'Tiago Mendes'],
+        team_members: ['Leonor Costa', 'Inês', 'Tiago Mendes'],
         objective: 'Estudo Anual do Setor Bancário e Financeiro em Portugal.',
         description: 'Estudo Anual do Setor Bancário e Financeiro em Portugal.',
         target_journalist_ids: ['jour-2', 'jour-3', 'jour-12', 'jour-1', 'jour-4', 'jour-7'],
@@ -6183,10 +6223,10 @@
         priority: 'media',
         start_date: '2026-11-10',
         deadline: '2026-11-24',
-        responsible: 'Helena Ramos',
-        manager_name: 'Helena Ramos',
-        team: ['Helena Ramos'],
-        team_members: ['Helena Ramos'],
+        responsible: 'Inês',
+        manager_name: 'Inês',
+        team: ['Inês'],
+        team_members: ['Inês'],
         objective: 'Apresentação do alinhamento do Festival Lumen à imprensa cultural.',
         description: 'Apresentação do alinhamento do Festival Lumen à imprensa cultural.',
         target_journalists: ['Inês Carvalho', 'Luís Pires'],
@@ -6210,8 +6250,8 @@
         deadline: '2026-11-30',
         responsible: 'Leonor Rodrigues',
         manager_name: 'Leonor Rodrigues',
-        team: ['Leonor Rodrigues', 'Carlos Silva'],
-        team_members: ['Leonor Rodrigues', 'Carlos Silva'],
+        team: ['Leonor Rodrigues', 'Leonor Costa'],
+        team_members: ['Leonor Rodrigues', 'Leonor Costa'],
         objective: 'Campanha integrada de divulgação institucional da nova coleção de primavera.',
         description: 'Campanha integrada de divulgação institucional.',
         target_journalists: ['Marta Figueiredo', 'João Correia'],
@@ -6233,10 +6273,10 @@
         priority: 'baixa',
         start_date: '2026-11-18',
         deadline: '2026-11-28',
-        responsible: 'Carlos Silva',
-        manager_name: 'Carlos Silva',
-        team: ['Carlos Silva', 'Tiago Mendes'],
-        team_members: ['Carlos Silva', 'Tiago Mendes'],
+        responsible: 'Leonor Costa',
+        manager_name: 'Leonor Costa',
+        team: ['Leonor Costa', 'Tiago Mendes'],
+        team_members: ['Leonor Costa', 'Tiago Mendes'],
         objective: 'Monitorização e relatório de clipping da campanha de vindimas.',
         description: 'Monitorização e relatório de clipping.',
         target_journalists: ['Pedro Ramos'],
@@ -6258,10 +6298,10 @@
         priority: 'alta',
         start_date: '2026-11-20',
         deadline: '2026-12-12',
-        responsible: 'Helena Ramos',
-        manager_name: 'Helena Ramos',
-        team: ['Helena Ramos', 'Leonor Rodrigues'],
-        team_members: ['Helena Ramos', 'Leonor Rodrigues'],
+        responsible: 'Inês',
+        manager_name: 'Inês',
+        team: ['Inês', 'Leonor Rodrigues'],
+        team_members: ['Inês', 'Leonor Rodrigues'],
         objective: 'Plano de contenção e esclarecimento sobre relatórios ambientais.',
         description: 'Plano de contenção e esclarecimento sobre relatórios ambientais.',
         target_journalists: ['Rui Almeida', 'Gonçalo Neves'],
@@ -6310,8 +6350,8 @@
         deadline: '2026-11-13',
         responsible: 'Leonor Rodrigues',
         manager_name: 'Leonor Rodrigues',
-        team: ['Leonor Rodrigues', 'Carlos Silva'],
-        team_members: ['Leonor Rodrigues', 'Carlos Silva'],
+        team: ['Leonor Rodrigues', 'Leonor Costa'],
+        team_members: ['Leonor Rodrigues', 'Leonor Costa'],
         objective: 'Entrevista de balanço de exportações e transição digital do setor têxtil.',
         description: 'Entrevista de balanço de exportações e transição digital do setor têxtil.',
         target_journalists: ['Rui Almeida'],
@@ -6363,7 +6403,7 @@
         status: 'Respondeu',
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '10:45',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         project_name: 'Lançamento Tech Hub Lisboa',
         next_step: 'Confirmou presença de equipa de imagem e repórter'
       },
@@ -6376,7 +6416,7 @@
         status: 'Sem resposta',
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '11:20',
-        collaborator: 'Carlos Silva',
+        collaborator: 'Leonor Costa',
         project_name: 'Pauta Sustentabilidade & ESG',
         next_step: 'Aguardar validação da redação de Opinião'
       },
@@ -6428,7 +6468,7 @@
         status: 'Sem resposta',
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '14:10',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         project_name: 'Lançamento Tech Hub Lisboa',
         next_step: 'Ligar para a coordenação de emissão amanhã de manhã'
       },
@@ -6454,7 +6494,7 @@
         status: 'Respondeu',
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '15:10',
-        collaborator: 'Carlos Silva',
+        collaborator: 'Leonor Costa',
         project_name: 'Resultados Financeiros Anuais',
         next_step: 'Notícia em redação para o fecho de amanhã'
       },
@@ -6487,7 +6527,7 @@
 
       // 29 CONTACTOS ANTERIORES DA MESMA SEMANA (PARA TOTALIZAR 41 NA SEMANA)
       ...Array.from({ length: 29 }).map((_, idx) => {
-        const collaborators = ['Leonor Rodrigues', 'Tiago Mendes', 'Helena Ramos', 'Carlos Silva'];
+        const collaborators = ['Leonor Rodrigues', 'Tiago Mendes', 'Inês', 'Leonor Costa'];
         const outlets = ['Expresso', 'Público', 'ECO Economia Online', 'Jornal de Negócios', 'Observador', 'SIC Notícias', 'RTP', 'Visão'];
         const channels = ['email', 'chamada', 'whatsapp', 'reuniao'];
         const statuses = ['Respondeu', 'Sem resposta', 'Interessado', 'Respondeu', 'Sem resposta'];
@@ -6557,7 +6597,7 @@
         ave_value: 8400,
         project_name: 'Resultados Financeiros Anuais',
         client_or_brand: 'Holdings SA',
-        collaborator: 'Carlos Silva',
+        collaborator: 'Leonor Costa',
         article_url: 'https://jornaldenegocios.pt',
         summary: 'Abertura da secção de Mercados com elogios à disciplina operacional e crescimento no EBITDA.'
       },
@@ -6573,7 +6613,7 @@
         ave_value: 7100,
         project_name: 'Lançamento Tech Hub Lisboa',
         client_or_brand: 'Innovate',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://eco.sapo.pt',
         summary: 'Destaque no topo do portal com galeria fotográfica das novas instalações do Hub.'
       },
@@ -6621,7 +6661,7 @@
         ave_value: 8800,
         project_name: 'Lançamento Tech Hub Lisboa',
         client_or_brand: 'Innovate',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://rtp.pt',
         summary: 'Peça no Telejornal com imagens das bancadas laboratoriais e declarações de fundadores.'
       },
@@ -6637,7 +6677,7 @@
         ave_value: 4300,
         project_name: 'Campanha Linha Saúde & Bem-Estar',
         client_or_brand: 'PharmaPlus',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://dinheirovivo.pt',
         summary: 'Destaque no suplemento de domingo sobre inovação farmacêutica.'
       },
@@ -6685,7 +6725,7 @@
         ave_value: 3100,
         project_name: 'Lançamento Tech Hub Lisboa',
         client_or_brand: 'Innovate',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://visao.pt/exameinformatica',
         summary: 'Avaliação técnica das infraestruturas e parcerias com startups universitárias.'
       },
@@ -6719,7 +6759,7 @@
         ave_value: 1500,
         project_name: 'Resultados Financeiros Anuais',
         client_or_brand: 'Holdings SA',
-        collaborator: 'Carlos Silva',
+        collaborator: 'Leonor Costa',
         article_url: 'https://lusa.pt',
         summary: 'Nota factual de agenda com as datas previstas para a comunicação de mercado.'
       },
@@ -6767,7 +6807,7 @@
         ave_value: 1200,
         project_name: 'Campanha Linha Saúde & Bem-Estar',
         client_or_brand: 'PharmaPlus',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://rr.sapo.pt',
         summary: 'Notícia síntese com a lista de novas autorizações de distribuição do Infarmed.'
       },
@@ -6783,7 +6823,7 @@
         ave_value: 1800,
         project_name: 'Lançamento Tech Hub Lisboa',
         client_or_brand: 'Innovate',
-        collaborator: 'Helena Ramos',
+        collaborator: 'Inês',
         article_url: 'https://visao.pt',
         summary: 'Levantamento descritivo dos espaços co-work e hubs tecnológicos ativos em Lisboa.'
       },
@@ -6801,7 +6841,7 @@
         ave_value: 1200,
         project_name: 'Resultados Financeiros Anuais',
         client_or_brand: 'Holdings SA',
-        collaborator: 'Carlos Silva',
+        collaborator: 'Leonor Costa',
         article_url: 'https://cmjornal.pt',
         summary: 'Artigo abordando queixas de atrasos em obras industriais com citação indireta à Holdings SA.'
       }
@@ -9638,7 +9678,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] text-[#1E7E34] border border-[#C3E6CB] transition-colors";
           if (badgeIcon) badgeIcon.classList.remove('hidden');
         } else {
-          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors";
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors";
           if (badgeIcon) badgeIcon.classList.add('hidden');
         }
       }
@@ -9976,7 +10016,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E6F4EA] text-[#1E7E34] border border-[#C3E6CB] transition-colors";
           if (badgeIcon) badgeIcon.classList.remove('hidden');
         } else {
-          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2EFE9] text-[#6B7677] border border-[#E8E2D8] transition-colors";
+          badge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors";
           if (badgeIcon) badgeIcon.classList.add('hidden');
         }
       }
@@ -11539,13 +11579,63 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#D97706]"></span><span class="text-xs text-[#1A1A1A]">Média</span></div>`;
     }
 
+    const MODO_TEAM_MEMBERS = [
+      { name: 'Tiago Mendes', shortName: 'Tiago', initials: 'TM', bg: '#D5EAEC', fg: '#1F6F78', color: '#1F6F78' },
+      { name: 'Leonor Rodrigues', shortName: 'Leonor Rodrigues', initials: 'LR', bg: '#F6E8CC', fg: '#8A6A1C', color: '#8A6A1C' },
+      { name: 'Leonor Costa', shortName: 'Leonor Costa', initials: 'LC', bg: '#DCEDE2', fg: '#3F7A5A', color: '#3F7A5A' },
+      { name: 'Leonor', shortName: 'Leonor', initials: 'LE', bg: '#DDE6F2', fg: '#3F6585', color: '#3F6585' },
+      { name: 'Inês', shortName: 'Inês', initials: 'IN', bg: '#F6E2DD', fg: '#9A4A3A', color: '#9A4A3A' }
+    ];
+
     function getUserAvatar(name) {
-      const n = (name || '').toLowerCase();
-      if (n.includes('tiago')) return { initials: 'TI', shortName: 'Tiago', color: '#6C1C37' };
-      if (n.includes('leonor')) return { initials: 'LE', shortName: 'Leonor', color: '#8C5036' };
-      if (n.includes('helena')) return { initials: 'HE', shortName: 'Helena', color: '#2D6A4F' };
-      if (n.includes('carlos')) return { initials: 'CA', shortName: 'Carlos', color: '#2F4A63' };
-      return { initials: (name || 'U').substring(0, 2).toUpperCase(), shortName: name || 'Utilizador', color: '#6C1C37' };
+      const raw = (name || '').trim();
+      const n = raw.toLowerCase();
+      if (n.includes('tiago')) return { initials: 'TM', shortName: 'Tiago', color: '#1F6F78', bg: '#D5EAEC', fg: '#1F6F78' };
+      if (n.includes('leonor rodrigues')) return { initials: 'LR', shortName: 'Leonor Rodrigues', color: '#8A6A1C', bg: '#F6E8CC', fg: '#8A6A1C' };
+      if (n.includes('leonor costa')) return { initials: 'LC', shortName: 'Leonor Costa', color: '#3F7A5A', bg: '#DCEDE2', fg: '#3F7A5A' };
+      if (n.includes('leonor')) return { initials: 'LE', shortName: 'Leonor', color: '#3F6585', bg: '#DDE6F2', fg: '#3F6585' };
+      if (n.includes('inês') || n.includes('ines')) return { initials: 'IN', shortName: 'Inês', color: '#9A4A3A', bg: '#F6E2DD', fg: '#9A4A3A' };
+      const parts = raw.split(/\s+/).filter(Boolean);
+      const init = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : (raw.substring(0, 2).toUpperCase() || 'EQ');
+      return { initials: init, shortName: raw || 'Utilizador', color: '#1F6F78', bg: '#D5EAEC', fg: '#1F6F78' };
+    }
+
+    function getProjectPriorityHtml(priority) {
+      const p = (priority || 'media').toLowerCase();
+      if (p === 'alta' || p === 'urgente') {
+        return `
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C0392B]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+              <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6"/>
+              <rect x="11.6" y="3" width="2.4" height="11" rx="0.6"/>
+            </svg>
+            <span>Alta</span>
+          </span>
+        `;
+      }
+      if (p === 'baixa') {
+        return `
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7677]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+              <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6" opacity="0.24"/>
+              <rect x="11.6" y="3" width="2.4" height="11" rx="0.6" opacity="0.24"/>
+            </svg>
+            <span>Baixa</span>
+          </span>
+        `;
+      }
+      return `
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#B97A12]">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+            <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6"/>
+            <rect x="11.6" y="3" width="2.4" height="11" rx="0.6" opacity="0.24"/>
+          </svg>
+          <span>Média</span>
+        </span>
+      `;
     }
 
     function formatShortDate(dateStr) {
@@ -11702,6 +11792,22 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       if (!localProjects || localProjects.length === 0) {
         localProjects = [...DEFAULT_SAMPLE_PROJECTS];
         try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch(e){}
+      } else {
+        // Atualizar apenas projetos mock antigos com nomes de equipa fictícios (sem alterar projetos reais)
+        let migratedMockTeam = false;
+        localProjects.forEach(p => {
+          if (p && typeof p.id === 'string' && p.id.startsWith('proj-mock-')) {
+            const mapName = (n) => n === 'Carlos Silva' ? 'Leonor Costa' : (n === 'Helena Ramos' ? 'Inês' : n);
+            if (p.responsible === 'Carlos Silva' || p.responsible === 'Helena Ramos') { p.responsible = mapName(p.responsible); migratedMockTeam = true; }
+            if (p.manager_name === 'Carlos Silva' || p.manager_name === 'Helena Ramos') { p.manager_name = mapName(p.manager_name); migratedMockTeam = true; }
+            if (p.manager === 'Carlos Silva' || p.manager === 'Helena Ramos') { p.manager = mapName(p.manager); migratedMockTeam = true; }
+            if (Array.isArray(p.team) && p.team.some(m => m === 'Carlos Silva' || m === 'Helena Ramos')) { p.team = p.team.map(mapName); migratedMockTeam = true; }
+            if (Array.isArray(p.team_members) && p.team_members.some(m => m === 'Carlos Silva' || m === 'Helena Ramos')) { p.team_members = p.team_members.map(mapName); migratedMockTeam = true; }
+          }
+        });
+        if (migratedMockTeam) {
+          try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch(e){}
+        }
       }
 
       const today = new Date();
@@ -11846,7 +11952,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         if (localProjects.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-16 text-center">
+              <td colspan="6" class="py-16 text-center">
                 <div class="max-w-xs mx-auto space-y-3">
                   <p class="text-xs text-[#6B6B6B]">Ainda não tens projetos</p>
                   <button onclick="openProjectModal()" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white hover:bg-[#2A3739] transition-all cursor-pointer shadow-xs">
@@ -11859,7 +11965,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         } else if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-16 text-center">
+              <td colspan="6" class="py-16 text-center">
                 <div class="max-w-xs mx-auto space-y-2">
                   <p class="text-xs text-[#6B6B6B]">Nenhum projeto com estes filtros</p>
                   <button onclick="clearProjectFilters()" class="text-xs text-[#1F6F78] hover:underline font-medium cursor-pointer">
@@ -11909,12 +12015,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
             if (deliveryInfo.isOverdue) barColor = 'bg-[#E11D48]';
             else if (isCompleted) barColor = 'bg-[#16A34A]';
 
-            // Cores de avatar
-            let avatarBg = 'bg-[#EBF5F5] text-[#1F6F78]';
-            if (userAvatar.initials === 'CS') avatarBg = 'bg-[#FEF3C7] text-[#92400E]';
-            else if (userAvatar.initials === 'TM') avatarBg = 'bg-[#EBF5F5] text-[#1F6F78]';
-            else if (userAvatar.initials === 'HR') avatarBg = 'bg-[#FEE2E2] text-[#991B1B]';
-            else if (userAvatar.initials === 'LR') avatarBg = 'bg-[#FEF3C7] text-[#B45309]';
+            const priorityHtml = getProjectPriorityHtml(proj.priority);
 
             // Linha com estilo e hover
             const rowClass = deliveryInfo.isOverdue ? 'bg-[#FDF6F5]/40 hover:bg-[#FAEFEB]' : 'bg-white hover:bg-[#FAF8F5]';
@@ -11934,15 +12035,20 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
                   <div class="flex items-center flex-wrap gap-1">${statusHtml}${approvedTag}</div>
                 </td>
 
-                <!-- 3. ENTREGA -->
+                <!-- 3. PRIORIDADE -->
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  ${priorityHtml}
+                </td>
+
+                <!-- 4. ENTREGA -->
                 <td class="py-3.5 px-4 whitespace-nowrap">
                   <div class="font-bold ${deliveryInfo.isOverdue ? 'text-[#E11D48]' : 'text-[#1A1A1A]'} text-xs">${deliveryInfo.dateFormatted}</div>
                   <div class="text-[11px] ${deliveryInfo.isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#6B7677]'}">${deliveryInfo.relativeText}</div>
                 </td>
 
-                <!-- 4. RESPONSÁVEL -->
+                <!-- 5. RESPONSÁVEL -->
                 <td class="py-3.5 px-4 whitespace-nowrap">
-                  <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] ${avatarBg}" title="${manager}">${userAvatar.initials}</span>
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px]" style="background-color: ${userAvatar.bg}; color: ${userAvatar.fg};" title="${manager}">${userAvatar.initials}</span>
                 </td>
 
                 <!-- 5. PROGRESSO & APROVAÇÃO -->
@@ -12015,13 +12121,16 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
                   return `
                     <div class="bg-white p-3 rounded-xl border border-[#E4DDD3] shadow-xs space-y-2 cursor-pointer hover:border-[#1F6F78] transition-all" onclick="openProjectDetail('${proj.id}')">
-                      <div>
-                        <div class="font-bold text-xs text-[#1A1A1A]">${proj.name}</div>
-                        <div class="text-[10px] text-[#8A8A8A] mt-0.5">${clientName}</div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-bold text-xs text-[#1A1A1A] truncate">${proj.name}</div>
+                          <div class="text-[10px] text-[#8A8A8A] mt-0.5 truncate">${clientName}</div>
+                        </div>
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0" style="background-color: ${userAvatar.bg}; color: ${userAvatar.fg};" title="${proj.responsible || proj.manager || 'Tiago Mendes'}">${userAvatar.initials}</span>
                       </div>
-                      <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-xs font-bold ${deliveryInfo.isOverdue ? 'text-[#E11D48]' : 'text-[#1A1A1A]'}">${deliveryInfo.dateFormatted}</span>
-                        <span class="text-[10px] ${deliveryInfo.isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#6B7677]'}">${deliveryInfo.relativeText}</span>
+                      <div class="flex items-center justify-between text-[11px] gap-2">
+                        ${getProjectPriorityHtml(proj.priority)}
+                        <span class="text-[10px] ${deliveryInfo.isOverdue ? 'text-[#E11D48] font-semibold' : 'text-[#6B7677]'}">${deliveryInfo.dateFormatted}</span>
                       </div>
                       <div class="w-full bg-[#E9E5E0] rounded-full h-1.5 overflow-hidden">
                         <div class="h-1.5 rounded-full ${deliveryInfo.isOverdue ? 'bg-[#E11D48]' : 'bg-[#1F6F78]'}" style="width: ${pct}%;"></div>
@@ -12336,7 +12445,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
           icon.classList.remove('hidden');
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors';
           icon.classList.add('hidden');
         }
       }
@@ -12936,7 +13045,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           </div>
         `;
       } else if (type === 'responsible') {
-        const responsibles = ['all', 'Tiago Mendes', 'Leonor Rodrigues', 'Helena Ramos', 'Carlos Silva'];
+        const responsibles = ['all', 'Tiago Mendes', 'Leonor Rodrigues', 'Leonor Costa', 'Leonor', 'Inês'];
         subflyout.innerHTML = `
           <div class="px-2 py-1 font-semibold text-[11px] text-[#8A8A8A] uppercase tracking-wider">Filtrar por Responsável</div>
           <div class="space-y-1">
@@ -13862,12 +13971,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const container = document.getElementById('project-team-chips-container');
       if (!container) return;
 
-      const members = [
-        { name: 'Leonor Rodrigues', shortName: 'Leonor', initials: 'LR', bg: '#F6E8CC', fg: '#8A6A1C' },
-        { name: 'Tiago Mendes', shortName: 'Tiago', initials: 'TM', bg: '#D5EAEC', fg: '#1F6F78' },
-        { name: 'Helena Ramos', shortName: 'Helena', initials: 'HR', bg: '#F6D9D5', fg: '#A3281E' },
-        { name: 'Carlos Silva', shortName: 'Carlos', initials: 'CS', bg: '#DCEDE2', fg: '#3F7A5A' }
-      ];
+      const members = MODO_TEAM_MEMBERS;
 
       container.innerHTML = members.map(m => {
         const isSelected = modalSelectedTeam.includes(m.name);
@@ -14033,7 +14137,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
           icon.classList.remove('hidden');
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors';
           icon.classList.add('hidden');
         }
       }
@@ -15763,7 +15867,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
           icon.classList.remove('hidden');
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#EFECE7] text-[#5B6668] border border-[#1F2A2B]/[0.08] transition-colors';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors';
           icon.classList.add('hidden');
         }
       }
@@ -16228,7 +16332,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       const isCompleted = proj.status === 'concluido' || proj.status === 'completed';
       const isProjOverdue = proj.deadline && isOverdue(proj.deadline) && !isCompleted;
       const clientName = proj.client || proj.client_or_brand || 'Institucional';
-      const managerName = proj.responsible || proj.manager || proj.manager_name || 'Carlos Silva';
+      const managerName = proj.responsible || proj.manager || proj.manager_name || 'Leonor Costa';
 
       // 1. Topo & Breadcrumb
       const bcClient = document.getElementById('proj-detail-breadcrumb-client');
@@ -16322,20 +16426,16 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
       // Card 3: Equipa
       const teamAvatarsEl = document.getElementById('proj-detail-team-avatars');
       if (teamAvatarsEl) {
-        const teamList = proj.team || ['Carlos Silva', 'Helena Ramos', 'Tiago Mendes'];
+        const teamList = proj.team || ['Tiago Mendes', 'Leonor Rodrigues', 'Leonor Costa'];
         teamAvatarsEl.innerHTML = teamList.map(member => {
           const av = getUserAvatar(member);
-          let bgClass = 'bg-[#EBF5F5] text-[#1F6F78]';
-          if (av.initials === 'CS' || av.initials === 'CA') bgClass = 'bg-[#FDE8E8] text-[#9B1C1C]';
-          else if (av.initials === 'HR' || av.initials === 'HE') bgClass = 'bg-[#FEF3C7] text-[#92400E]';
-          else if (av.initials === 'TM' || av.initials === 'TI') bgClass = 'bg-[#EBF5F5] text-[#1F6F78]';
-          return `<span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center ${bgClass}" title="${member}">${av.initials}</span>`;
+          return `<span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center" style="background-color: ${av.bg}; color: ${av.fg};" title="${member}">${av.initials}</span>`;
         }).join('');
       }
       const managerNameEl = document.getElementById('proj-detail-manager-name');
       if (managerNameEl) managerNameEl.textContent = managerName;
       const priorityLabelEl = document.getElementById('proj-detail-priority-label');
-      if (priorityLabelEl) priorityLabelEl.textContent = proj.priority === 'alta' ? 'Alta' : (proj.priority === 'baixa' ? 'Baixa' : 'Média');
+      if (priorityLabelEl) priorityLabelEl.innerHTML = getProjectPriorityHtml(proj.priority);
 
       // 3. Atualizar Badges das Abas
       const tabTasksBadge = document.getElementById('proj-detail-tab-tasks-badge');
@@ -16360,7 +16460,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
         const defaultSamplePending = [
           { title: 'Entregar relatório final', sub: clientName, date: 'há 4 dias', overdue: true, status: 'Em curso', statusClass: 'bg-[#FEF3C7] text-[#92400E]' },
           { title: 'Confirmar entrevista do CEO', sub: 'Rui Almeida', date: 'há 4 dias', overdue: true, status: 'Em curso', statusClass: 'bg-[#FEF3C7] text-[#92400E]' },
-          { title: 'Rever dados do estudo', sub: 'Helena Ramos', date: '25 nov', overdue: false, status: 'Em revisão', statusClass: 'bg-[#EFF6FF] text-[#1D4ED8]' },
+          { title: 'Rever dados do estudo', sub: 'Inês', date: '25 nov', overdue: false, status: 'Em revisão', statusClass: 'bg-[#EFF6FF] text-[#1D4ED8]' },
           { title: 'Enviar dados ao Observador', sub: 'Inês Carvalho', date: '27 nov', overdue: false, status: 'Por fazer', statusClass: 'bg-[#F5F2EB] text-[#525252]' }
         ];
 
@@ -16464,10 +16564,7 @@ const DEFAULT_SAMPLE_JOURNALISTS = [
 
       const infoPriority = document.getElementById('proj-detail-info-priority');
       if (infoPriority) {
-        infoPriority.innerHTML = `
-          <svg class="w-3.5 h-3.5 text-[#E11D48]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11h2v6H2v-6zm5-4h2v10H7V7zm5-4h2v14h-2V3z"/></svg>
-          <span>${proj.priority === 'alta' ? 'Alta' : (proj.priority === 'baixa' ? 'Baixa' : 'Média')}</span>
-        `;
+        infoPriority.innerHTML = getProjectPriorityHtml(proj.priority);
       }
 
       const infoDates = document.getElementById('proj-detail-info-dates');
