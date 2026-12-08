@@ -4680,14 +4680,14 @@
       <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
         <div>
           <h2 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Nova tarefa</h2>
-          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 2 campos para começar. O resto podes preencher depois.
+          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 3 campos para começar. O resto podes preencher depois.
           </p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <span id="new-task-required-badge"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="new-task-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
-            <span id="new-task-required-text">1 de 2 obrigatórios</span>
+            <span id="new-task-required-text">1 de 3 obrigatórios</span>
           </span>
           <button type="button" onclick="closeTaskModal()" class="modo-close-btn" title="Fechar (Esc)"
             aria-label="Fechar">
@@ -4716,32 +4716,10 @@
             </div>
 
             <div>
-              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Tipo de tarefa <span
+              <label for="task-type-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Tipo de tarefa <span
                   class="text-[#C0392B]">*</span></label>
-              <div class="flex flex-wrap gap-2" id="task-type-buttons-container">
-                <button type="button" onclick="setNewTaskType('contacto_jornalista')"
-                  id="btn-task-type-contacto_jornalista"
-                  class="task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#1C2526] text-white border border-[#1C2526] shadow-xs transition-all cursor-pointer">
-                  Contacto com jornalista
-                </button>
-                <button type="button" onclick="setNewTaskType('redacao')" id="btn-task-type-redacao"
-                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
-                  Redação
-                </button>
-                <button type="button" onclick="setNewTaskType('reuniao')" id="btn-task-type-reuniao"
-                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
-                  Reunião
-                </button>
-                <button type="button" onclick="setNewTaskType('aprovacao_cliente')" id="btn-task-type-aprovacao_cliente"
-                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
-                  Aprovação do cliente
-                </button>
-                <button type="button" onclick="setNewTaskType('outra')" id="btn-task-type-outra"
-                  class="task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer">
-                  Outra
-                </button>
-              </div>
-              <input type="hidden" id="task-type-select" value="contacto_jornalista">
+              <input type="text" id="task-type-select" required oninput="checkNewTaskFormValidity()"
+                placeholder="Ex.: Contacto com jornalista, Redação, Reunião, Aprovação..." class="modo-field">
             </div>
 
             <div id="task-journalist-field-wrapper" class="transition-all">
@@ -9262,12 +9240,20 @@
       const weekDeliveriesCount = weekTasks.length;
 
       // 3. A aguardar cliente (tarefas de aprovação pendentes + projetos em aguarda_aprovacao)
-      const tasksWaitClient = localTasks.filter(t => !isTaskDone(t) && t.type === 'aprovacao_cliente').length;
+      const tasksWaitClient = localTasks.filter(t => {
+        if (isTaskDone(t)) return false;
+        const tp = (t.type || '').toLowerCase();
+        return tp === 'aprovacao_cliente' || tp.includes('aprov');
+      }).length;
       const projsWaitClient = localProjects.filter(p => p.status === 'aguarda_aprovacao').length;
       const awaitingClientTotal = tasksWaitClient + projsWaitClient;
 
       // 4. Contactos hoje
-      const todayContactTasks = localTasks.filter(t => (t.type === 'contacto_jornalista' || t.type === 'contacto com jornalista') && t.due_date === todayIso);
+      const todayContactTasks = localTasks.filter(t => {
+        if (t.due_date !== todayIso) return false;
+        const tp = (t.type || '').toLowerCase();
+        return Boolean(t.journalist_id) || tp === 'contacto_jornalista' || tp.includes('contacto');
+      });
       const todayContactDone = todayContactTasks.filter(t => isTaskDone(t)).length;
       const totalPlannedContacts = Math.max(todayContactTasks.length, 3);
 
@@ -9328,6 +9314,7 @@
       }
 
       currentActiveView = viewName;
+      if (typeof closeTasksDatesMenu === 'function') closeTasksDatesMenu();
       applyUserPermissions(currentUser?.user_metadata?.role || 'viewer'); // Re-aplicar RBAC
 
       // Ocultar todas as vistas
@@ -13522,35 +13509,49 @@
     currentTaskTab = 'all';
     currentTaskGrouping = 'none';
 
+    function formatTaskTypeLabel(type) {
+      const raw = String(type || '').trim();
+      if (!raw) return '';
+      const map = {
+        'contacto_jornalista': 'Contacto com jornalista',
+        'redacao': 'Redação',
+        'reuniao': 'Reunião',
+        'aprovacao_cliente': 'Aprovação do cliente',
+        'outra': 'Outra'
+      };
+      return map[raw.toLowerCase()] || raw;
+    }
+
     function getTaskTypeBadge(type) {
-      const t = (type || '').toLowerCase();
-      if (t === 'contacto_jornalista' || t === 'contacto com jornalista' || t === 'contacto') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3]">
-          <svg class="w-3 h-3 text-[#1F6F78]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-          <span>Contacto</span>
+      const label = formatTaskTypeLabel(type) || 'Outra';
+      const t = label.toLowerCase();
+      if (t.includes('contacto')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3] whitespace-nowrap">
+          <svg class="w-3 h-3 text-[#1F6F78] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          <span>${escapeHtml(label === 'Contacto com jornalista' ? 'Contacto' : label)}</span>
         </span>`;
       }
-      if (t === 'redacao' || t === 'redação') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3]">
-          <svg class="w-3 h-3 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-          <span>Redação</span>
+      if (t.includes('redaç') || t.includes('redac')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3] whitespace-nowrap">
+          <svg class="w-3 h-3 text-[#8A8A8A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          <span>${escapeHtml(label)}</span>
         </span>`;
       }
-      if (t === 'reuniao' || t === 'reunião') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3]">
-          <svg class="w-3 h-3 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-          <span>Reunião</span>
+      if (t.includes('reuni')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3] whitespace-nowrap">
+          <svg class="w-3 h-3 text-[#8A8A8A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          <span>${escapeHtml(label)}</span>
         </span>`;
       }
-      if (t === 'aprovacao_cliente' || t === 'aprovacao' || t === 'aprovação do cliente' || t === 'aprovação') {
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3]">
-          <svg class="w-3 h-3 text-[#3F5A2E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          <span>Aprovação</span>
+      if (t.includes('aprov')) {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3] whitespace-nowrap">
+          <svg class="w-3 h-3 text-[#3F5A2E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span>${escapeHtml(label === 'Aprovação do cliente' ? 'Aprovação' : label)}</span>
         </span>`;
       }
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3]">
-        <svg class="w-3 h-3 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-        <span>Outra</span>
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F6F2EC] text-[#1A1A1A] border border-[#E4DDD3] whitespace-nowrap">
+        <svg class="w-3 h-3 text-[#8A8A8A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span>${escapeHtml(label)}</span>
       </span>`;
     }
 
@@ -13666,29 +13667,11 @@
     }
 
     function setNewTaskType(type) {
-      const hidden = document.getElementById('task-type-select');
-      if (hidden) hidden.value = type;
-
-      const types = ['contacto_jornalista', 'redacao', 'reuniao', 'aprovacao_cliente', 'outra'];
-      types.forEach(t => {
-        const btn = document.getElementById(`btn-task-type-${t}`);
-        if (btn) {
-          if (t === type) {
-            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-semibold rounded-full bg-[#1C2526] text-white border border-[#1C2526] shadow-xs transition-all cursor-pointer';
-          } else {
-            btn.className = 'task-type-btn py-2 px-3.5 text-xs font-medium rounded-full bg-white text-[#1F2A2B] border border-[#1F2A2B]/12 hover:border-[#1F6F78]/50 transition-all cursor-pointer';
-          }
-        }
-      });
+      const typeInput = document.getElementById('task-type-select');
+      if (typeInput) typeInput.value = formatTaskTypeLabel(type || '');
 
       const jourWrapper = document.getElementById('task-journalist-field-wrapper');
-      if (jourWrapper) {
-        if (type === 'contacto_jornalista') {
-          jourWrapper.classList.remove('hidden');
-        } else {
-          jourWrapper.classList.add('hidden');
-        }
-      }
+      if (jourWrapper) jourWrapper.classList.remove('hidden');
 
       checkNewTaskFormValidity();
     }
@@ -13726,16 +13709,19 @@
 
     function checkNewTaskFormValidity() {
       const titleInput = document.getElementById('task-title');
+      const typeInput = document.getElementById('task-type-select');
       const dateInput = document.getElementById('task-duedate');
       const missingMsg = document.getElementById('task-modal-missing-msg');
       const submitBtn = document.getElementById('btn-submit-new-task');
 
       const title = titleInput ? titleInput.value.trim() : '';
+      const taskType = typeInput ? typeInput.value.trim() : '';
       const date = dateInput ? dateInput.value : '';
 
       let count = 0;
       const missing = [];
       if (title) count++; else missing.push('título da tarefa');
+      if (taskType) count++; else missing.push('tipo de tarefa');
       if (date) count++; else missing.push('prazo');
 
       const isReady = missing.length === 0;
@@ -13743,7 +13729,7 @@
       const badge = document.getElementById('new-task-required-badge');
       const icon = document.getElementById('new-task-required-icon');
       const text = document.getElementById('new-task-required-text');
-      if (text) text.innerText = `${count} de 2 obrigatórios`;
+      if (text) text.innerText = `${count} de 3 obrigatórios`;
       if (badge && icon) {
         if (isReady) {
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
@@ -13756,7 +13742,10 @@
 
       if (!isReady) {
         if (missingMsg) {
-          missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta: ${missing.join(' e ')}</span>`;
+          const missingStr = missing.length > 1
+            ? `${missing.slice(0, -1).join(', ')} e ${missing[missing.length - 1]}`
+            : missing[0];
+          missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta: ${missingStr}</span>`;
         }
         if (submitBtn) submitBtn.disabled = true;
         return false;
@@ -13783,7 +13772,7 @@
       const titleEl = document.querySelector('#modal-new-task h2');
       if (titleEl) titleEl.innerText = 'Nova tarefa';
       const subtitleEl = document.querySelector('#modal-new-task p');
-      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 2 campos para começar. O resto podes preencher depois.';
+      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 3 campos para começar. O resto podes preencher depois.';
       const submitBtn = document.getElementById('btn-submit-new-task');
       if (submitBtn) submitBtn.innerText = 'Criar tarefa';
 
@@ -13818,11 +13807,11 @@
       const dueTimeInput = document.getElementById('task-duetime');
       if (dueTimeInput) dueTimeInput.value = '18:00';
 
-      // Tipo por defeito
+      // Tipo por defeito (campo de escrita livre; pré-preenche apenas se aberta a partir de um jornalista)
       if (prefilledJourId) {
-        setNewTaskType('contacto_jornalista');
+        setNewTaskType('Contacto com jornalista');
       } else {
-        setNewTaskType('contacto_jornalista');
+        setNewTaskType('');
       }
 
       // Prioridade por defeito
@@ -13878,7 +13867,7 @@
       const titleInput = document.getElementById('task-title');
       if (titleInput) titleInput.value = task.title || '';
 
-      setNewTaskType(task.type || 'contacto_jornalista');
+      setNewTaskType(task.type || '');
       if (jourSelect && task.journalist_id) jourSelect.value = task.journalist_id;
 
       const dateInput = document.getElementById('task-duedate');
@@ -13930,7 +13919,11 @@
         return;
       }
 
-      const type = document.getElementById('task-type-select')?.value || 'contacto_jornalista';
+      const type = (document.getElementById('task-type-select')?.value || '').trim();
+      if (!type) {
+        showToast('Por favor escreve o tipo de tarefa.');
+        return;
+      }
       const due_date = document.getElementById('task-duedate')?.value || new Date().toISOString().split('T')[0];
       const due_time = document.getElementById('task-duetime')?.value || '18:00';
       const responsible = document.getElementById('task-responsible-select')?.value || 'Tiago Mendes';
@@ -13951,13 +13944,11 @@
 
       let journalist_id = '';
       let journalist_name = '';
-      if (type === 'contacto_jornalista') {
-        const jSelect = document.getElementById('task-journalist-select');
-        journalist_id = jSelect ? jSelect.value : '';
-        if (journalist_id) {
-          const jObj = (localJournalists || []).find(j => j.id === journalist_id);
-          if (jObj) journalist_name = jObj.name;
-        }
+      const jSelect = document.getElementById('task-journalist-select');
+      journalist_id = jSelect ? jSelect.value : '';
+      if (journalist_id) {
+        const jObj = (localJournalists || []).find(j => j.id === journalist_id);
+        if (jObj) journalist_name = jObj.name;
       }
 
       if (editingTaskId) {
@@ -13983,7 +13974,7 @@
 
           if (status === 'concluida') {
             task.completed_at = task.completed_at || new Date().toISOString();
-            if (type === 'contacto_jornalista' && journalist_id) {
+            if (journalist_id) {
               const jour = (localJournalists || []).find(j => j.id === journalist_id);
               if (jour) {
                 jour.last_contact_date = new Date().toISOString().split('T')[0];
@@ -14042,7 +14033,7 @@
 
         if (status === 'concluida') {
           newTask.completed_at = new Date().toISOString();
-          if (type === 'contacto_jornalista' && journalist_id) {
+          if (journalist_id) {
             const jour = (localJournalists || []).find(j => j.id === journalist_id);
             if (jour) {
               jour.last_contact_date = new Date().toISOString().split('T')[0];
@@ -14122,8 +14113,9 @@
       if (!wasCompleted) {
         task.completed_at = new Date().toISOString();
 
-        // Regra 1: Concluir contacto com jornalista atualiza último contacto
-        if (task.type === 'contacto_jornalista' || task.type === 'contacto com jornalista') {
+        // Regra 1: Concluir tarefa associada a jornalista atualiza último contacto
+        const taskTypeLower = (task.type || '').toLowerCase();
+        if (task.journalist_id || task.journalist_name || taskTypeLower.includes('contacto')) {
           let jour = null;
           if (task.journalist_id) {
             jour = localJournalists.find(j => j.id === task.journalist_id);
@@ -14735,11 +14727,50 @@
       if (endInp && !endInp.value) endInp.value = tasksCustomDateEnd || toIsoDateLocal(sunThis);
     }
 
+    function positionTasksDatesPopover() {
+      const popover = document.getElementById('tasks-dates-popover');
+      const btn = document.getElementById('btn-tasks-dates-toggle');
+      if (!popover || !btn || popover.classList.contains('hidden')) return;
+
+      const rect = btn.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        closeTasksDatesMenu();
+        return;
+      }
+
+      const popW = popover.offsetWidth || 288;
+      const popH = popover.offsetHeight || 320;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+      left = Math.max(12, left);
+
+      let top = rect.bottom + 6;
+      if (top + popH > window.innerHeight - 12 && rect.top - popH - 6 > 12) {
+        top = rect.top - popH - 6;
+      }
+
+      popover.style.position = 'fixed';
+      popover.style.right = 'auto';
+      popover.style.bottom = 'auto';
+      popover.style.margin = '0';
+      popover.style.left = Math.round(left) + 'px';
+      popover.style.top = Math.round(top) + 'px';
+    }
+
+    function onTasksDatesViewportChange(e) {
+      const popover = document.getElementById('tasks-dates-popover');
+      if (!popover || popover.classList.contains('hidden')) return;
+      if (e && e.target && popover.contains(e.target)) return;
+      positionTasksDatesPopover();
+    }
+
     function closeTasksDatesMenu() {
       const popover = document.getElementById('tasks-dates-popover');
       const chev = document.getElementById('btn-tasks-dates-chevron');
       if (popover) popover.classList.add('hidden');
       if (chev) chev.style.transform = '';
+      window.removeEventListener('resize', onTasksDatesViewportChange);
+      window.removeEventListener('scroll', onTasksDatesViewportChange, true);
     }
 
     function toggleTasksDatesMenu(e) {
@@ -14753,22 +14784,17 @@
         closeTasksDatesMenu();
         return;
       }
+      // Portal direto para document.body para evitar deslocamento por transform/filter da animação de #view-tasks
+      if (popover.parentElement !== document.body) {
+        document.body.appendChild(popover);
+      }
       populateTasksDatesHints();
       popover.classList.remove('hidden');
       if (chev) chev.style.transform = 'rotate(180deg)';
 
-      const rect = btn.getBoundingClientRect();
-      const popW = popover.offsetWidth || 288;
-      const popH = popover.offsetHeight || 320;
-      let left = rect.left;
-      if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
-      left = Math.max(12, left);
-      let top = rect.bottom + 8;
-      if (top + popH > window.innerHeight - 12 && rect.top - popH - 8 > 12) {
-        top = rect.top - popH - 8;
-      }
-      popover.style.left = Math.round(left) + 'px';
-      popover.style.top = Math.round(top) + 'px';
+      positionTasksDatesPopover();
+      window.addEventListener('resize', onTasksDatesViewportChange);
+      window.addEventListener('scroll', onTasksDatesViewportChange, true);
     }
 
     document.addEventListener('click', (e) => {
@@ -15149,13 +15175,13 @@
       // Estado Pill
       let statusPill = '';
       if (isDone) {
-        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#E8F5E9] text-[#2E7D32]">✔ Concluída</span>`;
+        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-[#E8F5E9] text-[#2E7D32]">✔ Concluída</span>`;
       } else if (t.status === 'em_revisao' || t.status === 'review') {
-        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#EBF5F5] text-[#1F6F78]">⦿ Em revisão</span>`;
+        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-[#EBF5F5] text-[#1F6F78]">⦿ Em revisão</span>`;
       } else if (t.status === 'em_curso' || t.status === 'in_progress') {
-        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FEF3C7] text-[#92400E]">◐ Em curso</span>`;
+        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-[#FEF3C7] text-[#92400E]">◐ Em curso</span>`;
       } else {
-        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#6B7677] border border-[#E4DDD3]">◌ Por fazer</span>`;
+        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-[#FAF8F5] text-[#6B7677] border border-[#E4DDD3]">◌ Por fazer</span>`;
       }
 
       return `
@@ -15185,11 +15211,11 @@
               ${respInitials}
             </div>
 
-            <div class="w-24 text-right text-xs ${dueClass}">
+            <div class="min-w-[116px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums ${dueClass}">
               ${dueDisplay}
             </div>
 
-            <div class="w-28 flex justify-end">
+            <div class="w-28 shrink-0 flex justify-end whitespace-nowrap">
               ${statusPill}
             </div>
           </div>
@@ -15277,7 +15303,7 @@
                             ${prioIcon}
                             <span class="text-[10px] font-mono text-[#8A8A8A]">${code}</span>
                           </div>
-                          <span class="text-[10px] ${dueClass}">${dueText}</span>
+                          <span class="text-[10px] whitespace-nowrap shrink-0 tabular-nums ${dueClass}">${dueText}</span>
                         </div>
                         <div>
                           <div class="text-xs font-semibold text-[#1A1A1A] leading-snug ${isDone ? 'line-through opacity-60' : ''}">
