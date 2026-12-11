@@ -1831,7 +1831,7 @@
           <img src="logo-modo.png?v=2" alt="MODO Agência de Comunicação"
             class="h-12 max-w-[210px] object-contain mx-auto mix-blend-multiply" />
         </div>
-        <p class="text-xs font-normal text-[#5B6668]">CRM &amp; Plataforma de Gestão de Imprensa</p>
+        <p class="text-xs font-normal text-[#5B6668]">CRM e Plataforma de Gestão de Imprensa</p>
       </div>
 
       <!-- FORMULÁRIO DE INÍCIO DE SESSÃO -->
@@ -3252,7 +3252,7 @@
             <div class="bg-white rounded-2xl border border-[#E4DDD3] p-4 sm:p-5 shadow-xs space-y-3">
               <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E4DDD3]/60">
                 <div class="flex items-center gap-2">
-                  <h3 class="text-xs font-bold text-[#1A1A1A]">Documentos &amp; Materiais</h3>
+                  <h3 class="text-xs font-bold text-[#1A1A1A]">Documentos e Materiais</h3>
                   <span id="proj-overview-docs-count"
                     class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7F7] text-[#1F6F78]">0</span>
                 </div>
@@ -3404,7 +3404,7 @@
             <div
               class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#E4DDD3]/60">
               <div>
-                <h3 class="text-sm font-bold text-[#1F2A2B] font-title">Documentos &amp; Materiais do Projeto</h3>
+                <h3 class="text-sm font-bold text-[#1F2A2B] font-title">Documentos e Materiais do Projeto</h3>
                 <p class="text-xs text-[#6B7677] mt-0.5">Links Google Docs, pastas Google Drive, ficheiros PDF/imagens
                   ou minutas internas — abre e revê tudo diretamente no site.</p>
               </div>
@@ -3491,11 +3491,6 @@
               class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
               <span>Precisam de follow-up</span>
               <span id="tab-jour-count-inactive" class="text-[11px] font-medium text-[#8A8A8A]">6</span>
-            </button>
-            <button type="button" onclick="setJourActiveTab('no_rgpd')" id="tab-jour-no-rgpd"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>Sem consentimento RGPD</span>
-              <span id="tab-jour-count-norgpd" class="text-[11px] font-medium text-[#8A8A8A]">2</span>
             </button>
           </div>
 
@@ -4074,7 +4069,7 @@
 
         <!-- Descrição & Notas Ricas -->
         <div class="space-y-2">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Descrição & Notas de Execução</h4>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Descrição e Notas de Execução</h4>
           <textarea id="task-detail-notes-textarea" onchange="saveTaskProperty('notes', this.value)" rows="4"
             class="crm-input py-2 text-xs leading-relaxed"
             placeholder="Descreve as notas, pauta ou detalhes da entrega..."></textarea>
@@ -4098,7 +4093,7 @@
 
         <!-- Comentários da Equipa -->
         <div class="space-y-3 pt-2 border-t border-[#E4DDD3]">
-          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Comentários & Alinhamentos</h4>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#6B6B6B]">Comentários e Alinhamentos</h4>
           <div id="task-detail-comments-list" class="space-y-2.5 text-xs">
             <!-- Preenchido dinamicamente -->
           </div>
@@ -4306,50 +4301,58 @@
           </div>
         </div>
 
-        <!-- Linha: TAREFAS PENDENTES -->
-        <div
-          class="border-b border-[#E4DDD3]/70 py-2.5 flex items-center justify-between text-xs cursor-pointer hover:text-[#1F6F78]"
-          onclick="toggleJdSection('pendentes')">
-          <span class="font-medium text-[#1A1A1A]">TAREFAS PENDENTES</span>
-          <div class="flex items-center gap-1.5 text-[#6B7677]">
-            <span id="jd-pending-contacts-count">1 pendente</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        <!-- Secção: TAREFAS PENDENTES (Colapsável) -->
+        <div class="border-b border-[#E4DDD3]/70 pb-3">
+          <button type="button" onclick="toggleJdSection('pendentes')"
+            class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">TAREFAS PENDENTES</span>
+              <span id="jd-pending-contacts-count" class="text-xs text-[#8A8A8A] font-normal">0 pendentes</span>
+            </div>
+            <svg id="jd-sec-icon-pendentes" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
+          </button>
+          <div id="jd-sec-body-pendentes" class="hidden pt-2.5 text-xs">
+            <div id="jd-pending-tasks-list" class="space-y-1.5"></div>
           </div>
         </div>
-        <div id="jd-sec-body-pendentes" class="hidden pb-2 text-xs">
-          <div id="jd-pending-tasks-list" class="space-y-1.5"></div>
-        </div>
 
-        <!-- Linha: CONSENTIMENTO RGPD -->
-        <div
-          class="border-b border-[#E4DDD3]/70 py-2.5 flex items-center justify-between text-xs cursor-pointer hover:text-[#1F6F78]"
-          onclick="toggleJdSection('rgpd')">
-          <span class="font-medium text-[#1A1A1A]">CONSENTIMENTO RGPD</span>
-          <div class="flex items-center gap-1.5">
-            <span id="jd-rgpd-badge" class="font-medium text-[#2E7D32]">Sim</span>
-            <svg class="w-3.5 h-3.5 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        <!-- Secção: CONSENTIMENTO RGPD (Colapsável) -->
+        <div class="border-b border-[#E4DDD3]/70 pb-3">
+          <button type="button" onclick="toggleJdSection('rgpd')"
+            class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">CONSENTIMENTO RGPD</span>
+              <span id="jd-rgpd-badge" class="text-xs font-medium text-[#2E7D32]">Sim</span>
+            </div>
+            <svg id="jd-sec-icon-rgpd" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
+          </button>
+          <div id="jd-sec-body-rgpd" class="hidden pt-2.5 text-xs">
+            <div class="space-y-1 text-[#6B7677] bg-[#FAF8F5] p-3 rounded-xl">
+              <div>Data do consentimento: <span id="jd-rgpd-date" class="text-[#1A1A1A] font-mono">—</span></div>
+              <div>Origem do contacto: <span id="jd-contact-origin" class="text-[#1A1A1A]">—</span></div>
+            </div>
           </div>
         </div>
-        <div id="jd-sec-body-rgpd" class="hidden pb-2 text-xs space-y-1 text-[#6B7677] bg-[#FAF8F5] p-3 rounded-xl">
-          <div>Data do consentimento: <span id="jd-rgpd-date" class="text-[#1A1A1A] font-mono">—</span></div>
-          <div>Origem do contacto: <span id="jd-contact-origin" class="text-[#1A1A1A]">—</span></div>
-        </div>
 
-        <!-- Linha: NOTAS -->
-        <div
-          class="border-b border-[#E4DDD3]/70 py-2.5 flex items-center justify-between text-xs cursor-pointer hover:text-[#1F6F78]"
-          onclick="toggleJdSection('notas')">
-          <span class="font-medium text-[#1A1A1A]">NOTAS</span>
-          <svg class="w-3.5 h-3.5 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-          </svg>
-        </div>
-        <div id="jd-sec-body-notas" class="hidden pb-2 text-xs">
-          <div id="jd-notes" class="p-3 bg-[#FAF8F5] rounded-xl text-xs text-[#1A1A1A] whitespace-pre-wrap"></div>
+        <!-- Secção: NOTAS (Colapsável) -->
+        <div class="border-b border-[#E4DDD3]/70 pb-3">
+          <button type="button" onclick="toggleJdSection('notas')"
+            class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">NOTAS</span>
+            <svg id="jd-sec-icon-notas" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="jd-sec-body-notas" class="hidden pt-2.5 text-xs">
+            <div id="jd-notes" class="p-3 bg-[#FAF8F5] rounded-xl text-xs text-[#1A1A1A] whitespace-pre-wrap"></div>
+          </div>
         </div>
 
       </div>
@@ -4518,20 +4521,19 @@
           </div>
         </div>
 
-        <!-- Linha: PROJETOS COM COBERTURA -->
-        <div
-          class="border-b border-[#E4DDD3]/70 py-2.5 flex items-center justify-between text-xs cursor-pointer hover:text-[#1F6F78]"
-          onclick="toggleOdSection('projetos')">
-          <span class="font-medium text-[#1A1A1A]">PROJETOS COM COBERTURA</span>
-          <div class="flex items-center gap-1.5 text-[#6B7677]">
-            <span id="od-projects-count">2 projetos</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        <!-- Secção: PROJETOS COM COBERTURA (Colapsável) -->
+        <div class="border-b border-[#E4DDD3]/70 pb-3">
+          <button type="button" onclick="toggleOdSection('projetos')"
+            class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">PROJETOS COM COBERTURA</span>
+            <svg id="od-sec-icon-projetos" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
+          </button>
+          <div id="od-sec-body-projetos" class="hidden pt-2.5 text-xs">
+            <div id="od-associated-projects-list" class="space-y-1.5"></div>
           </div>
-        </div>
-        <div id="od-sec-body-projetos" class="hidden pb-2 text-xs">
-          <div id="od-associated-projects-list" class="space-y-1.5"></div>
         </div>
 
       </div>
@@ -4612,7 +4614,7 @@
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CLASSIFICAÇÃO
-              &amp; DESTINATÁRIOS</span>
+              E DESTINATÁRIOS</span>
             <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -4749,7 +4751,7 @@
         <!-- SECÇÃO: CALENDÁRIO & PRIORIDADE -->
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CALENDÁRIO &amp;
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CALENDÁRIO E
               PRIORIDADE</span>
             <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
@@ -4997,7 +4999,7 @@
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">PLANEAMENTO
-              &amp; EQUIPA</span>
+              E EQUIPA</span>
             <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="space-y-4">
@@ -5396,28 +5398,11 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="new-jour-status" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Estado</label>
-                <div class="relative">
-                  <select id="new-jour-status" class="modo-field modo-select">
-                    <option value="ativo" selected>Ativo</option>
-                    <option value="mudou_de_meio">Mudou de meio</option>
-                    <option value="reformado">Reformado</option>
-                  </select>
-                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              <div>
-                <label for="new-jour-origin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Origem do
-                  contacto</label>
-                <input type="text" id="new-jour-origin" placeholder="Ex.: evento, indicação, site do meio"
-                  class="modo-field">
-              </div>
+            <div>
+              <label for="new-jour-origin" class="block text-xs font-semibold text-[#1F2A2B] mb-1">Origem do
+                contacto</label>
+              <input type="text" id="new-jour-origin" placeholder="Ex.: evento, indicação, site do meio"
+                class="modo-field">
             </div>
 
             <div class="p-3.5 bg-white rounded-xl border border-[#1F2A2B]/10 space-y-2.5">
@@ -5787,7 +5772,7 @@
         <!-- SECÇÃO: URGÊNCIA & DETALHES -->
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">URGÊNCIA &amp;
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">URGÊNCIA E
               DETALHES</span>
             <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
@@ -5946,7 +5931,7 @@
           <label for="proj-doc-content" class="block font-semibold text-[#1F2A2B]">Conteúdo do documento / minuta <span
               class="text-[#C0392B]">*</span></label>
           <textarea id="proj-doc-content" rows="7"
-            placeholder="Escreve ou cola aqui o comunicado de imprensa, briefing, Q&amp;A ou nota para aprovação pela Direção..."
+            placeholder="Escreve ou cola aqui o comunicado de imprensa, briefing, perguntas e respostas ou nota para aprovação pela Direção..."
             class="modo-field resize-y leading-relaxed"></textarea>
         </div>
 
@@ -6086,7 +6071,7 @@
 
         <div class="pt-3 border-t border-[#E4DDD3] flex items-center justify-end gap-2">
           <button type="button" onclick="closeConfigModal()" class="btn-secondary">Cancelar</button>
-          <button type="submit" class="btn-primary">Guardar & Reconectar</button>
+          <button type="submit" class="btn-primary">Guardar e Reconectar</button>
         </div>
       </form>
     </div>
@@ -6607,7 +6592,7 @@
         roleKey: 'tech',
         label: 'Técnico de Comunicação',
         fullTitle: 'Técnico(a) de Comunicação',
-        tag: 'Adiciona & Conclui',
+        tag: 'Adiciona e Conclui',
         badgeColor: 'bg-[#DFE7D6] text-[#3F5A2E] border-[#DFE7D6]',
         dotColor: 'bg-[#3F5A2E]',
         canCreateTasks: true,
@@ -7176,7 +7161,7 @@
         id: 'task-6',
         title: 'Reunião de alinhamento com porta-voz da GreenCorp',
         project_id: 'proj-2',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client: 'GreenCorp',
         client_or_brand: 'GreenCorp',
         type: 'reuniao',
@@ -7194,7 +7179,7 @@
         id: 'task-7',
         title: 'Apresentar pitch de sustentabilidade à Marta Figueiredo',
         project_id: 'proj-2',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client: 'GreenCorp',
         client_or_brand: 'GreenCorp',
         type: 'contacto_jornalista',
@@ -7214,7 +7199,7 @@
         id: 'task-8',
         title: 'Contacto exploratório com Rita Valente sobre energia',
         project_id: 'proj-2',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client: 'GreenCorp',
         client_or_brand: 'GreenCorp',
         type: 'contacto_jornalista',
@@ -7536,7 +7521,7 @@
           },
           {
             id: 'doc-lumen-2',
-            label: 'Dossier & Alinhamento Cultural (Briefing)',
+            label: 'Dossier e Alinhamento Cultural (Briefing)',
             kind: 'note',
             category: 'briefing',
             content: 'BRIEFING EXECUTIVO — FESTIVAL LUMEN\n\nObjetivo: Garantir cobertura pré-evento nos principais meios nacionais de cultura e sociedade.\n\nMensagens-chave:\n- Sustentabilidade e eficiência energética nas instalações luminosas\n- Acesso gratuito em 40% da programação urbana\n- Impacto estimado de 25.000 visitantes durante 3 dias\n\nPorta-vozes disponíveis para entrevistas: Direção Artística e Produção Executiva.',
@@ -7692,7 +7677,7 @@
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '09:15',
         collaborator: 'Leonor Rodrigues',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         next_step: 'Agendada entrevista com porta-voz para quinta-feira às 11h'
       },
       {
@@ -7731,7 +7716,7 @@
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '11:20',
         collaborator: 'Leonor Costa',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         next_step: 'Aguardar validação da redação de Opinião'
       },
       {
@@ -7796,7 +7781,7 @@
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '14:45',
         collaborator: 'Tiago Mendes',
-        project_name: 'Campanha Linha Saúde & Bem-Estar',
+        project_name: 'Campanha Linha Saúde e Bem-Estar',
         next_step: 'Enviar kit físico de informação à redação'
       },
       {
@@ -7835,7 +7820,7 @@
         contact_date: new Date().toISOString().split('T')[0],
         contact_time: '16:20',
         collaborator: 'Tiago Mendes',
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         next_step: 'Caderno já fechado. Voltar a propor na edição de dezembro'
       },
 
@@ -7845,7 +7830,7 @@
         const outlets = ['Expresso', 'Público', 'ECO Economia Online', 'Jornal de Negócios', 'Observador', 'SIC Notícias', 'RTP', 'Visão'];
         const channels = ['email', 'chamada', 'whatsapp', 'reuniao'];
         const statuses = ['Respondeu', 'Sem resposta', 'Interessado', 'Respondeu', 'Sem resposta'];
-        const projects = ['Expansão Ibérica 2026', 'Pauta Sustentabilidade & ESG', 'Lançamento Tech Hub Lisboa', 'Resultados Financeiros Anuais'];
+        const projects = ['Expansão Ibérica 2026', 'Pauta Sustentabilidade e ESG', 'Lançamento Tech Hub Lisboa', 'Resultados Financeiros Anuais'];
         const dayOffset = -((idx % 4) + 1);
 
         return {
@@ -7893,7 +7878,7 @@
         sentiment: 'positivo',
         reach: 98000,
         ave_value: 9200,
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client_or_brand: 'GreenCorp',
         collaborator: 'Tiago Mendes',
         article_url: 'https://publico.pt',
@@ -7941,7 +7926,7 @@
         sentiment: 'positivo',
         reach: 110000,
         ave_value: 6500,
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client_or_brand: 'GreenCorp',
         collaborator: 'Tiago Mendes',
         article_url: 'https://observador.pt',
@@ -7989,7 +7974,7 @@
         sentiment: 'positivo',
         reach: 45000,
         ave_value: 4300,
-        project_name: 'Campanha Linha Saúde & Bem-Estar',
+        project_name: 'Campanha Linha Saúde e Bem-Estar',
         client_or_brand: 'PharmaPlus',
         collaborator: 'Inês',
         article_url: 'https://dinheirovivo.pt',
@@ -8103,7 +8088,7 @@
         sentiment: 'neutro',
         reach: 60000,
         ave_value: 2000,
-        project_name: 'Pauta Sustentabilidade & ESG',
+        project_name: 'Pauta Sustentabilidade e ESG',
         client_or_brand: 'GreenCorp',
         collaborator: 'Tiago Mendes',
         article_url: 'https://rtp.pt/play/antena1',
@@ -8119,7 +8104,7 @@
         sentiment: 'neutro',
         reach: 30000,
         ave_value: 1200,
-        project_name: 'Campanha Linha Saúde & Bem-Estar',
+        project_name: 'Campanha Linha Saúde e Bem-Estar',
         client_or_brand: 'PharmaPlus',
         collaborator: 'Inês',
         article_url: 'https://rr.sapo.pt',
@@ -8174,7 +8159,7 @@
         formats: ['TV', 'Online'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Opinião & Internacional', 'Política & Sociedade', 'Economia & Negócios'],
+        specialties: ['Opinião e Internacional', 'Política e Sociedade', 'Economia e Negócios'],
         erc_type: 'Operador de Televisão e Digital',
         erc_registration: 'ERC-30889',
         estimated_audience: 920000,
@@ -8192,7 +8177,7 @@
         formats: ['Online', 'Podcast'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Economia & Negócios', 'Mercados & Finanças', 'Tecnologia'],
+        specialties: ['Economia e Negócios', 'Mercados e Finanças', 'Tecnologia'],
         erc_type: 'Publicação Periódica Digital',
         erc_registration: 'ERC-12654',
         estimated_audience: 650000,
@@ -8210,7 +8195,7 @@
         formats: ['Papel', 'Online', 'Podcast'],
         scope: 'nacional',
         periodicity: 'semanal',
-        specialties: ['Economia & Negócios', 'Política & Sociedade', 'Opinião & Internacional'],
+        specialties: ['Economia e Negócios', 'Política e Sociedade', 'Opinião e Internacional'],
         erc_type: 'Publicação Periódica Impressa e Digital',
         erc_registration: 'ERC-10112',
         estimated_audience: 480000,
@@ -8228,7 +8213,7 @@
         formats: ['Papel', 'Online'],
         scope: 'nacional',
         periodicity: 'diario',
-        specialties: ['Mercados & Finanças', 'Economia & Negócios', 'Sustentabilidade & ESG'],
+        specialties: ['Mercados e Finanças', 'Economia e Negócios', 'Sustentabilidade e ESG'],
         erc_type: 'Publicação Periódica Impressa e Digital',
         erc_registration: 'ERC-10190',
         estimated_audience: 390000,
@@ -8246,7 +8231,7 @@
         formats: ['Agência', 'Online'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Política & Sociedade', 'Economia & Negócios', 'Opinião & Internacional'],
+        specialties: ['Política e Sociedade', 'Economia e Negócios', 'Opinião e Internacional'],
         erc_type: 'Agência Noticiosa',
         erc_registration: 'ERC-50001',
         estimated_audience: 2100000,
@@ -8264,7 +8249,7 @@
         formats: ['Online', 'Rádio', 'Podcast'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Política & Sociedade', 'Tecnologia', 'Economia & Negócios'],
+        specialties: ['Política e Sociedade', 'Tecnologia', 'Economia e Negócios'],
         erc_type: 'Publicação Periódica Digital e Rádio',
         erc_registration: 'ERC-12890',
         estimated_audience: 720000,
@@ -8282,7 +8267,7 @@
         formats: ['Papel', 'Online', 'Podcast'],
         scope: 'nacional',
         periodicity: 'diario',
-        specialties: ['Sustentabilidade & ESG', 'Cultura', 'Política & Sociedade'],
+        specialties: ['Sustentabilidade e ESG', 'Cultura', 'Política e Sociedade'],
         erc_type: 'Publicação Periódica Impressa e Digital',
         erc_registration: 'ERC-10234',
         estimated_audience: 520000,
@@ -8300,7 +8285,7 @@
         formats: ['TV', 'Rádio', 'Online'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Política & Sociedade', 'Cultura', 'Desporto'],
+        specialties: ['Política e Sociedade', 'Cultura', 'Desporto'],
         erc_type: 'Operador de Serviço Público (Rádio e TV)',
         erc_registration: 'ERC-40101',
         estimated_audience: 1850000,
@@ -8318,7 +8303,7 @@
         formats: ['TV', 'Online', 'Podcast'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Política & Sociedade', 'Economia & Negócios', 'Opinião & Internacional'],
+        specialties: ['Política e Sociedade', 'Economia e Negócios', 'Opinião e Internacional'],
         erc_type: 'Operador de Televisão',
         erc_registration: 'ERC-30145',
         estimated_audience: 1100000,
@@ -8336,7 +8321,7 @@
         formats: ['Rádio', 'Online', 'Podcast'],
         scope: 'nacional',
         periodicity: 'continua',
-        specialties: ['Política & Sociedade', 'Economia & Negócios', 'Opinião & Internacional'],
+        specialties: ['Política e Sociedade', 'Economia e Negócios', 'Opinião e Internacional'],
         erc_type: 'Operador Radiofónico e Digital',
         erc_registration: 'ERC-20045',
         estimated_audience: 560000,
@@ -8355,7 +8340,7 @@
         emails: ['marta.figueiredo@exemplo.pt'],
         phones: ['+351 912 345 678'],
         contact_preference: 'email',
-        intervention_areas: ['Sustentabilidade & ESG'],
+        intervention_areas: ['Sustentabilidade e ESG'],
         status: 'ativo',
         last_contact_date: '2026-11-19',
         days_inactive: 3,
@@ -8375,7 +8360,7 @@
         emails: ['rui.almeida@exemplo.pt'],
         phones: ['+351 923 456 789'],
         contact_preference: 'email',
-        intervention_areas: ['Economia & Negócios'],
+        intervention_areas: ['Economia e Negócios'],
         status: 'ativo',
         last_contact_date: '2026-11-15',
         days_inactive: 7,
@@ -8395,7 +8380,7 @@
         emails: ['pedro.ramos@exemplo.pt'],
         phones: ['+351 934 567 890'],
         contact_preference: 'whatsapp',
-        intervention_areas: ['Mercados & Finanças'],
+        intervention_areas: ['Mercados e Finanças'],
         status: 'ativo',
         last_contact_date: '2026-10-29',
         days_inactive: 24,
@@ -8415,7 +8400,7 @@
         emails: ['sofia.martins@exemplo.pt'],
         phones: ['+351 915 678 901'],
         contact_preference: 'telefone',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'ativo',
         last_contact_date: '2026-11-20',
         days_inactive: 2,
@@ -8435,7 +8420,7 @@
         emails: ['rita.valente@exemplo.pt'],
         phones: ['+351 926 789 012'],
         contact_preference: 'email',
-        intervention_areas: ['Economia & Negócios'],
+        intervention_areas: ['Economia e Negócios'],
         status: 'ativo',
         last_contact_date: '2026-11-17',
         days_inactive: 5,
@@ -8455,7 +8440,7 @@
         emails: ['nuno.abreu@exemplo.pt'],
         phones: ['+351 937 890 123'],
         contact_preference: 'email',
-        intervention_areas: ['Economia & Negócios'],
+        intervention_areas: ['Economia e Negócios'],
         status: 'ativo',
         last_contact_date: '2026-11-01',
         days_inactive: 21,
@@ -8495,7 +8480,7 @@
         emails: ['ines.carvalho@exemplo.pt'],
         phones: ['+351 929 012 345'],
         contact_preference: 'email',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'ativo',
         last_contact_date: '2026-10-13',
         days_inactive: 40,
@@ -8515,7 +8500,7 @@
         emails: ['joao.baptista@exemplo.pt'],
         phones: ['+351 931 123 456'],
         contact_preference: 'telefone',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'ativo',
         last_contact_date: null,
         days_inactive: 999,
@@ -8535,7 +8520,7 @@
         emails: ['carla.neves@exemplo.pt'],
         phones: ['+351 912 234 567'],
         contact_preference: 'email',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'ativo',
         last_contact_date: '2026-11-10',
         days_inactive: 12,
@@ -8555,7 +8540,7 @@
         emails: ['antonio.vasconcelos@cnnportugal.pt'],
         phones: ['+351 923 345 678'],
         contact_preference: 'email',
-        intervention_areas: ['Opinião & Internacional'],
+        intervention_areas: ['Opinião e Internacional'],
         status: 'ativo',
         last_contact_date: '2026-10-25',
         days_inactive: 28,
@@ -8595,7 +8580,7 @@
         emails: ['bernardo.costa@negocios.pt'],
         phones: ['+351 915 567 890'],
         contact_preference: 'whatsapp',
-        intervention_areas: ['Mercados & Finanças'],
+        intervention_areas: ['Mercados e Finanças'],
         status: 'ativo',
         last_contact_date: '2026-11-18',
         days_inactive: 4,
@@ -8635,7 +8620,7 @@
         emails: ['diogo.fernandes@sic.impresa.pt'],
         phones: ['+351 937 789 012'],
         contact_preference: 'telefone',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'ativo',
         last_contact_date: '2026-11-14',
         days_inactive: 8,
@@ -8655,7 +8640,7 @@
         emails: ['mariana.silva@cnnportugal.pt'],
         phones: ['+351 918 890 123'],
         contact_preference: 'email',
-        intervention_areas: ['Opinião & Internacional'],
+        intervention_areas: ['Opinião e Internacional'],
         status: 'ativo',
         last_contact_date: '2026-11-21',
         days_inactive: 1,
@@ -8695,7 +8680,7 @@
         emails: ['beatriz.lima@expresso.impresa.pt'],
         phones: ['+351 931 012 345'],
         contact_preference: 'email',
-        intervention_areas: ['Sustentabilidade & ESG'],
+        intervention_areas: ['Sustentabilidade e ESG'],
         status: 'ativo',
         last_contact_date: '2026-11-12',
         days_inactive: 10,
@@ -8715,7 +8700,7 @@
         emails: ['jduarte@lusa.pt'],
         phones: ['+351 934 234 567'],
         contact_preference: 'email',
-        intervention_areas: ['Política & Sociedade'],
+        intervention_areas: ['Política e Sociedade'],
         status: 'mudou_de_meio',
         last_contact_date: '2026-11-11',
         days_inactive: 11,
@@ -8735,7 +8720,7 @@
         emails: ['mafalda.pires@tsf.pt'],
         phones: ['+351 965 345 678'],
         contact_preference: 'email',
-        intervention_areas: ['Opinião & Internacional'],
+        intervention_areas: ['Opinião e Internacional'],
         status: 'reformado',
         last_contact_date: '2026-11-15',
         days_inactive: 7,
@@ -9431,7 +9416,7 @@
         renderClippingView();
       } else if (viewName === 'response_analytics') {
         document.getElementById('view-analytics-response').classList.remove('hidden');
-        document.getElementById('page-title').innerText = "Taxas de Resposta & Eficácia";
+        document.getElementById('page-title').innerText = "Taxas de Resposta e Eficácia";
         document.getElementById('page-subtitle').innerText = "Métricas quantitativas de resposta por canal e colaborador.";
         // renderAnalyticsResponseView removed
       } else if (viewName === 'journalists') {
@@ -10065,12 +10050,12 @@
 
     // Lista Partilhada de Especialidades / Áreas de Intervenção
     let sharedAreasList = [
-      'Economia & Negócios',
-      'Mercados & Finanças',
-      'Política & Sociedade',
-      'Sustentabilidade & ESG',
+      'Economia e Negócios',
+      'Mercados e Finanças',
+      'Política e Sociedade',
+      'Sustentabilidade e ESG',
       'Tecnologia',
-      'Opinião & Internacional',
+      'Opinião e Internacional',
       'Cultura',
       'Desporto'
     ];
@@ -10119,8 +10104,7 @@
 
       const tabs = [
         { id: 'tab-jour-all', badgeId: 'tab-jour-count-all', key: 'all' },
-        { id: 'tab-jour-inactive15', badgeId: 'tab-jour-count-inactive', key: 'inactive15' },
-        { id: 'tab-jour-no-rgpd', badgeId: 'tab-jour-count-norgpd', key: 'no_rgpd' }
+        { id: 'tab-jour-inactive15', badgeId: 'tab-jour-count-inactive', key: 'inactive15' }
       ];
 
       tabs.forEach(t => {
@@ -10423,15 +10407,27 @@
       renderOutletsTable();
     }
 
+    function syncDrawerAccordionIcon(prefix, sec) {
+      const body = document.getElementById(`${prefix}-sec-body-${sec}`);
+      const icon = document.getElementById(`${prefix}-sec-icon-${sec}`);
+      if (!body || !icon) return;
+      const isClosed = body.classList.contains('hidden');
+      // Regra visual: seta para baixo (0deg) quando aberta, para cima (rotate-180) quando fechada
+      icon.classList.toggle('rotate-180', isClosed);
+    }
+
     function toggleOdSection(sec) {
       const body = document.getElementById(`od-sec-body-${sec}`);
-      const icon = document.getElementById(`od-sec-icon-${sec}`);
-      if (body) {
-        body.classList.toggle('hidden');
-        if (icon) {
-          icon.classList.toggle('rotate-180');
-        }
-      }
+      if (!body) return;
+      body.classList.toggle('hidden');
+      syncDrawerAccordionIcon('od', sec);
+    }
+
+    function toggleJdSection(sec) {
+      const body = document.getElementById(`jd-sec-body-${sec}`);
+      if (!body) return;
+      body.classList.toggle('hidden');
+      syncDrawerAccordionIcon('jd', sec);
     }
 
     function renderOutletsTable() {
@@ -11696,6 +11692,9 @@
       const notesEl = document.getElementById('jd-notes');
       if (notesEl) notesEl.innerText = j.notes || 'Sem notas editoriais registadas.';
 
+      // Sincronizar direção das setas ao abrir a gaveta
+      ['contacto', 'historico', 'pendentes', 'rgpd', 'notas'].forEach(s => syncDrawerAccordionIcon('jd', s));
+
       // Abrir Gaveta
       const panel = document.getElementById('panel-journalist-detail');
       if (panel) panel.classList.remove('hidden');
@@ -11799,9 +11798,9 @@
         (j.outlet_names && j.outlet_names.some(on => on.toLowerCase() === ocs.name.toLowerCase()))
       );
 
-      // Faixa de 3 números
+      // Faixa de 3 números (100% dados reais, sem valores inventados)
       const jourCountEl = document.getElementById('od-metric-journalists');
-      if (jourCountEl) jourCountEl.innerText = associatedList.length || 4;
+      if (jourCountEl) jourCountEl.innerText = String(associatedList.length);
 
       let latestDate = null;
       associatedList.forEach(j => {
@@ -11809,7 +11808,7 @@
           latestDate = j.last_contact_date;
         }
       });
-      const relContact = latestDate ? formatRelativeDaysPt(latestDate).text : 'Hoje';
+      const relContact = latestDate ? formatRelativeDaysPt(latestDate).text : '—';
       const lastContactEl = document.getElementById('od-metric-last-contact');
       if (lastContactEl) lastContactEl.innerText = relContact;
 
@@ -11820,88 +11819,80 @@
         (assocJourIds.includes(t.journalist_id) || assocJourNames.includes((t.journalist_name || '').toLowerCase()) || (t.outlet_name && t.outlet_name.toLowerCase() === ocs.name.toLowerCase()))
       );
       const tasksEl = document.getElementById('od-metric-open-tasks');
-      if (tasksEl) tasksEl.innerText = openTasks.length || 2;
+      if (tasksEl) tasksEl.innerText = String(openTasks.length);
 
-      // Secção Jornalistas Neste Meio
+      // Secção Jornalistas Neste Meio (apenas jornalistas realmente associados a este meio)
       const assocCountEl = document.getElementById('od-associated-count');
-      if (assocCountEl) assocCountEl.innerText = associatedList.length || 4;
+      if (assocCountEl) assocCountEl.innerText = String(associatedList.length);
 
       const assocContainer = document.getElementById('od-associated-journalists-list');
       if (assocContainer) {
-        const displayList = associatedList.length > 0 ? associatedList : [
-          { id: 'jour-1', name: 'Marta Figueiredo', role_title: 'Redatora · Economia', last_contact_date: '2026-11-25' },
-          { id: 'jour-3', name: 'Beatriz Nogueira', role_title: 'Repórter · Sociedade', last_contact_date: '2026-11-23' },
-          { id: 'jour-5', name: 'João Correia', role_title: 'Editor · Política', last_contact_date: '2026-11-16' },
-          { id: 'jour-6', name: 'Luís Pires', role_title: 'Redator · Tecnologia', last_contact_date: '2026-11-13' }
-        ];
-
-        assocContainer.innerHTML = displayList.map(j => {
-          const jInit = (j.name || 'J').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
-          const tone = getStableToneById(j.name || j.id);
-          const contactInfo = formatRelativeDaysPt(j.last_contact_date);
-          return `
-            <div onclick="openJournalistDetailDrawer('${j.id}')" class="p-2 rounded-xl hover:bg-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0"
-                  style="background-color: ${tone.bg}; color: ${tone.color};">
-                  ${jInit}
+        if (associatedList.length === 0) {
+          assocContainer.innerHTML = '<div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E4DDD3]/70 text-xs text-[#6B7677]">Nenhum jornalista associado a este meio.</div>';
+        } else {
+          assocContainer.innerHTML = associatedList.map(j => {
+            const jInit = (j.name || 'J').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            const tone = getStableToneById(j.name || j.id);
+            const contactInfo = j.last_contact_date ? formatRelativeDaysPt(j.last_contact_date) : { text: 'Sem contactos' };
+            return `
+              <div onclick="openJournalistDetailDrawer('${escapeHtml(j.id)}')" class="p-2 rounded-xl hover:bg-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0"
+                    style="background-color: ${tone.bg}; color: ${tone.color};">
+                    ${escapeHtml(jInit)}
+                  </div>
+                  <div>
+                    <span class="font-medium text-[#1A1A1A] block">${escapeHtml(j.name)}</span>
+                    <span class="text-[11px] text-[#6B7677] block">${escapeHtml(j.role_title || 'Jornalista')}</span>
+                  </div>
                 </div>
-                <div>
-                  <span class="font-medium text-[#1A1A1A] block">${escapeHtml(j.name)}</span>
-                  <span class="text-[11px] text-[#6B7677] block">${escapeHtml(j.role_title || 'Redator')}</span>
+                <div class="flex items-center gap-1.5 text-xs text-[#6B7677]">
+                  <span>${escapeHtml(contactInfo.text)}</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 text-xs text-[#6B7677]">
-                <span>${contactInfo.text}</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-              </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
-      // Contactos
+      // Contactos reais (sem dados fictícios)
       const agendaEl = document.getElementById('od-agenda-email');
-      if (agendaEl) agendaEl.innerText = ocs.agenda_email || ocs.contact_email || 'agenda@publico.exemplo';
+      if (agendaEl) agendaEl.innerText = ocs.agenda_email || ocs.contact_email || '—';
       const phoneEl = document.getElementById('od-phone');
-      if (phoneEl) phoneEl.innerText = ocs.phone || '+351 210 000 000';
+      if (phoneEl) phoneEl.innerText = ocs.phone || '—';
       const siteEl = document.getElementById('od-website');
       if (siteEl) {
-        const siteUrl = safeHttpUrl(ocs.website_url || 'https://publico.exemplo');
+        const siteUrl = safeHttpUrl(ocs.website_url || '');
         siteEl.innerHTML = siteUrl
           ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#1F6F78] hover:underline">${escapeHtml(siteUrl.replace(/^https?:\/\//, ''))} &nearr;</a>`
           : '<span class="text-[#8A8A8A]">—</span>';
       }
       const ercEl = document.getElementById('od-erc-type');
-      if (ercEl) ercEl.innerText = ocs.erc_type || 'Publicação periódica';
+      if (ercEl) ercEl.innerText = ocs.erc_type || ocs.erc_registration || '—';
 
-      // Especialidades
+      // Especialidades reais
       const specsContainer = document.getElementById('od-specialties-list');
       if (specsContainer) {
-        const specs = ocs.specialties || [ocs.specialty || 'Generalista', 'Economia'];
-        specsContainer.innerHTML = specs.map(s => `
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#1A1A1A] border border-[#E4DDD3]">
-            ${escapeHtml(s)}
-          </span>
-        `).join('');
+        const specs = (Array.isArray(ocs.specialties) && ocs.specialties.length > 0)
+          ? ocs.specialties
+          : (ocs.specialty ? [ocs.specialty] : []);
+        specsContainer.innerHTML = specs.length > 0
+          ? specs.map(s => `
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#1A1A1A] border border-[#E4DDD3]">
+                ${escapeHtml(s)}
+              </span>
+            `).join('')
+          : '<span class="text-xs text-[#8A8A8A]">Nenhuma especialidade definida.</span>';
       }
 
-      // Projetos com cobertura
-      const projCountEl = document.getElementById('od-projects-count');
-      if (projCountEl) projCountEl.innerText = '2 projetos';
-      const projContainer = document.getElementById('od-associated-projects-list');
-      if (projContainer) {
-        projContainer.innerHTML = `
-          <div class="p-2 rounded-xl bg-[#FAF8F5] border border-[#E4DDD3] text-xs space-y-1">
-            <span class="font-medium text-[#1A1A1A] block">Estudo Anual do Setor</span>
-            <span class="text-[11px] text-[#6B7677] block">Entrevista e dados em exclusivo</span>
-          </div>
-          <div class="p-2 rounded-xl bg-[#FAF8F5] border border-[#E4DDD3] text-xs space-y-1">
-            <span class="font-medium text-[#1A1A1A] block">Lançamento Solaris Energia</span>
-            <span class="text-[11px] text-[#6B7677] block">Cobertura de conferência</span>
-          </div>
-        `;
+      // Projetos reais com cobertura neste meio
+      if (typeof renderOutletProjectsInDrawer === 'function') {
+        renderOutletProjectsInDrawer(ocs);
       }
+
+      // Sincronizar direção das setas ao abrir a gaveta
+      ['journalists', 'contacto', 'especialidades', 'projetos'].forEach(s => syncDrawerAccordionIcon('od', s));
 
       // Abrir gaveta
       const panel = document.getElementById('panel-outlet-detail');
@@ -16337,7 +16328,7 @@
     const INITIAL_ANNOUNCEMENTS = [
       {
         id: 'ann-1',
-        title: 'Alinhamento Estratégico & Fecho de Campanhas Q4',
+        title: 'Alinhamento Estratégico e Fecho de Campanhas Q4',
         priority: 'importante',
         target: 'all',
         pinned: true,
@@ -19312,33 +19303,30 @@
 
     function renderOutletProjectsInDrawer(ocs) {
       const container = document.getElementById('od-associated-projects-list');
-      const countEl = document.getElementById('od-projects-count');
       if (!container) return;
 
       // Obter ids de jornalistas deste órgão
-      const outletJourIds = localJournalists.filter(j =>
+      const outletJourIds = (localJournalists || []).filter(j =>
         (j.outlet_ids && j.outlet_ids.includes(ocs.id)) ||
-        j.outlet_name === ocs.name ||
-        (j.outlet_names && j.outlet_names.includes(ocs.name))
+        (j.outlet_name && j.outlet_name.toLowerCase() === (ocs.name || '').toLowerCase()) ||
+        (j.outlet_names && j.outlet_names.some(on => on.toLowerCase() === (ocs.name || '').toLowerCase()))
       ).map(j => j.id);
 
-      const associatedProjs = localProjects.filter(p => {
-        if (p.target_outlets && p.target_outlets.includes(ocs.name)) return true;
+      const associatedProjs = (localProjects || []).filter(p => {
+        if (p.target_outlets && p.target_outlets.some(o => o.toLowerCase() === (ocs.name || '').toLowerCase())) return true;
         if (p.target_journalist_ids && p.target_journalist_ids.some(jid => outletJourIds.includes(jid))) return true;
         return false;
       });
-
-      if (countEl) countEl.innerText = `${associatedProjs.length} projetos`;
 
       if (associatedProjs.length === 0) {
         container.innerHTML = '<span class="text-xs text-[#6B6B6B] block py-1">Nenhum projeto ativo com cobertura prevista neste meio.</span>';
       } else {
         container.innerHTML = associatedProjs.map(p => `
-          <div onclick="closeOutletDetailDrawer(); openProjectDetail('${p.id}');"
+          <div onclick="closeOutletDetailDrawer(); openProjectDetail('${escapeHtml(p.id)}');"
             class="p-3 bg-white rounded-xl border border-[#E4DDD3] hover:border-[#1F6F78]/50 hover:bg-[#FBF9F6] transition-all cursor-pointer flex items-center justify-between">
             <div class="space-y-0.5">
-              <span class="font-semibold text-xs text-[#1A1A1A] block">${p.name}</span>
-              <span class="text-[11px] text-[#6B6B6B]">${p.client || p.client_or_brand} · Prazo: ${p.deadline || '—'}</span>
+              <span class="font-semibold text-xs text-[#1A1A1A] block">${escapeHtml(p.name)}</span>
+              <span class="text-[11px] text-[#6B6B6B]">${escapeHtml(p.client || p.client_or_brand || 'Geral')} · Prazo: ${escapeHtml(p.deadline || '—')}</span>
             </div>
             <div class="flex items-center gap-2">
               ${getProjectStatusBadge(p.status)}
