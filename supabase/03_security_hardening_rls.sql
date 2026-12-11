@@ -349,15 +349,34 @@ CREATE POLICY "project_docs_delete_director" ON storage.objects
     AND (SELECT private.current_user_role()) = 'director'::public.user_role
   );
 
--- 9. ATUALIZAR ROLES DAS CONTAS OFICIAIS DA EQUIPA (AJUSTAR CONFORME NECESSÁRIO)
--- Nota: Primeiro crie ou confirme os utilizadores em Authentication -> Users no Supabase.
-UPDATE public.profiles SET role = 'director'::public.user_role
-WHERE lower(email) = 'tiagoperesmendes@gmail.com';
+-- 9. SINCRONIZAR UTILIZADORES DE auth.users E ATRIBUIR ROLES OFICIAIS DA EQUIPA
+-- Remove eventuais perfis órfãos (de contas eliminadas) para evitar conflito de email único
+DELETE FROM public.profiles
+WHERE id NOT IN (SELECT id FROM auth.users);
 
-UPDATE public.profiles SET role = 'press_officer'::public.user_role
-WHERE lower(email) = 'leonor.rp.faculdade@gmail.com';
-
-UPDATE public.profiles SET role = 'viewer'::public.user_role
-WHERE lower(email) = 'tiagoperesmendesps4@gmail.com';
+-- Cria ou atualiza todos os perfis existentes em auth.users com o nome e role corretos
+INSERT INTO public.profiles (id, email, full_name, role)
+SELECT
+  u.id,
+  u.email,
+  CASE
+    WHEN lower(u.email) = 'tiagoperesmendes@gmail.com' THEN 'Tiago Mendes'
+    WHEN lower(u.email) = 'leonor.rp.faculdade@gmail.com' THEN 'Leonor Rodrigues'
+    WHEN lower(u.email) = 'tiagoperesmendesps4@gmail.com' THEN 'Tiago Mendes (Convidado)'
+    ELSE COALESCE(NULLIF(trim(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1))
+  END,
+  CASE
+    WHEN lower(u.email) = 'tiagoperesmendes@gmail.com' THEN 'director'::public.user_role
+    WHEN lower(u.email) = 'leonor.rp.faculdade@gmail.com' THEN 'press_officer'::public.user_role
+    WHEN lower(u.email) = 'tiagoperesmendesps4@gmail.com' THEN 'viewer'::public.user_role
+    ELSE COALESCE((SELECT p.role FROM public.profiles p WHERE p.id = u.id), 'viewer'::public.user_role)
+  END
+FROM auth.users u
+ON CONFLICT (id) DO UPDATE
+SET
+  email = EXCLUDED.email,
+  full_name = EXCLUDED.full_name,
+  role = EXCLUDED.role,
+  updated_at = timezone('utc'::text, now());
 
 COMMIT;
