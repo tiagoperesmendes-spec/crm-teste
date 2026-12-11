@@ -1,19 +1,28 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { requireRole } from "@/lib/supabase/require-auth";
 import { DailyContact, ContactStatus, ContactType } from "@/types/pr-crm";
 import { revalidatePath } from "next/cache";
+import {
+  CONTACT_STATUSES,
+  CONTACT_TYPES,
+  cleanOptionalString,
+  isValidEnum,
+  isValidIsoDate,
+  isValidTime,
+  isValidUuid,
+} from "@/lib/validation/schemas";
 
 export async function getDailyContacts(): Promise<DailyContact[]> {
   try {
-    const supabase = await createClient();
+    const { supabase } = await requireRole(["director", "press_officer", "junior", "viewer"]);
     const { data, error } = await supabase
       .from("daily_contacts")
       .select("*, journalists(name, outlet_name)")
       .order("contact_date", { ascending: false });
 
     if (error || !data) {
-      console.warn("Supabase contacts fetch error:", error?.message);
+      console.error("[getDailyContacts] Supabase query failed");
       return [];
     }
 
@@ -30,14 +39,18 @@ export async function getDailyContacts(): Promise<DailyContact[]> {
       journalist_id: c.journalist_id,
     }));
   } catch (err) {
-    console.warn("Failed to connect to Supabase server client:", err);
+    console.error("[getDailyContacts]", err);
     return [];
   }
 }
 
 export async function updateContactStatusAction(contactId: string, status: ContactStatus) {
   try {
-    const supabase = await createClient();
+    if (!isValidUuid(contactId) || !isValidEnum(status, CONTACT_STATUSES)) {
+      return { success: false, error: "Dados inválidos." };
+    }
+
+    const { supabase } = await requireRole(["director", "press_officer", "junior"]);
     const { error } = await supabase
       .from("daily_contacts")
       .update({ status })
@@ -46,24 +59,52 @@ export async function updateContactStatusAction(contactId: string, status: Conta
     if (error) throw error;
     revalidatePath("/");
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+  } catch (err) {
+    console.error("[updateContactStatusAction]", err);
+    return { success: false, error: "Não foi possível atualizar o estado do contacto." };
   }
 }
 
 export async function createDailyContactAction(contact: Partial<DailyContact>) {
   try {
-    const supabase = await createClient();
+    if (!contact || typeof contact !== "object") {
+      return { success: false, error: "Dados inválidos." };
+    }
+    if (contact.journalist_id && !isValidUuid(contact.journalist_id)) {
+      return { success: false, error: "Identificador de jornalista inválido." };
+    }
+    if (contact.project_id && !isValidUuid(contact.project_id)) {
+      return { success: false, error: "Identificador de projeto inválido." };
+    }
+
+    const contactType = contact.contact_type ?? "email";
+    const status = contact.status ?? "enviado";
+    const contactDate = contact.contact_date ?? new Date().toISOString().split("T")[0];
+    const contactTime = contact.contact_time ?? "10:00";
+    const notes = cleanOptionalString(contact.subject_or_notes, 2000);
+
+    if (
+      !isValidEnum(contactType, CONTACT_TYPES) ||
+      !isValidEnum(status, CONTACT_STATUSES) ||
+      !isValidIsoDate(contactDate) ||
+      !isValidTime(contactTime) ||
+      (contact.subject_or_notes !== undefined && notes === undefined)
+    ) {
+      return { success: false, error: "Campos do contacto inválidos." };
+    }
+
+    const { supabase, user } = await requireRole(["director", "press_officer", "junior"]);
     const { data, error } = await supabase
       .from("daily_contacts")
       .insert({
-        journalist_id: contact.journalist_id,
-        project_id: contact.project_id,
-        contact_type: contact.contact_type || "email",
-        status: contact.status || "enviado",
-        subject_or_notes: contact.subject_or_notes,
-        contact_date: contact.contact_date || new Date().toISOString().split("T")[0],
-        contact_time: contact.contact_time || "10:00",
+        journalist_id: contact.journalist_id ?? null,
+        project_id: contact.project_id ?? null,
+        contact_type: contactType,
+        status,
+        subject_or_notes: notes ?? null,
+        contact_date: contactDate,
+        contact_time: contactTime,
+        user_id: user.id,
       })
       .select()
       .single();
@@ -71,7 +112,8 @@ export async function createDailyContactAction(contact: Partial<DailyContact>) {
     if (error) throw error;
     revalidatePath("/");
     return { success: true, data };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+  } catch (err) {
+    console.error("[createDailyContactAction]", err);
+    return { success: false, error: "Não foi possível registar o contacto." };
   }
 }

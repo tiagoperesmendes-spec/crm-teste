@@ -50,24 +50,25 @@ CREATE TABLE IF NOT EXISTS profiles (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Trigger para sincronizar novos utilizadores de auth.users para profiles
+-- Trigger para sincronizar novos utilizadores de auth.users para profiles (sempre 'viewer')
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
     INSERT INTO public.profiles (id, email, full_name, role)
     VALUES (
         new.id,
         new.email,
-        COALESCE(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-        COALESCE((new.raw_user_meta_data->>'role')::user_role, 'press_officer'::user_role)
+        COALESCE(NULLIF(trim(new.raw_user_meta_data->>'full_name'), ''), split_part(new.email, '@', 1)),
+        'viewer'::public.user_role
     )
-    ON CONFLICT (id) DO UPDATE
-    SET full_name = EXCLUDED.full_name,
-        role = EXCLUDED.role,
-        updated_at = timezone('utc'::text, now());
+    ON CONFLICT (id) DO NOTHING;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -165,7 +166,11 @@ CREATE TABLE IF NOT EXISTS daily_contacts (
 
 -- Trigger para atualizar automaticamente last_contact_date no jornalista
 CREATE OR REPLACE FUNCTION public.update_journalist_last_contact()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
     IF NEW.journalist_id IS NOT NULL THEN
         UPDATE public.journalists
@@ -175,7 +180,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP TRIGGER IF EXISTS on_daily_contact_logged ON daily_contacts;
 CREATE TRIGGER on_daily_contact_logged
@@ -217,9 +222,17 @@ ALTER TABLE clippings ENABLE ROW LEVEL SECURITY;
 
 -- Função auxiliar para extrair a role do utilizador atual
 CREATE OR REPLACE FUNCTION public.current_user_role()
-RETURNS user_role AS $$
-    SELECT role FROM public.profiles WHERE id = auth.uid();
-$$ LANGUAGE sql STABLE SECURITY DEFINER;
+RETURNS public.user_role
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT role FROM public.profiles WHERE id = (SELECT auth.uid());
+$$;
+
+REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 
 -- A. Políticas para PROFILES
 DROP POLICY IF EXISTS "Perfis visíveis para utilizadores autenticados" ON profiles;
@@ -227,10 +240,16 @@ CREATE POLICY "Perfis visíveis para utilizadores autenticados" ON profiles
     FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Utilizador atualiza o próprio perfil ou Diretor" ON profiles;
-CREATE POLICY "Utilizador atualiza o próprio perfil ou Diretor" ON profiles
-    FOR UPDATE TO authenticated USING (
-        auth.uid() = id OR public.current_user_role() = 'director'
-    );
+CREATE POLICY "Utilizador atualiza o próprio perfil sem alterar role" ON profiles
+    FOR UPDATE TO authenticated
+    USING (id = (SELECT auth.uid()))
+    WITH CHECK (id = (SELECT auth.uid()) AND role = (SELECT public.current_user_role()));
+
+DROP POLICY IF EXISTS "Diretor atualiza qualquer perfil" ON profiles;
+CREATE POLICY "Diretor atualiza qualquer perfil" ON profiles
+    FOR UPDATE TO authenticated
+    USING ((SELECT public.current_user_role()) = 'director'::public.user_role)
+    WITH CHECK ((SELECT public.current_user_role()) = 'director'::public.user_role);
 
 -- B. Políticas para TAREFAS (TASKS)
 DROP POLICY IF EXISTS "Leitura de tarefas por qualquer utilizador autenticado" ON tasks;

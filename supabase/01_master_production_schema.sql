@@ -57,23 +57,25 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 );
 
 -- Trigger de sincronização com novos utilizadores criados no Supabase Auth
+-- Atribui SEMPRE role 'viewer' por defeito (nunca confiar em raw_user_meta_data->>'role')
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
     INSERT INTO public.profiles (id, email, full_name, role)
     VALUES (
         new.id,
         new.email,
-        COALESCE(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-        COALESCE((new.raw_user_meta_data->>'role')::user_role, 'press_officer'::user_role)
+        COALESCE(NULLIF(trim(new.raw_user_meta_data->>'full_name'), ''), split_part(new.email, '@', 1)),
+        'viewer'::public.user_role
     )
-    ON CONFLICT (id) DO UPDATE
-    SET full_name = EXCLUDED.full_name,
-        role = EXCLUDED.role,
-        updated_at = timezone('utc'::text, now());
+    ON CONFLICT (id) DO NOTHING;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -213,7 +215,11 @@ ALTER TABLE public.daily_contacts ADD COLUMN IF NOT EXISTS user_id UUID REFERENC
 
 -- Trigger: Atualização automática da data de último contacto do jornalista
 CREATE OR REPLACE FUNCTION public.update_journalist_last_contact()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
     IF NEW.journalist_id IS NOT NULL THEN
         UPDATE public.journalists
@@ -223,7 +229,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP TRIGGER IF EXISTS on_daily_contact_logged ON public.daily_contacts;
 CREATE TRIGGER on_daily_contact_logged
@@ -318,33 +324,58 @@ ALTER TABLE public.clippings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pr_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.press_releases ENABLE ROW LEVEL SECURITY;
 
--- Políticas de Acesso: Leitura e Escrita Colaborativa para Membros Autenticados
+-- Função auxiliar privada para RBAC seguro
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION private.current_user_role()
+RETURNS public.user_role
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT p.role FROM public.profiles p WHERE p.id = (SELECT auth.uid());
+$$;
+
+REVOKE ALL ON FUNCTION private.current_user_role() FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+GRANT EXECUTE ON FUNCTION private.current_user_role() TO authenticated;
+
+-- Políticas de Acesso: Exclusivamente para Utilizadores Autenticados com RBAC (ZERO acesso anon)
 DO $$
 DECLARE
     t text;
     tables text[] := ARRAY['media_outlets', 'journalists', 'projects', 'tasks', 'daily_contacts', 'clippings', 'pr_requests', 'press_releases'];
 BEGIN
     FOREACH t IN ARRAY tables LOOP
-        EXECUTE format('DROP POLICY IF EXISTS "Acesso Leitura Autenticada em %s" ON public.%s;', t, t);
-        EXECUTE format('CREATE POLICY "Acesso Leitura Autenticada em %s" ON public.%s FOR SELECT TO authenticated USING (true);', t, t);
+        EXECUTE format('DROP POLICY IF EXISTS "Acesso Leitura Autenticada em %s" ON public.%I;', t, t);
+        EXECUTE format('DROP POLICY IF EXISTS "Acesso Escrita Autenticada em %s" ON public.%I;', t, t);
+        EXECUTE format('DROP POLICY IF EXISTS "Acesso Anon Leitura em %s" ON public.%I;', t, t);
+        EXECUTE format('DROP POLICY IF EXISTS "Acesso Anon Escrita em %s" ON public.%I;', t, t);
 
-        EXECUTE format('DROP POLICY IF EXISTS "Acesso Escrita Autenticada em %s" ON public.%s;', t, t);
-        EXECUTE format('CREATE POLICY "Acesso Escrita Autenticada em %s" ON public.%s FOR ALL TO authenticated USING (true) WITH CHECK (true);', t, t);
-
-        EXECUTE format('DROP POLICY IF EXISTS "Acesso Anon Leitura em %s" ON public.%s;', t, t);
-        EXECUTE format('CREATE POLICY "Acesso Anon Leitura em %s" ON public.%s FOR SELECT TO anon USING (true);', t, t);
-
-        EXECUTE format('DROP POLICY IF EXISTS "Acesso Anon Escrita em %s" ON public.%s;', t, t);
-        EXECUTE format('CREATE POLICY "Acesso Anon Escrita em %s" ON public.%s FOR ALL TO anon USING (true) WITH CHECK (true);', t, t);
+        EXECUTE format('CREATE POLICY "select_auth_%s" ON public.%I FOR SELECT TO authenticated USING (true);', t, t);
+        EXECUTE format('CREATE POLICY "insert_staff_%s" ON public.%I FOR INSERT TO authenticated WITH CHECK ((SELECT private.current_user_role()) IN (''director''::public.user_role, ''press_officer''::public.user_role, ''junior''::public.user_role));', t, t);
+        EXECUTE format('CREATE POLICY "update_staff_%s" ON public.%I FOR UPDATE TO authenticated USING ((SELECT private.current_user_role()) IN (''director''::public.user_role, ''press_officer''::public.user_role, ''junior''::public.user_role)) WITH CHECK ((SELECT private.current_user_role()) IN (''director''::public.user_role, ''press_officer''::public.user_role, ''junior''::public.user_role));', t, t);
+        EXECUTE format('CREATE POLICY "delete_director_%s" ON public.%I FOR DELETE TO authenticated USING ((SELECT private.current_user_role()) = ''director''::public.user_role);', t, t);
     END LOOP;
 END $$;
 
--- Profiles: Leitura autenticada e atualização pelo próprio utilizador
+-- Profiles: Leitura autenticada, inserção apenas como viewer, atualização própria sem alterar role
 DROP POLICY IF EXISTS "Perfis Leitura Autenticada" ON public.profiles;
 CREATE POLICY "Perfis Leitura Autenticada" ON public.profiles FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Perfis Edição Própria" ON public.profiles;
-CREATE POLICY "Perfis Edição Própria" ON public.profiles FOR UPDATE TO authenticated USING (auth.uid() = id);
+CREATE POLICY "Perfis Edição Própria" ON public.profiles
+  FOR UPDATE TO authenticated
+  USING (id = (SELECT auth.uid()))
+  WITH CHECK (id = (SELECT auth.uid()) AND role = (SELECT private.current_user_role()));
+
+DROP POLICY IF EXISTS "Perfis Gestão Diretor" ON public.profiles;
+CREATE POLICY "Perfis Gestão Diretor" ON public.profiles
+  FOR UPDATE TO authenticated
+  USING ((SELECT private.current_user_role()) = 'director'::public.user_role)
+  WITH CHECK ((SELECT private.current_user_role()) = 'director'::public.user_role);
 
 -- ==============================================================================
 -- 14. ATIVAÇÃO SUPABASE REALTIME (ATUALIZAÇÕES INSTANTÂNEAS NO CRM)

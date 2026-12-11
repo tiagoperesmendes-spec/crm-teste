@@ -2,84 +2,145 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, ArrowRight, User, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ArrowRight, User } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"login" | "register" | "recover">("login");
 
-  // Campos de Iniciar Sessão
-  const [loginEmail, setLoginEmail] = useState("tiagoperesmendes@gmail.com");
-  const [loginPassword, setLoginPassword] = useState("Direcao2026!");
+  // Campos de Iniciar Sessão (sem credenciais pré-preenchidas)
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
 
-  // Campos de Criar Conta
+  // Campos de Criar Conta (role atribuída no servidor como 'viewer' pelo trigger da BD)
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
-  const [regRole, setRegRole] = useState("director");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
 
-  // Campos de Recuperar
-  const [recoverEmail, setRecoverEmail] = useState("tiagoperesmendes@gmail.com");
-  const [recoverNewPassword, setRecoverNewPassword] = useState("");
-  const [showRecoverPassword, setShowRecoverPassword] = useState(false);
+  // Campos de Recuperar (fluxo seguro com token único por email via Supabase Auth)
+  const [recoverEmail, setRecoverEmail] = useState("");
 
   // Estados de Operação
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
-  // Submissão de Início de Sessão
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setStatusMessage(null);
 
-    // Garante acesso direto com permissões de Diretor
-    setTimeout(() => {
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim().toLowerCase(),
+        password: loginPassword,
+      });
+
+      if (error) {
+        setStatusMessage({
+          text:
+            error.status === 429
+              ? "Demasiadas tentativas falhadas. Aguarda alguns momentos."
+              : "Email ou palavra-passe incorretos.",
+          type: "error",
+        });
+        return;
+      }
+
       router.push("/");
-    }, 450);
-  };
-
-  // Submissão de Criar Conta
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setStatusMessage(null);
-
-    setTimeout(() => {
+      router.refresh();
+    } catch {
       setStatusMessage({
-        text: "Conta registada com sucesso. A aceder ao Gabinete...",
-        type: "success",
+        text: "Não foi possível iniciar sessão. Verifica a tua ligação.",
+        type: "error",
       });
-      setTimeout(() => {
-        router.push("/");
-      }, 700);
-    }, 450);
-  };
-
-  // Submissão de Recuperar
-  const handleRecoverSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setStatusMessage(null);
-
-    setTimeout(() => {
+    } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setStatusMessage(null);
+
+    if (regPassword.length < 8) {
       setStatusMessage({
-        text: "Palavra-passe atualizada com sucesso. Podes iniciar sessão agora.",
+        text: "A palavra-passe deve ter pelo menos 8 caracteres.",
+        type: "error",
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signUp({
+        email: regEmail.trim().toLowerCase(),
+        password: regPassword,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: {
+            full_name: regName.trim(),
+          },
+        },
+      });
+
+      if (error) {
+        setStatusMessage({
+          text: "Não foi possível criar a conta. Verifica os dados inseridos.",
+          type: "error",
+        });
+        return;
+      }
+
+      setStatusMessage({
+        text: "Conta criada com perfil inicial de consulta. Confirma o teu email e pede à Direção para atribuir permissões.",
         type: "success",
       });
-      setLoginPassword(recoverNewPassword || "Direcao2026!");
       setActiveTab("login");
-    }, 450);
+    } catch {
+      setStatusMessage({
+        text: "Erro ao comunicar com o servidor de autenticação.",
+        type: "error",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRecoverSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setStatusMessage(null);
+
+    try {
+      const supabase = createClient();
+      await supabase.auth.resetPasswordForEmail(recoverEmail.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+
+      // Resposta genérica para evitar enumeração de emails
+      setStatusMessage({
+        text: "Se o email existir no sistema, receberás um link de recuperação válido por tempo limitado.",
+        type: "success",
+      });
+    } catch {
+      setStatusMessage({
+        text: "Não foi possível processar o pedido de recuperação.",
+        type: "error",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#EDE6DE] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl border border-[#E4DDD3] shadow-card p-6 sm:p-8 space-y-6">
-        {/* Topo: Marca MODO */}
         <div className="text-center space-y-2">
           <div className="flex justify-center pb-1">
             <img
@@ -91,7 +152,6 @@ export default function LoginPage() {
           <p className="text-xs font-normal text-[#6B6B6B]">CRM &amp; Plataforma de Gestão de Imprensa</p>
         </div>
 
-        {/* Segmented Control Limpo: Iniciar Sessão vs Criar Conta vs Recuperar */}
         <div className="flex p-1 bg-[#F6F2EC] rounded-xl text-xs font-medium">
           <button
             type="button"
@@ -137,7 +197,6 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {/* Mensagem de Feedback */}
         {statusMessage && (
           <div
             className={`p-3 rounded-xl text-xs font-medium leading-relaxed ${
@@ -150,7 +209,6 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* ABA 1: INICIAR SESSÃO */}
         {activeTab === "login" && (
           <form onSubmit={handleLoginSubmit} className="space-y-4 fade-in">
             <div>
@@ -159,10 +217,11 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="nome@organizacao.pt"
-                  className="crm-input pl-9 pr-3 py-2.5 text-xs font-mono w-full"
+                  className="crm-input pl-9 pr-3 py-2.5 text-xs w-full"
                 />
                 <Mail className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
               </div>
@@ -183,10 +242,11 @@ export default function LoginPage() {
                 <input
                   type={showLoginPassword ? "text" : "password"}
                   required
+                  autoComplete="current-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Inserir palavra-passe"
-                  className="crm-input pl-9 pr-10 py-2.5 text-xs font-mono w-full"
+                  className="crm-input pl-9 pr-10 py-2.5 text-xs w-full"
                 />
                 <Lock className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
                 <button
@@ -200,30 +260,17 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#6B6B6B]">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-[#E4DDD3] text-[#6C1C37] focus:ring-[#6C1C37]"
-                />
-                <span>Manter sessão iniciada</span>
-              </label>
-            </div>
-
             <button
               type="submit"
               disabled={isLoading}
               className="w-full btn-primary py-2.5 text-xs font-medium flex items-center justify-center gap-1.5"
             >
-              <span>{isLoading ? "A entrar no Gabinete..." : "Entrar no Gabinete"}</span>
+              <span>{isLoading ? "A verificar credenciais..." : "Entrar no Gabinete"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
         )}
 
-        {/* ABA 2: CRIAR CONTA */}
         {activeTab === "register" && (
           <form onSubmit={handleRegisterSubmit} className="space-y-4 fade-in">
             <div>
@@ -232,7 +279,7 @@ export default function LoginPage() {
                 <input
                   type="text"
                   required
-                  placeholder="Tiago Mendes"
+                  placeholder="Nome e apelido"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className="crm-input pl-9 pr-3 py-2.5 text-xs w-full"
@@ -247,39 +294,28 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
-                  placeholder="tiagoperesmendes@gmail.com"
+                  autoComplete="email"
+                  placeholder="nome@organizacao.pt"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="crm-input pl-9 pr-3 py-2.5 text-xs font-mono w-full"
+                  className="crm-input pl-9 pr-3 py-2.5 text-xs w-full"
                 />
                 <Mail className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#1A1A1A] mb-1">Nível de Permissão / Cargo *</label>
-              <select
-                value={regRole}
-                onChange={(e) => setRegRole(e.target.value)}
-                className="crm-select py-2.5 text-xs font-medium w-full"
-              >
-                <option value="director">Diretor(a) de RP — Acesso Total</option>
-                <option value="press_officer">Assessor(a) de Imprensa — Gestão</option>
-                <option value="junior">Técnico(a) de Clipping — Registo</option>
-                <option value="viewer">Observador(a) — Consulta</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#1A1A1A] mb-1">Palavra-passe *</label>
+              <label className="block text-xs font-medium text-[#1A1A1A] mb-1">Palavra-passe (mín. 8 caracteres) *</label>
               <div className="relative">
                 <input
                   type={showRegPassword ? "text" : "password"}
                   required
-                  placeholder="Definir palavra-passe"
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="Definir palavra-passe segura"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  className="crm-input pl-9 pr-10 py-2.5 text-xs font-mono w-full"
+                  className="crm-input pl-9 pr-10 py-2.5 text-xs w-full"
                 />
                 <Lock className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
                 <button
@@ -303,13 +339,12 @@ export default function LoginPage() {
           </form>
         )}
 
-        {/* ABA 3: RECUPERAR PALAVRA-PASSE */}
         {activeTab === "recover" && (
           <form onSubmit={handleRecoverSubmit} className="space-y-4 fade-in">
             <div>
               <h3 className="text-xs font-semibold text-[#1A1A1A] font-title">Recuperação de Acesso</h3>
               <p className="text-[11px] text-[#6B6B6B] mt-0.5">
-                Insere o teu email institucional para redefinir a palavra-passe da tua conta.
+                Insere o teu email institucional para receberes um link único e temporário de redefinição.
               </p>
             </div>
 
@@ -319,33 +354,13 @@ export default function LoginPage() {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={recoverEmail}
                   onChange={(e) => setRecoverEmail(e.target.value)}
-                  className="crm-input pl-9 pr-3 py-2.5 text-xs font-mono w-full"
+                  placeholder="nome@organizacao.pt"
+                  className="crm-input pl-9 pr-3 py-2.5 text-xs w-full"
                 />
                 <Mail className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#1A1A1A] mb-1">Nova Palavra-passe *</label>
-              <div className="relative">
-                <input
-                  type={showRecoverPassword ? "text" : "password"}
-                  required
-                  placeholder="Ex: Diretor@2026"
-                  value={recoverNewPassword}
-                  onChange={(e) => setRecoverNewPassword(e.target.value)}
-                  className="crm-input pl-9 pr-10 py-2.5 text-xs font-mono w-full"
-                />
-                <Lock className="w-4 h-4 text-[#6B6B6B] absolute left-3 top-3" />
-                <button
-                  type="button"
-                  onClick={() => setShowRecoverPassword(!showRecoverPassword)}
-                  className="absolute right-3 top-2.5 text-[#6B6B6B] hover:text-[#1A1A1A] p-1"
-                >
-                  {showRecoverPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
               </div>
             </div>
 
@@ -354,7 +369,7 @@ export default function LoginPage() {
               disabled={isLoading}
               className="w-full btn-primary py-2.5 text-xs font-medium flex items-center justify-center gap-1.5"
             >
-              <span>{isLoading ? "A redefinir..." : "Redefinir Palavra-passe"}</span>
+              <span>{isLoading ? "A enviar link..." : "Enviar Link de Recuperação"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

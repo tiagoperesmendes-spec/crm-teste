@@ -110,16 +110,8 @@ ALTER TABLE clippings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE press_releases ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Acesso total aos OCS" ON media_outlets;
-CREATE POLICY "Acesso total aos OCS" ON media_outlets FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos jornalistas" ON journalists;
-CREATE POLICY "Acesso total aos jornalistas" ON journalists FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos pedidos de imprensa" ON pr_requests;
-CREATE POLICY "Acesso total aos pedidos de imprensa" ON pr_requests FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos clippings" ON clippings;
-CREATE POLICY "Acesso total aos clippings" ON clippings FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos comunicados" ON press_releases;
-CREATE POLICY "Acesso total aos comunicados" ON press_releases FOR ALL USING (true);
+-- Aplicar políticas RLS RBAC autenticadas executando supabase/03_security_hardening_rls.sql

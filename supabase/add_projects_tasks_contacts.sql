@@ -44,10 +44,6 @@ ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE daily_contacts ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Acesso total aos projetos" ON projects;
-CREATE POLICY "Acesso total aos projetos" ON projects FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total às tarefas" ON tasks;
-CREATE POLICY "Acesso total às tarefas" ON tasks FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos contactos diários" ON daily_contacts;
-CREATE POLICY "Acesso total aos contactos diários" ON daily_contacts FOR ALL USING (true);
+-- Aplicar políticas RLS RBAC autenticadas executando supabase/03_security_hardening_rls.sql

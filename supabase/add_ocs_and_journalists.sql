@@ -38,7 +38,5 @@ ALTER TABLE media_outlets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journalists ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Acesso total aos OCS" ON media_outlets;
-CREATE POLICY "Acesso total aos OCS" ON media_outlets FOR ALL USING (true);
-
 DROP POLICY IF EXISTS "Acesso total aos jornalistas" ON journalists;
-CREATE POLICY "Acesso total aos jornalistas" ON journalists FOR ALL USING (true);
+-- Aplicar políticas RLS RBAC autenticadas executando supabase/03_security_hardening_rls.sql

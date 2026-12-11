@@ -15,8 +15,8 @@
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Supabase JS CDN (versão fixa) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 
   <!-- Configuração Tailwind com Tokens Oficiais Liquid Glass MODO -->
   <script>
@@ -1859,8 +1859,12 @@
         </div>
 
         <div>
-          <div class="mb-1.5">
+          <div class="mb-1.5 flex items-center justify-between gap-2">
             <label class="block text-xs font-semibold text-[#1F2A2B]">Palavra-passe *</label>
+            <button type="button" onclick="handleForgotPassword()"
+              class="text-[11px] font-medium text-[#1F6F78] hover:underline cursor-pointer">
+              Esqueceu-se da palavra-passe?
+            </button>
           </div>
           <div class="relative">
             <input type="password" id="login-password" required value="" placeholder="Inserir palavra-passe"
@@ -3836,7 +3840,9 @@
               <!-- Pré-visualização de Ficheiros e Menções Pendentes -->
               <div id="chat-pending-bar" class="hidden mb-2.5 flex flex-wrap items-center gap-1.5"></div>
 
-              <input type="file" id="chat-file-input" multiple class="hidden" onchange="handleChatFileSelect(event)">
+              <input type="file" id="chat-file-input" multiple class="hidden"
+                accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                onchange="handleChatFileSelect(event)">
 
               <div id="chat-input-container" class="flex items-center gap-2">
                 <button type="button" id="btn-chat-attach" onclick="document.getElementById('chat-file-input').click()"
@@ -5628,7 +5634,7 @@
                   </svg>
                   <span id="new-outlet-logo-label">Carregar logótipo</span>
                 </button>
-                <input type="file" id="new-outlet-logo-input" accept="image/*" class="hidden"
+                <input type="file" id="new-outlet-logo-input" accept="image/png,image/jpeg,image/webp" class="hidden"
                   onchange="handleOutletLogoSelected(event)">
                 <input type="hidden" id="new-outlet-logo-url" value="">
               </div>
@@ -5931,7 +5937,7 @@
                 Word, Excel ou PowerPoint (até 4 MB)</span>
             </div>
             <input type="file" id="proj-doc-file-input" onchange="onProjectDocFileSelected(this)" class="hidden"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
           </label>
         </div>
 
@@ -6135,10 +6141,8 @@
     let currentTaskTab = 'all';
     let currentActiveView = 'dashboard';
 
-    // 2. RATE LIMITING & TENTATIVAS DE LOGIN
-    let failedAttempts = parseInt(localStorage.getItem('rep_failed_attempts') || '0', 10);
-    let lockoutUntil = parseInt(localStorage.getItem('rep_lockout_until') || '0', 10);
-    let lockoutTimerInterval = null;
+    // 2. AUTENTICAÇÃO REAL SUPABASE (Rate Limiting gerido no servidor pelo Supabase Auth)
+    let authStateListenerBound = false;
 
     // ========================================================
     // 4.4 PALETA DE DADOS (ETIQUETAS & CATEGORIAS ATTIO-STYLE)
@@ -6166,10 +6170,64 @@
       return DATA_PALETTE[index];
     }
 
+    function safeHttpUrl(raw) {
+      if (!raw) return '';
+      const trimmed = String(raw).trim();
+      if (!trimmed) return '';
+      try {
+        const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : ('https://' + trimmed);
+        const parsed = new URL(candidate);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (_) { }
+      return '';
+    }
+
+    function safeImageSrc(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+        return s;
+      }
+      return safeHttpUrl(s);
+    }
+
+    const ALLOWED_UPLOAD_MIMES = new Set([
+      'application/pdf',
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'text/plain',
+      'text/csv',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    ]);
+
+    function safeAttachmentHref(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      if (/^blob:/i.test(s)) return s;
+      if (/^data:(application\/pdf|image\/(png|jpeg|jpg|webp)|text\/(plain|csv)|application\/(msword|vnd\.ms-|vnd\.openxmlformats-officedocument\.));base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+        return s;
+      }
+      return safeHttpUrl(s);
+    }
+
+    function safeCsvCell(val) {
+      const s = String(val ?? '');
+      const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return `"${neutralized.replace(/"/g, '""')}"`;
+    }
+
     function renderTag(val, extraClasses = '') {
       if (!val) return '<span class="text-[#6B6B6B]">—</span>';
       const c = getDataColorForValue(val);
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${extraClasses}" style="background-color: ${c.bg}; color: ${c.text}; border: 1px solid rgba(0,0,0,0.03);">${val}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${extraClasses}" style="background-color: ${c.bg}; color: ${c.text}; border: 1px solid rgba(0,0,0,0.03);">${escapeHtml(val)}</span>`;
     }
 
     // Toggle de densidade de tabelas
@@ -6207,7 +6265,6 @@
 
       updateDashboardGreeting();
       initSupabase();
-      checkLockout();
       checkAuthSession();
       initSidebarState();
     });
@@ -6278,25 +6335,57 @@
     let chatRealtimeChannel = null;
 
     function initSupabase() {
-      const url = localStorage.getItem('reputation_sb_url') || DEFAULT_SUPABASE_URL;
-      const key = localStorage.getItem('reputation_sb_key') || DEFAULT_SUPABASE_KEY;
+      // Limpar chaves obsoletas de override inseguro em localStorage
+      try {
+        localStorage.removeItem('reputation_sb_url');
+        localStorage.removeItem('reputation_sb_key');
+        localStorage.removeItem('rep_auth_user');
+        localStorage.removeItem('rep_failed_attempts');
+        localStorage.removeItem('rep_lockout_until');
+      } catch (_) { }
 
-      if (url && key && window.supabase) {
+      if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY && window.supabase) {
         try {
-          supabaseClient = window.supabase.createClient(url, key);
-          initChatRealtime();
-        } catch (e) {
-          console.error("Erro ao inicializar Supabase:", e);
+          supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          });
+          if (!authStateListenerBound && supabaseClient?.auth?.onAuthStateChange) {
+            authStateListenerBound = true;
+            supabaseClient.auth.onAuthStateChange(async (event, session) => {
+              if (event === 'PASSWORD_RECOVERY') {
+                await promptNewPasswordAfterRecovery();
+              } else if (event === 'SIGNED_OUT') {
+                disconnectChatRealtime();
+                currentUser = null;
+                showLoginScreen();
+              }
+            });
+          }
+        } catch (_) {
+          // Erro interno não exposto na consola
         }
       }
     }
 
+    function disconnectChatRealtime() {
+      if (chatRealtimeChannel && supabaseClient) {
+        try { supabaseClient.removeChannel(chatRealtimeChannel); } catch (_) { }
+      }
+      chatRealtimeChannel = null;
+    }
+
     function initChatRealtime() {
-      if (!supabaseClient) return;
+      if (!supabaseClient || !currentUser) return;
       if (chatRealtimeChannel) return;
 
       try {
-        chatRealtimeChannel = supabaseClient.channel('pr_crm_team_chat');
+        chatRealtimeChannel = supabaseClient.channel('pr_crm_team_chat', {
+          config: { broadcast: { self: false } }
+        });
         chatRealtimeChannel
           .on('broadcast', { event: 'new_chat_message' }, (data) => {
             const payload = data && data.payload ? data.payload : null;
@@ -6362,168 +6451,131 @@
     }
 
     // ==========================================
-    // VALIDAÇÃO DE PALAVRA-PASSE (MAIÚSCULA + ESPECIAL)
+    // POLÍTICA DE PALAVRA-PASSE & RECUPERAÇÃO SEGURA
     // ==========================================
     function checkPasswordPolicy(password) {
-      const startsUpper = /^[A-Z]/.test(password);
-      const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(password);
-      const minLength = password.length >= 6;
+      const p = String(password || '');
+      const hasUpper = /[A-Z]/.test(p);
+      const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(p);
+      const minLength = p.length >= 8;
       return {
-        isValid: startsUpper && hasSpecial && minLength,
-        startsUpper,
+        isValid: hasUpper && hasSpecial && minLength,
+        startsUpper: hasUpper,
         hasSpecial,
         minLength
       };
     }
 
-    function validateRegisterPasswordLive(pw) {
-      const p = checkPasswordPolicy(pw);
-      updateRuleUi('rule-upper', p.startsUpper);
-      updateRuleUi('rule-special', p.hasSpecial);
-      updateRuleUi('rule-len', p.minLength);
-    }
-
-    function validateRecoverPasswordLive(pw) {
-      const p = checkPasswordPolicy(pw);
-      updateRuleUi('rec-rule-upper', p.startsUpper);
-      updateRuleUi('rec-rule-special', p.hasSpecial);
-    }
-
-    function updateRuleUi(elementId, isMet) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      if (isMet) {
-        el.className = "flex items-center gap-2 text-[#2F6B3A] font-medium";
-        const dot = el.querySelector('span:first-child');
-        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-[#2F6B3A]";
-      } else {
-        el.className = "flex items-center gap-2 text-[#6B6B6B]";
-        const dot = el.querySelector('span:first-child');
-        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-[#E4DDD3]";
-      }
-    }
-
-    // ==========================================
-    // SISTEMA DE SEGURANÇA & RATE LIMITING
-    // ==========================================
-    function checkLockout() {
-      const now = Date.now();
-      if (lockoutUntil && now < lockoutUntil) {
-        const remainingSeconds = Math.ceil((lockoutUntil - now) / 1000);
-        applyLockoutState(remainingSeconds);
-        return true;
-      } else if (lockoutUntil && now >= lockoutUntil) {
-        lockoutUntil = 0;
-        failedAttempts = 0;
-        localStorage.removeItem('rep_lockout_until');
-        localStorage.setItem('rep_failed_attempts', '0');
-        clearLockoutState();
-        return false;
-      }
-      return false;
-    }
-
-    function recordFailedAttempt() {
-      failedAttempts++;
-      localStorage.setItem('rep_failed_attempts', failedAttempts.toString());
-
-      const warningEl = document.getElementById('auth-attempt-warning');
-
-      if (failedAttempts >= 5) {
-        lockoutUntil = Date.now() + 60000; // 60 segundos
-        localStorage.setItem('rep_lockout_until', lockoutUntil.toString());
-        applyLockoutState(60);
-        return true;
-      } else {
-        if (warningEl) {
-          warningEl.innerText = `Tentativa falhada ${failedAttempts} de 5. O acesso será bloqueado após 5 tentativas incorretas.`;
-          warningEl.classList.remove('hidden');
-        }
-      }
-      return false;
-    }
-
-    function recordSuccessfulLogin() {
-      failedAttempts = 0;
-      lockoutUntil = 0;
-      localStorage.removeItem('rep_lockout_until');
-      localStorage.setItem('rep_failed_attempts', '0');
-      clearLockoutState();
-    }
-
-    function applyLockoutState(seconds) {
+    async function handleForgotPassword() {
+      const emailEl = document.getElementById('login-email');
       const errorMsg = document.getElementById('auth-error-msg');
       const warningEl = document.getElementById('auth-attempt-warning');
-      const btn = document.getElementById('login-submit-btn');
-      const emailInput = document.getElementById('login-email');
-      const passInput = document.getElementById('login-password');
+      const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
 
-      if (btn) btn.disabled = true;
-      if (emailInput) emailInput.disabled = true;
-      if (passInput) passInput.disabled = true;
-      if (warningEl) warningEl.classList.add('hidden');
-
-      if (errorMsg) {
-        errorMsg.innerHTML = `Demasiadas tentativas falhadas. Acesso bloqueado por segurança.<br>Tente novamente em <span id="lockout-timer" class="font-medium font-mono">${seconds}</span> segundos, ou <button type="button" onclick="recordSuccessfulLogin()" class="underline font-semibold text-[#A3281E] cursor-pointer">Desbloquear Imediatamente</button>.`;
-        errorMsg.classList.remove('hidden');
+      if (!email) {
+        if (errorMsg) {
+          errorMsg.innerText = 'Introduz primeiro o teu email institucional para receberes o link de recuperação.';
+          errorMsg.classList.remove('hidden');
+        }
+        if (emailEl) emailEl.focus();
+        return;
       }
 
-      if (lockoutTimerInterval) clearInterval(lockoutTimerInterval);
-      lockoutTimerInterval = setInterval(() => {
-        const now = Date.now();
-        const rem = Math.ceil((lockoutUntil - now) / 1000);
-        const timerSpan = document.getElementById('lockout-timer');
-        if (timerSpan) timerSpan.innerText = rem > 0 ? rem : 0;
-
-        if (rem <= 0) {
-          clearInterval(lockoutTimerInterval);
-          lockoutTimerInterval = null;
-          lockoutUntil = 0;
-          failedAttempts = 0;
-          localStorage.removeItem('rep_lockout_until');
-          localStorage.setItem('rep_failed_attempts', '0');
-          clearLockoutState();
-        }
-      }, 1000);
-    }
-
-    function clearLockoutState() {
-      const btn = document.getElementById('login-submit-btn');
-      const emailInput = document.getElementById('login-email');
-      const passInput = document.getElementById('login-password');
-      const errorMsg = document.getElementById('auth-error-msg');
-      const warningEl = document.getElementById('auth-attempt-warning');
-
-      if (btn) btn.disabled = false;
-      if (emailInput) emailInput.disabled = false;
-      if (passInput) passInput.disabled = false;
       if (errorMsg) errorMsg.classList.add('hidden');
-      if (warningEl) warningEl.classList.add('hidden');
+      if (!supabaseClient) {
+        if (errorMsg) {
+          errorMsg.innerText = 'Serviço de autenticação indisponível de momento.';
+          errorMsg.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+      } catch (_) { }
+
+      // Mensagem genérica para evitar enumeração de contas
+      if (warningEl) {
+        warningEl.innerText = 'Se o email existir no sistema, receberás um link de recuperação válido por tempo limitado.';
+        warningEl.classList.remove('hidden');
+      }
+    }
+
+    async function promptNewPasswordAfterRecovery() {
+      if (!supabaseClient) return;
+      const newPw = window.prompt('Define a tua nova palavra-passe (mínimo 8 caracteres, 1 maiúscula e 1 símbolo):');
+      if (!newPw) return;
+      if (!checkPasswordPolicy(newPw).isValid) {
+        showToast('A palavra-passe precisa de pelo menos 8 caracteres, 1 letra maiúscula e 1 símbolo.');
+        return;
+      }
+      const { error } = await supabaseClient.auth.updateUser({ password: newPw });
+      if (error) {
+        showToast('Não foi possível atualizar a palavra-passe. Solicita um novo link.');
+      } else {
+        showToast('Palavra-passe atualizada com sucesso.');
+      }
     }
 
     // ==========================================
-    // SISTEMA DE AUTENTICAÇÃO (LOGIN / REGISTO / RECUPERAÇÃO)
+    // SISTEMA DE AUTENTICAÇÃO REAL (SUPABASE AUTH + PROFILES RBAC)
     // ==========================================
-    async function checkAuthSession() {
-      const savedUser = localStorage.getItem('rep_auth_user');
-      if (savedUser) {
+    async function loadAuthoritativeProfile(authUser) {
+      const fallbackName = authUser?.user_metadata?.full_name || (authUser?.email || 'Utilizador').split('@')[0];
+      // Fail-CLOSED: sem perfil válido na BD, o utilizador fica sempre em modo apenas leitura ('viewer')
+      let resolvedRole = 'viewer';
+      let resolvedName = fallbackName;
+
+      if (supabaseClient && authUser?.id) {
         try {
-          const parsed = JSON.parse(savedUser);
-          const email = (parsed && parsed.email ? parsed.email.toLowerCase().trim() : '');
-          const authAccount = AUTHORIZED_ACCOUNTS[email];
-          if (authAccount) {
-            parsed.user_metadata = {
-              full_name: authAccount.name,
-              role: authAccount.role,
-              full_title: authAccount.title
-            };
-            setAuthenticatedUser(parsed);
-            return;
+          const { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('full_name, role')
+            .eq('id', authUser.id)
+            .maybeSingle();
+
+          if (profile) {
+            if (profile.full_name) resolvedName = profile.full_name;
+            if (profile.role && ROLE_PERMISSIONS[profile.role]) {
+              resolvedRole = profile.role;
+            }
           }
-        } catch (e) { }
+        } catch (_) { }
       }
 
-      localStorage.removeItem('rep_auth_user');
+      const rolePerms = ROLE_PERMISSIONS[resolvedRole] || ROLE_PERMISSIONS.viewer;
+      return {
+        id: authUser.id,
+        email: authUser.email,
+        user_metadata: {
+          full_name: resolvedName,
+          role: resolvedRole,
+          full_title: rolePerms.fullTitle
+        }
+      };
+    }
+
+    async function checkAuthSession() {
+      try { localStorage.removeItem('rep_auth_user'); } catch (_) { }
+
+      if (!supabaseClient) {
+        currentUser = null;
+        showLoginScreen();
+        return;
+      }
+
+      try {
+        // Validação criptográfica no servidor Supabase Auth (getUser, nunca getSession)
+        const { data: { user }, error } = await supabaseClient.auth.getUser();
+        if (!error && user) {
+          const hydratedUser = await loadAuthoritativeProfile(user);
+          setAuthenticatedUser(hydratedUser);
+          return;
+        }
+      } catch (_) { }
+
       currentUser = null;
       showLoginScreen();
     }
@@ -6591,33 +6643,11 @@
     ROLE_PERMISSIONS.press_officer = ROLE_PERMISSIONS.tech;
     ROLE_PERMISSIONS.junior = ROLE_PERMISSIONS.tech;
 
-    const AUTHORIZED_ACCOUNTS = {
-      'tiagoperesmendes@gmail.com': {
-        name: 'Tiago Mendes',
-        role: 'director',
-        title: 'Diretor(a) de Comunicação',
-        password: 'Direcao2026!',
-        passwords: ['Direcao2026!', 'Direção2026!']
-      },
-      'leonor.rp.faculdade@gmail.com': {
-        name: 'Leonor Rodrigues',
-        role: 'tech',
-        title: 'Técnico(a) de Comunicação',
-        password: 'Modo2026!',
-        passwords: ['Modo2026!']
-      },
-      'tiagoperesmendesps4@gmail.com': {
-        name: 'Tiago Mendes (Convidado)',
-        role: 'viewer',
-        title: 'Visualização (Apenas Leitura)',
-        password: 'Convidado2026!',
-        passwords: ['Convidado2026!']
-      }
-    };
+    // Credenciais removidas do cliente — autenticação e roles são geridos exclusivamente via Supabase Auth + public.profiles
 
     function currentUserPermissions() {
-      const roleKey = currentUser?.user_metadata?.role || 'director';
-      return ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS['director'];
+      const roleKey = currentUser?.user_metadata?.role || 'viewer';
+      return ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS['viewer'];
     }
 
     function applyUserPermissions(roleKey) {
@@ -6705,17 +6735,17 @@
 
       // 7. Botão de Criar Anúncio (Apenas Direção)
       const annAddBtn = document.getElementById('btn-open-announcement-modal');
-      const isDirector = (roleKey === 'director') || (userEmail === 'tiagoperesmendes@gmail.com');
+      const isDirector = (roleKey === 'director');
       setVisibility(annAddBtn, isDirector);
     }
 
     function setAuthenticatedUser(user) {
       currentUser = user;
-      localStorage.setItem('rep_auth_user', JSON.stringify(user));
+      try { localStorage.removeItem('rep_auth_user'); } catch (_) { }
 
-      const email = user.email || 'tiagoperesmendes@gmail.com';
-      const role = user.user_metadata?.role || 'director';
-      const name = user.user_metadata?.full_name || email.split('@')[0];
+      const email = user?.email || '';
+      const role = (user?.user_metadata?.role && ROLE_PERMISSIONS[user.user_metadata.role]) ? user.user_metadata.role : 'viewer';
+      const name = user?.user_metadata?.full_name || (email ? email.split('@')[0] : 'Utilizador');
       const initials = name.slice(0, 2).toUpperCase();
 
       document.querySelectorAll('.auth-user-email').forEach(el => el.innerText = email);
@@ -6723,12 +6753,13 @@
       const sidebarName = document.getElementById('sidebar-user-name');
       const sidebarTitle = document.getElementById('sidebar-user-title');
       if (sidebarName) sidebarName.innerText = name;
-      if (sidebarTitle) sidebarTitle.innerText = ROLE_PERMISSIONS[role]?.fullTitle || ROLE_PERMISSIONS[role]?.label || 'Diretor(a) de RP';
+      if (sidebarTitle) sidebarTitle.innerText = ROLE_PERMISSIONS[role]?.fullTitle || ROLE_PERMISSIONS[role]?.label || 'Visualização';
 
       const headerEmail = document.getElementById('header-user-email');
       if (headerEmail) headerEmail.innerText = email;
 
       applyUserPermissions(role);
+      initChatRealtime();
 
       showAppScreen();
       loadAllData();
@@ -6787,78 +6818,81 @@
       }
     }
 
-    // A. SUBMETER LOGIN COM CONTROLO ESTRITO DE CREDENCIAIS
+    // A. SUBMETER LOGIN VIA SUPABASE AUTH (VERIFICAÇÃO NO SERVIDOR)
     async function handleLoginSubmit(e) {
       if (e && e.preventDefault) e.preventDefault();
 
       const emailEl = document.getElementById('login-email');
       const passEl = document.getElementById('login-password');
       const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
-      const rawPassword = passEl ? passEl.value : '';
-      const password = rawPassword.trim();
+      const password = passEl ? passEl.value : '';
       const errorMsg = document.getElementById('auth-error-msg');
+      const warningEl = document.getElementById('auth-attempt-warning');
       const btn = document.getElementById('login-submit-btn');
+
+      const resetBtn = () => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Entrar no Gabinete &rarr;</span>';
+        }
+      };
 
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<span>A verificar credenciais...</span>';
       }
       if (errorMsg) errorMsg.classList.add('hidden');
+      if (warningEl) warningEl.classList.add('hidden');
 
       if (!email || !password) {
         if (errorMsg) {
           errorMsg.innerText = 'Por favor, introduz o email institucional e a palavra-passe.';
           errorMsg.classList.remove('hidden');
         }
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<span>Entrar no Gabinete &rarr;</span>';
-        }
+        resetBtn();
         return;
       }
 
-      const authAccount = AUTHORIZED_ACCOUNTS[email];
-
-      const normalizeStr = (str) => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
-      let isMatch = false;
-      if (authAccount) {
-        const allowedList = [authAccount.password, ...(authAccount.passwords || [])];
-        const normAccountPass = normalizeStr(authAccount.password);
-
-        isMatch = allowedList.includes(rawPassword) ||
-          allowedList.includes(password) ||
-          normalizeStr(rawPassword) === normAccountPass ||
-          normalizeStr(password) === normAccountPass;
-      }
-
-      if (!authAccount || !isMatch) {
+      if (!supabaseClient) {
         if (errorMsg) {
-          errorMsg.innerText = 'Email ou palavra-passe incorretos. Apenas contas autorizadas têm acesso ao gabinete.';
+          errorMsg.innerText = 'Serviço de autenticação indisponível. Tenta recarregar a página.';
           errorMsg.classList.remove('hidden');
         }
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<span>Entrar no Gabinete &rarr;</span>';
-        }
+        resetBtn();
         return;
       }
 
-      recordSuccessfulLogin();
-      const localUser = {
-        id: 'user-' + authAccount.role,
-        email: email,
-        user_metadata: {
-          full_name: authAccount.name,
-          role: authAccount.role,
-          full_title: authAccount.title
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (error || !data?.user) {
+          const errStatus = error?.status || 0;
+          const errText = (error?.message || '').toLowerCase();
+          let userMsg = 'Email ou palavra-passe incorretos. Apenas contas autorizadas têm acesso ao gabinete.';
+          if (errStatus === 429 || errText.includes('rate limit') || errText.includes('too many')) {
+            userMsg = 'Demasiadas tentativas falhadas. Aguarda alguns momentos antes de tentar novamente.';
+          } else if (errText.includes('email not confirmed')) {
+            userMsg = 'A tua conta aguarda confirmação de email antes de iniciares sessão.';
+          }
+          if (errorMsg) {
+            errorMsg.innerText = userMsg;
+            errorMsg.classList.remove('hidden');
+          }
+          resetBtn();
+          return;
         }
-      };
-      setAuthenticatedUser(localUser);
-      showToast('Sessão iniciada como ' + (ROLE_PERMISSIONS[authAccount.role]?.label || authAccount.role) + '.');
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Entrar no Gabinete &rarr;</span>';
+
+        const hydratedUser = await loadAuthoritativeProfile(data.user);
+        setAuthenticatedUser(hydratedUser);
+        const roleLabel = ROLE_PERMISSIONS[hydratedUser.user_metadata.role]?.label || hydratedUser.user_metadata.role;
+        showToast('Sessão iniciada como ' + roleLabel + '.');
+      } catch (_) {
+        if (errorMsg) {
+          errorMsg.innerText = 'Não foi possível contactar o servidor de autenticação. Verifica a tua ligação.';
+          errorMsg.classList.remove('hidden');
+        }
+      } finally {
+        resetBtn();
       }
     }
 
@@ -6866,17 +6900,18 @@
     async function handleSignOut() {
       if (!confirm('Deseja terminar a sua sessão?')) return;
 
+      disconnectChatRealtime();
       if (supabaseClient) {
         try {
           await supabaseClient.auth.signOut();
-        } catch (e) { }
+        } catch (_) { }
       }
 
-      localStorage.removeItem('rep_auth_user');
+      try { localStorage.removeItem('rep_auth_user'); } catch (_) { }
       currentUser = null;
       try {
         window.history.replaceState(null, '', window.location.pathname);
-      } catch (e) {
+      } catch (_) {
         window.location.hash = '';
       }
       showLoginScreen();
@@ -8933,22 +8968,23 @@
         const clientName = task.client_or_brand || task.project_name || 'Cliente';
         const timeDisplay = task.due_time || '18:00';
 
+        const safeId = escapeHtml(task.id);
         return `
           <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-white/40 -mx-3 px-3 rounded-2xl transition-all cursor-pointer"
-            onclick="openTaskDetail('${task.id}')">
+            onclick="openTaskDetail('${safeId}')">
             <!-- Esquerda: Avatar com tom estável + Título + Linha de apoio -->
             <div class="flex items-center gap-3.5 min-w-0 flex-1">
               <div class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 shadow-xs"
                 style="background-color: ${tone.bg}; color: ${tone.color};">
-                ${initials}
+                ${escapeHtml(initials)}
               </div>
               <div class="min-w-0 flex-1">
                 <span class="text-sm font-semibold ${isDone ? 'line-through text-[#5B6668]' : 'text-[#1F2A2B]'} block truncate group-hover:text-[#1F6F78] transition-colors"
-                  title="${task.title}">
-                  ${task.title}
+                  title="${escapeHtml(task.title)}">
+                  ${escapeHtml(task.title)}
                 </span>
                 <span class="text-xs text-[#5B6668] block truncate mt-0.5">
-                  Resp. ${task.assignee || task.responsible || 'Equipa'} · ${clientName} · ${timeDisplay}
+                  Resp. ${escapeHtml(task.assignee || task.responsible || 'Equipa')} · ${escapeHtml(clientName)} · ${escapeHtml(timeDisplay)}
                 </span>
               </div>
             </div>
@@ -8962,10 +8998,10 @@
                 </span>
               </span>
 
-              <button onclick="openTaskDetail('${task.id}')" class="btn-pill-action">
+              <button onclick="openTaskDetail('${safeId}')" class="btn-pill-action">
                 Ver ficha
               </button>
-              <button onclick="toggleTaskStatus('${task.id}')" class="btn-pill-action">
+              <button onclick="toggleTaskStatus('${safeId}')" class="btn-pill-action">
                 ${isDone ? 'Concluída' : 'Registar'}
               </button>
             </div>
@@ -9030,18 +9066,19 @@
         const done = projTasks.filter(t => t.status === 'concluida' || t.status === 'completed').length;
         const pct = projTasks.length > 0 ? Math.round((done / projTasks.length) * 100) : (proj.progress || 0);
 
+        const safeProjId = escapeHtml(proj.id);
         return `
-          <div onclick="openProjectDetail('${proj.id}')"
+          <div onclick="openProjectDetail('${safeProjId}')"
             class="p-3.5 rounded-xl bg-[#FBF9F6] border border-[#E4DDD3]/70 hover:border-[#1F6F78]/40 transition-all cursor-pointer group">
             <div class="flex items-start justify-between gap-2 mb-2">
               <div class="min-w-0">
                 <h4 class="text-xs font-semibold text-[#1A1A1A] group-hover:text-[#1F6F78] transition-colors truncate font-title">
-                  ${proj.name}
+                  ${escapeHtml(proj.name)}
                 </h4>
                 <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-[11px] text-[#6B6B6B] truncate">${clientName}</span>
+                  <span class="text-[11px] text-[#6B6B6B] truncate">${escapeHtml(clientName)}</span>
                   <span class="text-[#D1C7BA] text-[10px]">&bull;</span>
-                  <span class="text-[10px] font-mono text-[#8A8A8A] truncate">Entrega: ${proj.deadline ? formatDate(proj.deadline) : 'A definir'}</span>
+                  <span class="text-[10px] font-mono text-[#8A8A8A] truncate">Entrega: ${proj.deadline ? escapeHtml(formatDate(proj.deadline)) : 'A definir'}</span>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-medium border shrink-0 ${statusClass}">
@@ -9129,7 +9166,7 @@
       if (!toast || !msgEl) return;
 
       if (undoFn) {
-        msgEl.innerHTML = `<span>${msg}</span> <button id="btn-toast-undo" class="ml-2 font-medium underline text-white hover:opacity-80">Desfazer</button>`;
+        msgEl.innerHTML = `<span>${escapeHtml(msg)}</span> <button id="btn-toast-undo" class="ml-2 font-medium underline text-white hover:opacity-80">Desfazer</button>`;
         setTimeout(() => {
           const btn = document.getElementById('btn-toast-undo');
           if (btn) btn.onclick = undoFn;
@@ -9744,27 +9781,28 @@
         const channelBadge = renderTag(channelLabel);
         const statusBadge = getContactStatusBadge(c.status);
 
+        const safeCid = escapeHtml(c.id);
         return `
           <tr class="hover:bg-[#FBF9F6] transition-colors">
             <td class="py-3 px-4 font-mono text-[11px] text-[#1A1A1A] whitespace-nowrap">
-              ${c.contact_date || todayIso} · <span class="text-[#6B6B6B]">${c.contact_time || '10:00'}</span>
+              ${escapeHtml(c.contact_date || todayIso)} · <span class="text-[#6B6B6B]">${escapeHtml(c.contact_time || '10:00')}</span>
             </td>
             <td class="py-3 px-4 text-xs font-medium text-[#1A1A1A] whitespace-nowrap">
-              ${c.collaborator || 'Leonor Rodrigues'}
+              ${escapeHtml(c.collaborator || 'Leonor Rodrigues')}
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <span class="font-semibold text-xs text-[#1A1A1A] block">${c.contact_name}</span>
-              <span class="text-[11px] text-[#6B6B6B]">${c.outlet_name || 'Geral'}</span>
+              <span class="font-semibold text-xs text-[#1A1A1A] block">${escapeHtml(c.contact_name)}</span>
+              <span class="text-[11px] text-[#6B6B6B]">${escapeHtml(c.outlet_name || 'Geral')}</span>
             </td>
             <td class="py-3 px-4">${channelBadge}</td>
             <td class="py-3 px-4 text-xs text-[#1A1A1A] max-w-xs">
-              <span class="line-clamp-2">${c.subject_or_notes || 'Pauta editorial'}</span>
+              <span class="line-clamp-2">${escapeHtml(c.subject_or_notes || 'Pauta editorial')}</span>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
               ${renderTag(c.project_name || 'Geral')}
             </td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <select onchange="updateContactStatusInline('${c.id}', this.value)" class="crm-select text-[11px] py-1 px-2 font-medium">
+              <select onchange="updateContactStatusInline('${safeCid}', this.value)" class="crm-select text-[11px] py-1 px-2 font-medium">
                 <option value="Respondeu" ${c.status === 'Respondeu' ? 'selected' : ''}>Respondeu</option>
                 <option value="Sem resposta" ${c.status === 'Sem resposta' ? 'selected' : ''}>Sem resposta</option>
                 <option value="Interessado" ${c.status === 'Interessado' ? 'selected' : ''}>Interessado</option>
@@ -9774,15 +9812,15 @@
               </select>
             </td>
             <td class="py-3 px-4 text-[11px] text-[#6B6B6B] max-w-xs truncate">
-              ${c.next_step || '—'}
+              ${escapeHtml(c.next_step || '—')}
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <div class="flex items-center justify-end gap-1.5">
-                <button onclick="createFollowUpTask('${c.contact_name}', '${c.outlet_name}', '${c.subject_or_notes}')"
+                <button onclick="createFollowUpTaskById('${safeCid}')"
                   class="text-xs text-[#1F6F78] hover:underline p-1" title="Criar tarefa de seguimento">
                   Follow-up
                 </button>
-                <button onclick="deleteContact('${c.id}')" class="text-[#6B6B6B] hover:text-[#A3281E] p-1" title="Apagar">
+                <button onclick="deleteContact('${safeCid}')" class="text-[#6B6B6B] hover:text-[#A3281E] p-1" title="Apagar">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
               </div>
@@ -9885,27 +9923,29 @@
         const toneBadge = getToneBadge(c.sentiment);
         const projectTag = renderTag(c.project_name || c.client_or_brand || 'Institucional');
 
+        const safeUrl = safeHttpUrl(c.article_url);
+        const safeClipId = escapeHtml(c.id || '');
         return `
           <tr class="hover:bg-[#FBF9F6] transition-colors">
             <td class="py-3 px-4 max-w-sm">
-              <a href="${c.article_url}" target="_blank" class="font-medium text-xs text-[#1A1A1A] hover:text-[#1F6F78] hover:underline block">
-                ${c.title}
-              </a>
-              <span class="text-[11px] text-[#6B6B6B] line-clamp-1">${c.summary || ''}</span>
+              ${safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="font-medium text-xs text-[#1A1A1A] hover:text-[#1F6F78] hover:underline block">${escapeHtml(c.title)}</a>`
+                : `<span class="font-medium text-xs text-[#1A1A1A] block">${escapeHtml(c.title)}</span>`}
+              <span class="text-[11px] text-[#6B6B6B] line-clamp-1">${escapeHtml(c.summary || '')}</span>
             </td>
             <td class="py-3 px-4 whitespace-nowrap">${outletTag}</td>
-            <td class="py-3 px-4 text-xs text-[#1A1A1A] whitespace-nowrap">${c.journalist_name}</td>
-            <td class="py-3 px-4 font-mono text-[11px] whitespace-nowrap">${c.published_date}</td>
-            <td class="py-3 px-4 text-[11px] text-[#6B6B6B] whitespace-nowrap">${c.type}</td>
+            <td class="py-3 px-4 text-xs text-[#1A1A1A] whitespace-nowrap">${escapeHtml(c.journalist_name)}</td>
+            <td class="py-3 px-4 font-mono text-[11px] whitespace-nowrap">${escapeHtml(c.published_date)}</td>
+            <td class="py-3 px-4 text-[11px] text-[#6B6B6B] whitespace-nowrap">${escapeHtml(c.type)}</td>
             <td class="py-3 px-4 whitespace-nowrap">${toneBadge}</td>
             <td class="py-3 px-4 font-mono text-[11px] whitespace-nowrap">${(c.reach || 0).toLocaleString('pt-PT')}</td>
             <td class="py-3 px-4 font-mono text-xs font-semibold text-[#1A1A1A] whitespace-nowrap">${(c.ave_value || 0).toLocaleString('pt-PT')} €</td>
             <td class="py-3 px-4 whitespace-nowrap">
-              <button onclick="openProjectDetailByName('${c.project_name}')" class="hover:underline text-left">
+              <button onclick="openProjectDetailByClippingId('${safeClipId}')" class="hover:underline text-left">
                 ${projectTag}
               </button>
             </td>
-            <td class="py-3 px-4 text-xs text-[#1A1A1A] whitespace-nowrap">${c.collaborator}</td>
+            <td class="py-3 px-4 text-xs text-[#1A1A1A] whitespace-nowrap">${escapeHtml(c.collaborator)}</td>
           </tr>
         `;
       }).join('');
@@ -9917,16 +9957,16 @@
 
       localClippings.forEach(c => {
         csvRows.push([
-          `"${(c.title || '').replace(/"/g, '""')}"`,
-          `"${c.outlet_name || ''}"`,
-          `"${c.journalist_name || ''}"`,
-          c.published_date || '',
-          `"${c.type || ''}"`,
-          c.sentiment || '',
-          c.reach || 0,
-          c.ave_value || 0,
-          `"${c.project_name || ''}"`,
-          `"${c.collaborator || ''}"`
+          safeCsvCell(c.title),
+          safeCsvCell(c.outlet_name),
+          safeCsvCell(c.journalist_name),
+          safeCsvCell(c.published_date),
+          safeCsvCell(c.type),
+          safeCsvCell(c.sentiment),
+          Number(c.reach) || 0,
+          Number(c.ave_value) || 0,
+          safeCsvCell(c.project_name),
+          safeCsvCell(c.collaborator)
         ].join(';'));
       });
 
@@ -9962,20 +10002,32 @@
 
       tbody.innerHTML = pendingContacts.slice(0, 7).map((c, idx) => `
         <tr class="hover:bg-[#FBF9F6] transition-colors">
-          <td class="font-medium text-[#1A1A1A]">${c.contact_name}</td>
+          <td class="font-medium text-[#1A1A1A]">${escapeHtml(c.contact_name)}</td>
           <td>${renderTag(c.outlet_name)}</td>
-          <td class="text-xs text-[#6B6B6B] max-w-xs truncate">${c.subject_or_notes}</td>
+          <td class="text-xs text-[#6B6B6B] max-w-xs truncate">${escapeHtml(c.subject_or_notes)}</td>
           <td><span class="text-xs font-mono">${c.contact_type === 'chamada' ? 'Telefone' : 'Email'}</span></td>
           <td class="font-mono text-xs text-[#A3281E] font-medium">+${idx + 2} dias</td>
-          <td>${c.collaborator || 'Leonor Rodrigues'}</td>
+          <td>${escapeHtml(c.collaborator || 'Leonor Rodrigues')}</td>
           <td class="text-right">
-            <button onclick="createFollowUpTask('${c.contact_name}', '${c.outlet_name}', '${c.subject_or_notes}')"
+            <button onclick="createFollowUpTaskById('${escapeHtml(c.id)}')"
               class="btn-primary py-1 px-3 text-xs font-medium">
               Seguimento Rápido (1 Clique)
             </button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function createFollowUpTaskById(contactId) {
+      const c = (localDailyContacts || []).find(item => String(item.id) === String(contactId));
+      if (!c) return;
+      createFollowUpTask(c.contact_name || '', c.outlet_name || '', c.subject_or_notes || '');
+    }
+
+    function openProjectDetailByClippingId(clippingId) {
+      const c = (localClippings || []).find(item => String(item.id) === String(clippingId));
+      if (!c || !c.project_name) return;
+      openProjectDetailByName(c.project_name);
     }
 
     function createFollowUpTask(jourName, outlet, pauta) {
@@ -10736,7 +10788,7 @@
     }
 
     function openEditJournalistModal(journalistId) {
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       if (isViewer || currentUserPermissions()?.isReadOnly) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         return;
@@ -11274,9 +11326,24 @@
     function handleOutletLogoSelected(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const allowedLogoTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+      if (!allowedLogoTypes.has((file.type || '').toLowerCase())) {
+        showToast('Formato inválido. Utiliza apenas imagens PNG, JPG ou WEBP (SVG não permitido).');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 1024 * 1024) {
+        showToast('O logotipo excede 1 MB. Escolhe uma imagem mais leve.');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function (evt) {
-        const dataUrl = evt.target.result;
+        const dataUrl = safeImageSrc(evt.target.result);
+        if (!dataUrl) {
+          showToast('Imagem inválida.');
+          return;
+        }
         const urlInput = document.getElementById('new-outlet-logo-url');
         if (urlInput) urlInput.value = dataUrl;
         const label = document.getElementById('new-outlet-logo-label');
@@ -11599,12 +11666,12 @@
       const linksContainer = document.getElementById('jd-links-container');
       if (linksContainer) {
         const linksHtml = [];
-        const lIn = j.links?.linkedin || j.linkedin;
-        const tw = j.links?.twitter_x || j.twitter_x || j.twitter;
-        const au = j.links?.author_page || j.author_page;
-        if (lIn) linksHtml.push(`<a href="${lIn}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">LinkedIn &nearr;</a>`);
-        if (tw) linksHtml.push(`<a href="${tw}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">X / Twitter &nearr;</a>`);
-        if (au) linksHtml.push(`<a href="${au}" target="_blank" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">Página de Autor &nearr;</a>`);
+        const lIn = safeHttpUrl(j.links?.linkedin || j.linkedin);
+        const tw = safeHttpUrl(j.links?.twitter_x || j.twitter_x || j.twitter);
+        const au = safeHttpUrl(j.links?.author_page || j.author_page);
+        if (lIn) linksHtml.push(`<a href="${escapeHtml(lIn)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">LinkedIn &nearr;</a>`);
+        if (tw) linksHtml.push(`<a href="${escapeHtml(tw)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">X / Twitter &nearr;</a>`);
+        if (au) linksHtml.push(`<a href="${escapeHtml(au)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EFE9] text-[#1A1A1A] border border-[#E4DDD3] font-medium transition-colors">Página de Autor &nearr;</a>`);
         linksContainer.innerHTML = linksHtml.length > 0 ? linksHtml.join('') : '<span class="text-xs text-[#8A8A8A]">Nenhum link ou perfil externo registado.</span>';
       }
 
@@ -11702,9 +11769,10 @@
 
       const logoContainer = document.getElementById('od-logo-container');
       if (logoContainer) {
-        logoContainer.innerHTML = ocs.logo_url
-          ? `<img src="${ocs.logo_url}" class="w-full h-full object-contain p-1">`
-          : `<span class="font-bold text-base text-[#1A1A1A]">${initials}</span>`;
+        const safeLogo = safeImageSrc(ocs.logo_url);
+        logoContainer.innerHTML = safeLogo
+          ? `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(ocs.name || 'Logo')}" class="w-full h-full object-contain p-1">`
+          : `<span class="font-bold text-base text-[#1A1A1A]">${escapeHtml(initials)}</span>`;
       }
 
       document.getElementById('od-name').innerText = ocs.name;
@@ -11799,8 +11867,10 @@
       if (phoneEl) phoneEl.innerText = ocs.phone || '+351 210 000 000';
       const siteEl = document.getElementById('od-website');
       if (siteEl) {
-        const siteUrl = ocs.website_url || 'https://publico.exemplo';
-        siteEl.innerHTML = `<a href="${siteUrl}" target="_blank" class="text-[#1F6F78] hover:underline">${siteUrl.replace(/^https?:\/\//, '')} &nearr;</a>`;
+        const siteUrl = safeHttpUrl(ocs.website_url || 'https://publico.exemplo');
+        siteEl.innerHTML = siteUrl
+          ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#1F6F78] hover:underline">${escapeHtml(siteUrl.replace(/^https?:\/\//, ''))} &nearr;</a>`
+          : '<span class="text-[#8A8A8A]">—</span>';
       }
       const ercEl = document.getElementById('od-erc-type');
       if (ercEl) ercEl.innerText = ocs.erc_type || 'Publicação periódica';
@@ -11958,20 +12028,20 @@
     function exportJournalistsCsv() {
       const headers = ['ID', 'Nome', 'Cargo', 'OCS', 'Email Principal', 'Telemóvel', 'Preferência', 'Áreas de Intervenção', 'Estado', 'Último Contacto', 'Consentimento RGPD', 'Data RGPD', 'Origem', 'Notas'];
       const rows = localJournalists.map(j => [
-        `"${j.id || ''}"`,
-        `"${(j.name || '').replace(/"/g, '""')}"`,
-        `"${(j.role_title || '').replace(/"/g, '""')}"`,
-        `"${(j.outlet_name || (j.outlet_names || []).join('; ')).replace(/"/g, '""')}"`,
-        `"${((j.emails && j.emails[0]) || j.contact_email || '').replace(/"/g, '""')}"`,
-        `"${((j.phones && j.phones[0]) || j.contact_phone || '').replace(/"/g, '""')}"`,
-        `"${j.contact_preference || 'email'}"`,
-        `"${(j.intervention_areas || [j.intervention_area || '']).join('; ').replace(/"/g, '""')}"`,
-        `"${j.status || 'ativo'}"`,
-        `"${j.last_contact_date || ''}"`,
-        `"${j.rgpd_consent ? 'Sim' : 'Não'}"`,
-        `"${j.rgpd_consent_date || ''}"`,
-        `"${(j.contact_origin || '').replace(/"/g, '""')}"`,
-        `"${(j.notes || '').replace(/"/g, '""')}"`
+        safeCsvCell(j.id),
+        safeCsvCell(j.name),
+        safeCsvCell(j.role_title),
+        safeCsvCell(j.outlet_name || (j.outlet_names || []).join('; ')),
+        safeCsvCell((j.emails && j.emails[0]) || j.contact_email),
+        safeCsvCell((j.phones && j.phones[0]) || j.contact_phone),
+        safeCsvCell(j.contact_preference || 'email'),
+        safeCsvCell((j.intervention_areas || [j.intervention_area || '']).join('; ')),
+        safeCsvCell(j.status || 'ativo'),
+        safeCsvCell(j.last_contact_date),
+        safeCsvCell(j.rgpd_consent ? 'Sim' : 'Não'),
+        safeCsvCell(j.rgpd_consent_date),
+        safeCsvCell(j.contact_origin),
+        safeCsvCell(j.notes)
       ]);
 
       const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
@@ -11988,6 +12058,11 @@
     function importJournalistsCsv(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('O ficheiro CSV ultrapassa o limite de 2 MB.');
+        event.target.value = '';
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = function (e) {
@@ -12042,21 +12117,21 @@
     function exportOutletsCsv() {
       const headers = ['ID', 'Nome do Meio', 'Grupo Editorial', 'Formatos', 'Especialidades', 'Âmbito', 'Periodicidade', 'Audiência Estimada', 'Registo ERC', 'Tipo ERC', 'Email Agenda', 'Telefone Redação', 'Morada', 'Website', 'Estado'];
       const rows = localOutlets.map(o => [
-        `"${o.id || ''}"`,
-        `"${(o.name || '').replace(/"/g, '""')}"`,
-        `"${(o.media_group || '').replace(/"/g, '""')}"`,
-        `"${(o.formats || []).join('; ').replace(/"/g, '""')}"`,
-        `"${(o.specialties || [o.specialty || '']).join('; ').replace(/"/g, '""')}"`,
-        `"${o.scope || 'nacional'}"`,
-        `"${o.periodicity || 'diario'}"`,
-        `"${o.estimated_audience || 0}"`,
-        `"${(o.erc_registration || '').replace(/"/g, '""')}"`,
-        `"${(o.erc_type || '').replace(/"/g, '""')}"`,
-        `"${(o.agenda_email || o.contact_email || '').replace(/"/g, '""')}"`,
-        `"${(o.phone || '').replace(/"/g, '""')}"`,
-        `"${(o.address || '').replace(/"/g, '""')}"`,
-        `"${(o.website_url || '').replace(/"/g, '""')}"`,
-        `"${o.status || 'ativo'}"`
+        safeCsvCell(o.id),
+        safeCsvCell(o.name),
+        safeCsvCell(o.media_group),
+        safeCsvCell((o.formats || []).join('; ')),
+        safeCsvCell((o.specialties || [o.specialty || '']).join('; ')),
+        safeCsvCell(o.scope || 'nacional'),
+        safeCsvCell(o.periodicity || 'diario'),
+        safeCsvCell(o.estimated_audience || 0),
+        safeCsvCell(o.erc_registration),
+        safeCsvCell(o.erc_type),
+        safeCsvCell(o.agenda_email || o.contact_email),
+        safeCsvCell(o.phone),
+        safeCsvCell(o.address),
+        safeCsvCell(o.website_url),
+        safeCsvCell(o.status || 'ativo')
       ]);
 
       const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
@@ -12799,13 +12874,8 @@
 
     function handleSaveSupabaseConfig(e) {
       e.preventDefault();
-      const url = document.getElementById('cfg-supabase-url').value.trim();
-      const key = document.getElementById('cfg-supabase-key').value.trim();
-      localStorage.setItem('reputation_sb_url', url);
-      localStorage.setItem('reputation_sb_key', key);
       closeConfigModal();
-      showToast('Configurações salvas.');
-      initSupabase();
+      showToast('Por segurança, a ligação Supabase é fixa na configuração da aplicação e não pode ser substituída via browser.');
     }
 
     function showToast(msg) {
@@ -15337,7 +15407,7 @@
 
     function handleTaskKanbanDrop(event, targetStatus) {
       event.preventDefault();
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       if (isViewer) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         return;
@@ -16597,7 +16667,7 @@
       initCommunicationData();
       updateCommunicationCounts();
 
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       const btnNewAnn = document.getElementById('btn-open-announcement-modal');
       if (btnNewAnn) {
         btnNewAnn.style.display = isDirector ? 'flex' : 'none';
@@ -16611,13 +16681,13 @@
       updateCommunicationCounts();
 
       // Ajustar permissões da barra de ações
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       const btnNewAnn = document.getElementById('btn-open-announcement-modal');
       if (btnNewAnn) {
         btnNewAnn.style.display = isDirector ? 'flex' : 'none';
       }
 
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       const chatInput = document.getElementById('team-chat-input');
       const btnSend = document.getElementById('btn-send-chat');
       const viewerNotice = document.getElementById('chat-viewer-notice');
@@ -16684,7 +16754,7 @@
         return;
       }
 
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
 
       container.innerHTML = list.map(ann => {
         let tagColor = 'bg-[#DDE6EE] text-[#2F4A63] border-[#C8D7E6]';
@@ -16708,8 +16778,8 @@
                 </div>
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-semibold text-[#1A1A1A]">${ann.author || 'Tiago Mendes'}</span>
-                    <span class="text-[11px] text-[#6B6B6B]">(${ann.role || 'Diretor Geral'})</span>
+                    <span class="text-xs font-semibold text-[#1A1A1A]">${escapeHtml(ann.author || 'Direção')}</span>
+                    <span class="text-[11px] text-[#6B6B6B]">(${escapeHtml(ann.role || 'Diretor Geral')})</span>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${tagColor}">
                       ${tagLabel}
                     </span>
@@ -16725,7 +16795,7 @@
               </div>
 
               ${isDirector ? `
-                <button type="button" onclick="deleteAnnouncement('${ann.id}')"
+                <button type="button" onclick="deleteAnnouncement('${escapeHtml(ann.id)}')"
                   class="self-end sm:self-auto text-xs text-[#A3281E] hover:underline px-2 py-1 rounded-lg hover:bg-[#FBEAE8] transition-colors cursor-pointer" title="Eliminar este anúncio">
                   Eliminar anúncio
                 </button>
@@ -16866,7 +16936,7 @@
     }
 
     function handleChatFileSelect(event) {
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       if (isViewer) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         event.target.value = '';
@@ -16877,33 +16947,30 @@
       if (files.length === 0) return;
 
       files.forEach(file => {
-        const maxPersistBytes = 3 * 1024 * 1024; // 3 MB
-        if (file.size <= maxPersistBytes) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            pendingChatAttachments.push({
-              id: 'att-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-              name: file.name,
-              size: file.size,
-              type: file.type || 'application/octet-stream',
-              dataUrl: e.target.result
-            });
-            renderChatPendingBar();
-          };
-          reader.readAsDataURL(file);
-        } else {
-          const objUrl = URL.createObjectURL(file);
+        const mime = (file.type || '').toLowerCase();
+        if (!ALLOWED_UPLOAD_MIMES.has(mime)) {
+          showToast(`Tipo de ficheiro não permitido (${file.name}). Usa PDF, PNG, JPG, WEBP, TXT, CSV ou Office.`);
+          return;
+        }
+        const maxChatBytes = 4 * 1024 * 1024; // 4 MB
+        if (file.size > maxChatBytes) {
+          showToast(`O ficheiro "${file.name}" excede o limite de 4 MB.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const safeHref = safeAttachmentHref(e.target.result);
+          if (!safeHref) return;
           pendingChatAttachments.push({
             id: 'att-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             name: file.name,
             size: file.size,
-            type: file.type || 'application/octet-stream',
-            dataUrl: objUrl,
-            sessionOnly: true
+            type: mime,
+            dataUrl: safeHref
           });
-          showToast('Ficheiro superior a 3 MB anexado para a sessão atual.');
           renderChatPendingBar();
-        }
+        };
+        reader.readAsDataURL(file);
       });
 
       event.target.value = '';
@@ -17102,7 +17169,7 @@
     }
 
     function deleteChatMessage(msgId) {
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       if (isViewer) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         return;
@@ -17114,7 +17181,7 @@
       if (!target) return;
 
       const currentEmail = (currentUser?.email || '').toLowerCase();
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || currentEmail.includes('tiagoperesmendes@gmail.com');
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       const isMine = currentEmail && ((target.senderEmail || '').toLowerCase() === currentEmail);
       if (!isMine && !isDirector) {
         showToast('Apenas podes eliminar as tuas próprias mensagens.');
@@ -17164,8 +17231,9 @@
         html += `<div class="flex flex-wrap gap-1.5 mt-1.5 text-left">`;
         msg.mentions.forEach(m => {
           const isProj = m.type === 'project';
+          const safeMType = isProj ? 'project' : 'task';
           html += `
-            <button type="button" onclick="openChatMentionTarget('${m.type}', '${m.id}')"
+            <button type="button" onclick="openChatMentionTarget('${safeMType}', '${escapeHtml(m.id)}')"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${isProj ? 'bg-[#EBF5F5] text-[#1F6F78] border-[#1F6F78]/25 hover:bg-[#D9EEEE]' : 'bg-[#FEF3C7] text-[#92400E] border-[#D97706]/25 hover:bg-[#FDE68A]'}">
               <span class="text-[9px] font-bold uppercase tracking-wider">${isProj ? 'Projeto' : 'Tarefa'}</span>
               <span class="truncate max-w-[200px]">${escapeHtml(m.label)}</span>
@@ -17179,17 +17247,19 @@
       if (msg.attachments && msg.attachments.length > 0) {
         html += `<div class="space-y-1.5 mt-2 text-left">`;
         msg.attachments.forEach(att => {
-          const isImg = (att.type || '').startsWith('image/') && att.dataUrl;
+          const safeImg = safeImageSrc(att.dataUrl);
+          const safeHref = safeAttachmentHref(att.dataUrl);
+          const isImg = /^image\/(png|jpeg|jpg|webp|gif)$/i.test(att.type || '') && Boolean(safeImg);
           if (isImg) {
             html += `
-              <a href="${att.dataUrl}" download="${escapeHtml(att.name)}" target="_blank" class="block group/img">
-                <img src="${att.dataUrl}" alt="${escapeHtml(att.name)}" class="max-h-44 rounded-xl border border-[#E4DDD3] object-cover shadow-2xs">
+              <a href="${escapeHtml(safeImg)}" download="${escapeHtml(att.name)}" target="_blank" rel="noopener noreferrer" class="block group/img">
+                <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(att.name)}" class="max-h-44 rounded-xl border border-[#E4DDD3] object-cover shadow-2xs">
                 <span class="text-[10px] text-[#6B7677] group-hover/img:text-[#1F6F78] block mt-0.5 truncate">${escapeHtml(att.name)} · ${formatFileSizePt(att.size)}</span>
               </a>
             `;
-          } else {
+          } else if (safeHref) {
             html += `
-              <a href="${att.dataUrl || '#'}" download="${escapeHtml(att.name)}"
+              <a href="${escapeHtml(safeHref)}" download="${escapeHtml(att.name)}" rel="noopener noreferrer"
                 class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white/90 border border-[#E4DDD3] hover:border-[#1F6F78]/50 transition-colors text-xs text-[#1A1A1A]">
                 <svg class="w-4 h-4 text-[#1F6F78] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                 <div class="min-w-0 flex-1">
@@ -17213,8 +17283,8 @@
       const threadKey = getChatThreadKey(activeChatId);
       const msgs = localChatMessagesMap[threadKey] || [];
       const currentEmail = (currentUser?.email || '').toLowerCase();
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || currentEmail.includes('ps4');
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || currentEmail.includes('tiagoperesmendes@gmail.com');
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       const currentName = currentUser?.name || currentUser?.user_metadata?.full_name || (currentEmail.includes('leonor') ? 'Leonor Rodrigues' : 'Tiago Mendes');
       const myInitials = currentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || (currentEmail.includes('leonor') ? 'LR' : 'TM');
 
@@ -17227,7 +17297,7 @@
             <div class="w-12 h-12 rounded-full bg-[#FAF0E6] flex items-center justify-center text-[#1F6F78] mb-2 shadow-2xs">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
             </div>
-            <p class="font-semibold text-[#1A1A1A]">Início da conversa com ${activeConv ? activeConv.name : 'este contacto'}</p>
+            <p class="font-semibold text-[#1A1A1A]">Início da conversa com ${escapeHtml(activeConv ? activeConv.name : 'este contacto')}</p>
             <p class="text-[11px] text-[#8A8A8A]">As mensagens enviadas ficam registadas no sistema MODO.</p>
           </div>
         `;
@@ -17245,7 +17315,7 @@
         const extrasHtml = renderChatMessageExtras(msg);
 
         const deleteBtnHtml = canDelete ? `
-            <button type="button" onclick="deleteChatMessage('${msg.id}')" title="Eliminar mensagem"
+            <button type="button" onclick="deleteChatMessage('${escapeHtml(msg.id)}')" title="Eliminar mensagem"
               class="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg text-[#8A8A8A] hover:text-[#E11D48] hover:bg-[#FDE8E8]/60 cursor-pointer shrink-0 self-center">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -17279,7 +17349,7 @@
                   ${msg.text ? `<div class="text-xs text-[#1A1A1A] leading-relaxed whitespace-pre-wrap text-left">${escapeHtml(msg.text)}</div>` : ''}
                   ${extrasHtml}
                   <div class="flex items-center justify-end gap-1 text-[10px] text-[#8A8A8A] mt-0.5">
-                    <span>${msg.time || 'Agora'}</span>
+                    <span>${escapeHtml(msg.time || 'Agora')}</span>
                     <svg class="w-3.5 h-3.5 text-[#1F6F78]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7m-14 4l4 4L19 7"></path>
                     </svg>
@@ -17292,13 +17362,13 @@
           return `
               <div class="flex items-end gap-2 max-w-[85%] sm:max-w-md group">
                 <div class="w-7 h-7 rounded-full ${avatarBg} text-white flex items-center justify-center text-[10px] font-bold shrink-0 mb-1 font-title shadow-2xs">
-                  ${initials}
+                  ${escapeHtml(initials)}
                 </div>
                 <div class="bg-white/85 border border-white/80 rounded-2xl rounded-bl-xs p-3.5 shadow-xs space-y-1 backdrop-blur-md">
-                  ${isGroup ? `<div class="text-[10px] font-semibold text-[#1F6F78]">${msg.senderName} <span class="text-[#5B6668] font-normal">(${msg.senderRole || 'Consultor'})</span></div>` : ''}
+                  ${isGroup ? `<div class="text-[10px] font-semibold text-[#1F6F78]">${escapeHtml(msg.senderName)} <span class="text-[#5B6668] font-normal">(${escapeHtml(msg.senderRole || 'Consultor')})</span></div>` : ''}
                   ${msg.text ? `<div class="text-xs text-[#1F2A2B] leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</div>` : ''}
                   ${extrasHtml}
-                  <div class="text-[10px] text-[#5B6668] text-right mt-0.5">${msg.time || 'Agora'}</div>
+                  <div class="text-[10px] text-[#5B6668] text-right mt-0.5">${escapeHtml(msg.time || 'Agora')}</div>
                 </div>
                 ${deleteBtnHtml}
               </div>
@@ -17324,7 +17394,7 @@
     }
 
     function sendChatMessage() {
-      const isViewer = (currentUser?.user_metadata?.role === 'viewer') || ((currentUser?.email || '').toLowerCase().includes('ps4'));
+      const isViewer = (currentUser?.user_metadata?.role === 'viewer');
       if (isViewer) {
         showToast('Modo Observador: O seu perfil tem acesso exclusivo de consulta.');
         return;
@@ -17337,7 +17407,7 @@
       const hasMentions = pendingChatMentions.length > 0;
       if (!text && !hasAttachments && !hasMentions) return;
 
-      const userEmail = (currentUser?.email || 'tiagoperesmendes@gmail.com').toLowerCase();
+      const userEmail = (currentUser?.email || '').toLowerCase();
       let authorName = currentUser?.name || currentUser?.user_metadata?.full_name || 'Tiago Mendes';
       let roleTitle = 'Diretor Geral';
 
@@ -17503,7 +17573,7 @@
       }
     }
     function openAnnouncementModal() {
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       if (!isDirector) {
         showToast('Acesso Restrito: A publicação de comunicados oficiais é reservada ao Diretor Geral.');
         return;
@@ -17534,7 +17604,7 @@
 
     function handleCreateAnnouncement(e) {
       e.preventDefault();
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       if (!isDirector) {
         showToast('Acesso Restrito: Apenas o Diretor pode publicar anúncios.');
         closeAnnouncementModal();
@@ -17572,7 +17642,7 @@
     }
 
     function deleteAnnouncement(annId) {
-      const isDirector = (currentUser?.user_metadata?.role === 'director') || ((currentUser?.email || '').toLowerCase().includes('tiagoperesmendes@gmail.com'));
+      const isDirector = (currentUser?.user_metadata?.role === 'director');
       if (!isDirector) {
         showToast('Apenas o Diretor pode eliminar anúncios.');
         return;
@@ -17791,7 +17861,7 @@
     function isCurrentUserDirector() {
       const email = (currentUser?.email || '').toLowerCase().trim();
       const role = currentUser?.user_metadata?.role || '';
-      return role === 'director' || email === 'tiagoperesmendes@gmail.com';
+      return role === 'director';
     }
 
     function getProjectApprovalActionHtml(proj, compact = false) {
@@ -18433,8 +18503,8 @@
     }
 
     function buildEmbeddableUrl(rawUrl) {
-      if (!rawUrl) return { embedUrl: '', isGoogleDrive: false };
-      const url = rawUrl.trim();
+      const url = safeHttpUrl(rawUrl);
+      if (!url) return { embedUrl: '', isGoogleDrive: false };
       let m;
       if ((m = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/))) {
         return { embedUrl: `https://docs.google.com/document/d/${m[1]}/preview`, isGoogleDrive: true };
@@ -18675,6 +18745,13 @@
     function onProjectDocFileSelected(input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
+      const mime = (file.type || '').toLowerCase();
+      if (!ALLOWED_UPLOAD_MIMES.has(mime)) {
+        showToast('Tipo de ficheiro não permitido. Utiliza PDF, PNG, JPG, WEBP, TXT, CSV ou Office (SVG/HTML bloqueados).');
+        input.value = '';
+        pendingUploadDocFile = null;
+        return;
+      }
       if (file.size > 4.2 * 1024 * 1024) {
         showToast('O ficheiro ultrapassa 4 MB. Para ficheiros maiores, anexa o link do Google Drive.');
         input.value = '';
@@ -18867,11 +18944,13 @@
       const extBtn = document.getElementById('doc-viewer-external-btn');
       const dlBtn = document.getElementById('doc-viewer-download-btn');
       if (extBtn) {
-        if (doc.url) { extBtn.href = doc.url; extBtn.classList.remove('hidden'); }
+        const safeExt = safeHttpUrl(doc.url);
+        if (safeExt) { extBtn.href = safeExt; extBtn.rel = 'noopener noreferrer'; extBtn.classList.remove('hidden'); }
         else extBtn.classList.add('hidden');
       }
       if (dlBtn) {
-        if (doc.dataUrl) { dlBtn.href = doc.dataUrl; dlBtn.download = doc.fileName || doc.label; dlBtn.classList.remove('hidden'); }
+        const safeDl = safeAttachmentHref(doc.dataUrl);
+        if (safeDl) { dlBtn.href = safeDl; dlBtn.download = doc.fileName || doc.label; dlBtn.classList.remove('hidden'); }
         else dlBtn.classList.add('hidden');
       }
 
@@ -18932,14 +19011,14 @@
         } else if (doc.kind === 'file' && doc.dataUrl) {
           const mime = (doc.mimeType || '').toLowerCase();
           const fname = (doc.fileName || doc.label || '').toLowerCase();
-          if (mime.includes('pdf') || fname.endsWith('.pdf')) {
+          if (mime === 'application/pdf' || fname.endsWith('.pdf')) {
             const blobUrl = dataUrlToBlobUrl(doc.dataUrl);
             projectDocViewerState.blobUrl = blobUrl;
-            body.innerHTML = `<iframe src="${blobUrl}" title="${escapeHtml(doc.label)}" class="w-full h-full border-0 bg-white"></iframe>`;
-          } else if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/.test(fname)) {
+            body.innerHTML = `<iframe src="${escapeHtml(blobUrl)}" title="${escapeHtml(doc.label)}" sandbox="allow-same-origin allow-downloads" referrerpolicy="no-referrer" class="w-full h-full border-0 bg-white"></iframe>`;
+          } else if (/^image\/(png|jpeg|jpg|webp|gif)$/i.test(mime) && safeImageSrc(doc.dataUrl)) {
             body.innerHTML = `
               <div class="flex-1 overflow-auto p-6 flex items-center justify-center">
-                <img src="${doc.dataUrl}" alt="${escapeHtml(doc.label)}" class="max-w-full max-h-full rounded-xl shadow-md border border-[#1F2A2B]/10 bg-white">
+                <img src="${escapeHtml(safeImageSrc(doc.dataUrl))}" alt="${escapeHtml(doc.label)}" class="max-w-full max-h-full rounded-xl shadow-md border border-[#1F2A2B]/10 bg-white">
               </div>
             `;
           } else if (mime.startsWith('text/') || /\.(txt|md|csv)$/.test(fname)) {
@@ -18975,13 +19054,17 @@
           }
         } else if (doc.url) {
           const { embedUrl } = buildEmbeddableUrl(doc.url);
-          body.innerHTML = `
-            <div class="px-5 py-2 bg-[#F2F7F7] border-b border-[#1F6F78]/12 flex items-center justify-between gap-3 text-[11px] text-[#4A6265] shrink-0">
-              <span class="truncate">A pré-visualizar no site: <strong class="text-[#1F2A2B]">${escapeHtml(doc.url)}</strong></span>
-              <span class="shrink-0">Se o serviço exigir sessão ou bloquear incorporação, clica em «Abrir num separador».</span>
-            </div>
-            <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(doc.label)}" class="w-full flex-1 border-0 bg-white" allow="autoplay; fullscreen"></iframe>
-          `;
+          if (!embedUrl) {
+            body.innerHTML = `<div class="p-8 text-center text-xs text-[#C0392B]">URL inválido ou protocolo não permitido. Apenas links HTTP/HTTPS são suportados.</div>`;
+          } else {
+            body.innerHTML = `
+              <div class="px-5 py-2 bg-[#F2F7F7] border-b border-[#1F6F78]/12 flex items-center justify-between gap-3 text-[11px] text-[#4A6265] shrink-0">
+                <span class="truncate">A pré-visualizar no site: <strong class="text-[#1F2A2B]">${escapeHtml(doc.url)}</strong></span>
+                <span class="shrink-0">Se o serviço exigir sessão ou bloquear incorporação, clica em «Abrir num separador».</span>
+              </div>
+              <iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(doc.label)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" class="w-full flex-1 border-0 bg-white" allow="fullscreen"></iframe>
+            `;
+          }
         } else {
           body.innerHTML = `<div class="p-8 text-center text-xs text-[#6B7677]">Sem conteúdo disponível para pré-visualização.</div>`;
         }

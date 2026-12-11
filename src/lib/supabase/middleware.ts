@@ -1,5 +1,8 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getRequiredSupabaseEnv } from './env';
+
+const PUBLIC_AUTH_PATHS = ['/login', '/auth/callback'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -8,8 +11,7 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://phdwhcoyzrmucklysqzv.supabase.co';
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_rB0KeruABhwbSXpnglEhww_Lte2BL6J';
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = getRequiredSupabaseEnv();
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -37,16 +39,19 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  // Validação criptográfica da sessão junto do servidor Supabase Auth
   const { data: { user } } = await supabase.auth.getUser();
 
-  // Redirecionamento se não autenticado para rotas protegidas (exceto /login)
-  const isAuthRoute = request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/auth');
-  const isPublicStatic = request.nextUrl.pathname.startsWith('/_next') || request.nextUrl.pathname.includes('.');
+  // Default-deny: apenas rotas explicitamente listadas são públicas (incluindo proteção de '/')
+  const pathname = request.nextUrl.pathname;
+  const isPublicAuthRoute = PUBLIC_AUTH_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(p + '/')
+  );
 
-  if (!user && !isAuthRoute && !isPublicStatic && request.nextUrl.pathname !== '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    return NextResponse.redirect(url);
+  if (!user && !isPublicAuthRoute) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/login';
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;

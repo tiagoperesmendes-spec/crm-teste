@@ -114,30 +114,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, RolePermissions> = {
   },
 };
 
-export const AUTHORIZED_ACCOUNTS = {
-  'tiagoperesmendes@gmail.com': {
-    name: 'Tiago Mendes',
-    role: 'director' as UserRole,
-    title: 'Diretor(a) de Comunicação',
-    password: 'Direcao2026!'
-  },
-  'leonor.rp.faculdade@gmail.com': {
-    name: 'Leonor Rodrigues',
-    role: 'press_officer' as UserRole,
-    title: 'Técnico(a) de Comunicação',
-    password: 'Modo2026!'
-  },
-  'tiagoperesmendesps4@gmail.com': {
-    name: 'Tiago Mendes (Convidado)',
-    role: 'viewer' as UserRole,
-    title: 'Visualização (Apenas Leitura)',
-    password: 'Convidado2026!'
-  }
-};
+// Credenciais removidas do código-fonte — autenticação e perfis são geridos exclusivamente via Supabase Auth + public.profiles
 
 export function getRolePermissions(role: string | null | undefined): RolePermissions {
+  // Fail-closed: qualquer role em falta ou desconhecida cai sempre para 'viewer' (apenas leitura)
   if (!role || !(role in ROLE_PERMISSIONS)) {
-    return ROLE_PERMISSIONS.director;
+    return ROLE_PERMISSIONS.viewer;
   }
   return ROLE_PERMISSIONS[role as UserRole];
 }

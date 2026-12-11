@@ -26,9 +26,9 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
-# Variáveis de ambiente locais (NUNCA enviar para o GitHub)
-.env*.local
+# Variáveis de ambiente locais e de produção (NUNCA enviar para o GitHub)
 .env
+.env.*
 !.env.example
 
 # Plataformas de alojamento (gerados no deploy)
@@ -37,7 +37,4 @@ yarn-error.log*
 
 # Backups e ficheiros temporários de scratch
 *.bak
-scratch/chrome_profile/
-scratch/*.txt
-scratch/*.html
-scratch/*.bat
+scratch/
