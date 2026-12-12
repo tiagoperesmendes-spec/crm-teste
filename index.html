@@ -2080,6 +2080,35 @@
             <span id="sidebar-tasks-count"
               class="bg-white/15 text-[#CFE6E8] text-[10px] font-semibold px-2 py-0.5 rounded-full">20</span>
           </button>
+
+          <!-- 4. Comunicação (Chat) -->
+          <button onclick="switchView('communication')" id="nav-communication"
+            class="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#EAF5F6] hover:bg-white/10 hover:text-white transition-all cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-[#CFE6E8]" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Comunicação</span>
+            </div>
+            <span id="sidebar-comm-count"
+              class="bg-white/15 text-[#CFE6E8] text-[10px] font-semibold px-2 py-0.5 rounded-full">3</span>
+          </button>
+
+          <!-- 5. Anúncios da Direção -->
+          <button onclick="switchView('announcements')" id="nav-announcements"
+            class="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#EAF5F6] hover:bg-white/10 hover:text-white transition-all cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-[#CFE6E8]" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <span>Anúncios</span>
+            </div>
+            <span id="sidebar-announcements-count"
+              class="bg-white/15 text-[#CFE6E8] text-[10px] font-semibold px-2 py-0.5 rounded-full">3</span>
+          </button>
         </div>
 
         <!-- ========================================== -->
