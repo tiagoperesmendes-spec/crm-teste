@@ -2349,60 +2349,11 @@
             <section class="glass-surface glass-wash rounded-[24px] p-6 sm:p-7 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-[#1F2A2B]/10">
                 <h3 class="text-lg font-bold text-[#1F2A2B] font-title">Agenda</h3>
-                <span class="text-xs text-[#5B6668]">3 entregas em 7 dias</span>
+                <span id="dash-agenda-counter" class="text-xs text-[#5B6668] tabular-nums">Sem entregas em 7 dias</span>
               </div>
 
-              <div class="space-y-4">
-                <!-- Item 1 -->
-                <div onclick="openProjectDetail('proj-agenda-1')"
-                  class="flex items-start gap-3.5 p-2 rounded-2xl hover:bg-white/40 transition-all cursor-pointer group">
-                  <div
-                    class="w-13 h-13 rounded-[14px] bg-[#D5EAEC] border border-white/60 flex flex-col items-center justify-center shrink-0">
-                    <span class="text-[10px] uppercase font-bold text-[#1F6F78] leading-none tracking-wider">NOV</span>
-                    <span class="text-[20px] font-bold text-[#1F2A2B] leading-tight">23</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <h4
-                      class="text-xs font-semibold text-[#1F2A2B] group-hover:text-[#1F6F78] transition-colors truncate">
-                      Comunicado Solaris Energia
-                    </h4>
-                    <p class="text-[11px] text-[#5B6668] mt-0.5 truncate">10:00 · 14 jornalistas</p>
-                  </div>
-                </div>
-
-                <!-- Item 2 -->
-                <div onclick="openProjectDetail('proj-agenda-2')"
-                  class="flex items-start gap-3.5 p-2 rounded-2xl hover:bg-white/40 transition-all cursor-pointer group">
-                  <div
-                    class="w-13 h-13 rounded-[14px] bg-[#DCEDE2] border border-white/60 flex flex-col items-center justify-center shrink-0">
-                    <span class="text-[10px] uppercase font-bold text-[#3F7A5A] leading-none tracking-wider">NOV</span>
-                    <span class="text-[20px] font-bold text-[#1F2A2B] leading-tight">24</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <h4
-                      class="text-xs font-semibold text-[#1F2A2B] group-hover:text-[#3F7A5A] transition-colors truncate">
-                      Dossier Festival Lumen
-                    </h4>
-                    <p class="text-[11px] text-[#5B6668] mt-0.5 truncate">Entrega ao cliente</p>
-                  </div>
-                </div>
-
-                <!-- Item 3 -->
-                <div onclick="openProjectDetail('proj-agenda-3')"
-                  class="flex items-start gap-3.5 p-2 rounded-2xl hover:bg-white/40 transition-all cursor-pointer group">
-                  <div
-                    class="w-13 h-13 rounded-[14px] bg-[#F6E8CC] border border-white/60 flex flex-col items-center justify-center shrink-0">
-                    <span class="text-[10px] uppercase font-bold text-[#8A6A1C] leading-none tracking-wider">NOV</span>
-                    <span class="text-[20px] font-bold text-[#1F2A2B] leading-tight">26</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <h4
-                      class="text-xs font-semibold text-[#1F2A2B] group-hover:text-[#8A6A1C] transition-colors truncate">
-                      Clipping Vinhos do Douro
-                    </h4>
-                    <p class="text-[11px] text-[#5B6668] mt-0.5 truncate">Relatório semanal</p>
-                  </div>
-                </div>
+              <div id="dash-agenda-container" class="space-y-3">
+                <!-- Preenchido dinamicamente por renderDashboardAgenda() -->
               </div>
             </section>
 
@@ -9136,6 +9087,134 @@
       }, 3500);
     }
 
+    function openAgendaItem(kind, id, projectId) {
+      if (kind === 'project') {
+        if (typeof openProjectDetail === 'function') openProjectDetail(id);
+        return;
+      }
+      if (currentUserPermissions()?.isReadOnly) {
+        if (projectId && typeof openProjectDetail === 'function') {
+          openProjectDetail(projectId);
+        } else if (typeof switchView === 'function') {
+          switchView('tasks');
+        }
+        return;
+      }
+      if (typeof openEditTaskModal === 'function') openEditTaskModal(id);
+    }
+
+    function renderDashboardAgenda() {
+      const container = document.getElementById('dash-agenda-container');
+      const counterEl = document.getElementById('dash-agenda-counter');
+      if (!container) return;
+
+      const parseLocalIso = (str) => {
+        if (!str || typeof str !== 'string') return null;
+        const m = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return null;
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return isNaN(d.getTime()) ? null : d;
+      };
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const endDate = new Date(today);
+      endDate.setDate(today.getDate() + 7);
+      endDate.setHours(23, 59, 59, 999);
+
+      const isProjDone = (p) => p.status === 'concluido' || p.status === 'completed';
+      const isTaskDone = (t) => t.status === 'concluida' || t.status === 'completed';
+
+      const items = [];
+
+      (localProjects || []).forEach(p => {
+        if (isProjDone(p)) return;
+        const d = parseLocalIso(p.deadline);
+        if (!d || d < today || d > endDate) return;
+        const client = p.client || p.client_or_brand || 'Geral';
+        items.push({
+          kind: 'project',
+          id: p.id,
+          projectId: p.id,
+          date: d,
+          timeSort: '00:00',
+          title: p.name || 'Projeto',
+          subtitle: `Entrega de projeto · ${client}`
+        });
+      });
+
+      (localTasks || []).forEach(t => {
+        if (isTaskDone(t)) return;
+        const d = parseLocalIso(t.due_date);
+        if (!d || d < today || d > endDate) return;
+        const timePart = t.due_time ? `${t.due_time} · ` : '';
+        const contextPart = t.project_name || t.responsible || 'Tarefa';
+        items.push({
+          kind: 'task',
+          id: t.id,
+          projectId: t.project_id || '',
+          date: d,
+          timeSort: t.due_time || '23:59',
+          title: t.title || 'Tarefa',
+          subtitle: `${timePart}${contextPart}`
+        });
+      });
+
+      items.sort((a, b) => {
+        const diff = a.date.getTime() - b.date.getTime();
+        if (diff !== 0) return diff;
+        return String(a.timeSort).localeCompare(String(b.timeSort));
+      });
+
+      if (counterEl) {
+        if (items.length === 0) counterEl.innerText = 'Sem entregas em 7 dias';
+        else if (items.length === 1) counterEl.innerText = '1 entrega em 7 dias';
+        else counterEl.innerText = `${items.length} entregas em 7 dias`;
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="py-5 text-center text-xs text-[#6B7677]">
+            Nenhuma entrega prevista para os próximos 7 dias.
+          </div>
+        `;
+        return;
+      }
+
+      const monthsPt = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const tones = [
+        { bg: 'bg-[#D5EAEC]', month: 'text-[#1F6F78]', hover: 'group-hover:text-[#1F6F78]' },
+        { bg: 'bg-[#DCEDE2]', month: 'text-[#3F7A5A]', hover: 'group-hover:text-[#3F7A5A]' },
+        { bg: 'bg-[#F6E8CC]', month: 'text-[#8A6A1C]', hover: 'group-hover:text-[#8A6A1C]' },
+        { bg: 'bg-[#E6EEF5]', month: 'text-[#3F6585]', hover: 'group-hover:text-[#3F6585]' }
+      ];
+
+      container.innerHTML = items.slice(0, 5).map((item, idx) => {
+        const tone = tones[idx % tones.length];
+        const mLabel = monthsPt[item.date.getMonth()];
+        const dayNum = String(item.date.getDate()).padStart(2, '0');
+        const safeId = String(item.id || '').replace(/'/g, "\\'");
+        const safeProjId = String(item.projectId || '').replace(/'/g, "\\'");
+        return `
+          <div onclick="openAgendaItem('${item.kind}', '${safeId}', '${safeProjId}')"
+            class="flex items-start gap-3.5 p-2 rounded-2xl hover:bg-white/40 transition-all cursor-pointer group">
+            <div
+              class="w-13 h-13 rounded-[14px] ${tone.bg} border border-white/60 flex flex-col items-center justify-center shrink-0">
+              <span class="text-[10px] uppercase font-bold ${tone.month} leading-none tracking-wider">${mLabel}</span>
+              <span class="text-[20px] font-bold text-[#1F2A2B] leading-tight tabular-nums">${dayNum}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h4
+                class="text-xs font-semibold text-[#1F2A2B] ${tone.hover} transition-colors truncate">
+                ${escapeHtml(item.title)}
+              </h4>
+              <p class="text-[11px] text-[#5B6668] mt-0.5 truncate">${escapeHtml(item.subtitle)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderDashboardPendingApprovals() {
       const container = document.getElementById('dash-pending-approvals-container');
       const countEl = document.getElementById('dash-pending-approvals-count');
@@ -9189,6 +9268,7 @@
     function renderAll() {
       updateDashboardGreeting();
       renderDashboardTodayTasks();
+      renderDashboardAgenda();
       renderDashboardPendingApprovals();
       renderDashboardAtRiskProjects();
       renderDashboardTasks();
@@ -9419,6 +9499,7 @@
         document.getElementById('page-subtitle').innerText = "Visão panorâmica: projetos em aberto, o que tenho para fazer e contactos de hoje.";
         updateDashboardGreeting();
         renderDashboardTodayTasks();
+        renderDashboardAgenda();
         renderDashboardPendingApprovals();
         renderDashboardAtRiskProjects();
         renderDashboardTasks();
