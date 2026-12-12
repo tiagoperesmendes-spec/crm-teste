@@ -3383,16 +3383,6 @@
               </div>
             </div>
 
-            <!-- Botão Colunas -->
-            <button type="button" onclick="toggleJournalistColumnsMenu()" id="btn-jour-columns"
-              class="bg-white border border-[#E4DDD3] hover:border-[#1F6F78] rounded-xl px-3 py-1.5 text-xs text-[#6B7677] hover:text-[#1A1A1A] transition-colors cursor-pointer flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2">
-                </path>
-              </svg>
-              <span>Colunas</span>
-            </button>
           </div>
         </div>
 
@@ -3418,8 +3408,7 @@
 
         <!-- Rodapé e Paginação -->
         <div class="flex items-center justify-between text-xs text-[#6B7677] px-1 pt-1">
-          <span id="journalists-pagination-info">A mostrar 1–8 de 20 · Colunas extra (contacto, links) no menu
-            "Colunas"</span>
+          <span id="journalists-pagination-info">A mostrar 1–8 de 20 jornalistas</span>
           <div class="flex items-center gap-2">
             <button id="btn-jour-prev" onclick="changeJourPage(-1)"
               class="btn-secondary py-1.5 px-3 text-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">Anterior</button>
@@ -10642,7 +10631,7 @@
         if (totalFiltered === 0) {
           pagInfo.innerText = "A mostrar 0 de 0 jornalistas";
         } else {
-          pagInfo.innerText = `A mostrar ${startIndex + 1}–${Math.min(startIndex + pageSize, totalFiltered)} de ${totalFiltered} · Colunas extra (contacto, links) no menu "Colunas"`;
+          pagInfo.innerText = `A mostrar ${startIndex + 1}–${Math.min(startIndex + pageSize, totalFiltered)} de ${totalFiltered} jornalistas`;
         }
       }
 
