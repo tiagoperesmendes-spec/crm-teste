@@ -8928,7 +8928,34 @@
     // ==========================================
     // 4. ARMAZENAMENTO LOCAL & SINCRONIZAÇÃO
     // ==========================================
+    function runOneTimeOperationalResetIfNeeded() {
+      try {
+        if (localStorage.getItem('rep_clean_operational_v1') === 'true') return;
+        // Limpar dados operacionais antigos (projetos, tarefas, contactos, docs, anúncios, mensagens)
+        // Mantendo intactos: jornalistas, meios e acessos de utilizadores
+        localStorage.setItem('rep_projects', '[]');
+        localStorage.setItem('rep_tasks', '[]');
+        localStorage.setItem('rep_contacts', '[]');
+        localStorage.setItem('rep_clippings', '[]');
+        localStorage.setItem('rep_project_docs', '{}');
+        localStorage.setItem('rep_announcements', '[]');
+        localStorage.setItem('rep_chat_messages_map', JSON.stringify({ 'channel-geral': [], 'dm-tiago-leonor': [] }));
+
+        // Preservar jornalistas existentes, limpando apenas datas de teste de último contacto
+        const rawJours = localStorage.getItem('rep_journalists');
+        if (rawJours) {
+          const parsedJours = JSON.parse(rawJours);
+          if (Array.isArray(parsedJours)) {
+            const cleanedJours = parsedJours.map(j => ({ ...j, last_contact_date: null, days_inactive: null, last_project_name: '' }));
+            localStorage.setItem('rep_journalists', JSON.stringify(cleanedJours));
+          }
+        }
+        localStorage.setItem('rep_clean_operational_v1', 'true');
+      } catch (e) { }
+    }
+
     function loadFromLocalStorageFallback() {
+      runOneTimeOperationalResetIfNeeded();
       try {
         const parseArr = (key) => {
           const val = JSON.parse(localStorage.getItem(key) || '[]');
@@ -16744,14 +16771,20 @@
     let currentCommTab = 'announcements';
 
     function initCommunicationData() {
+      if (typeof runOneTimeOperationalResetIfNeeded === 'function') {
+        runOneTimeOperationalResetIfNeeded();
+      }
       const savedAnn = localStorage.getItem('rep_announcements');
       if (savedAnn) {
-        try { localAnnouncements = JSON.parse(savedAnn); } catch (e) { localAnnouncements = [...INITIAL_ANNOUNCEMENTS]; }
+        try {
+          const parsedAnn = JSON.parse(savedAnn);
+          localAnnouncements = Array.isArray(parsedAnn) ? parsedAnn : [];
+        } catch (e) { localAnnouncements = []; }
       } else {
-        localAnnouncements = [...INITIAL_ANNOUNCEMENTS];
+        localAnnouncements = [];
       }
 
-      // Filtrar conversas para incluir estritamente conversas de contas ativas autorizadas
+      // Manter os canais de conversa estruturais limpos (sem mensagens de exemplo)
       const validIds = INITIAL_CHAT_CONVERSATIONS.map(c => c.id);
       const savedConvs = localStorage.getItem('rep_chat_conversations');
       if (savedConvs) {
@@ -16768,35 +16801,23 @@
         localChatConversations = [...INITIAL_CHAT_CONVERSATIONS];
       }
 
+      const emptyMap = { 'channel-geral': [], 'dm-tiago-leonor': [] };
       const savedMsgs = localStorage.getItem('rep_chat_messages_map');
       if (savedMsgs) {
         try {
           const parsed = JSON.parse(savedMsgs);
-          localChatMessagesMap = { ...INITIAL_CHAT_MESSAGES_MAP, ...parsed };
-          delete localChatMessagesMap['dm-helena'];
-          delete localChatMessagesMap['dm-carlos'];
-
-          if (!localChatMessagesMap['dm-tiago-leonor']) {
-            localChatMessagesMap['dm-tiago-leonor'] = [...INITIAL_CHAT_MESSAGES_MAP['dm-tiago-leonor']];
-          }
-          const legacyMsgs = [...(parsed['dm-tiago'] || []), ...(parsed['dm-leonor'] || [])];
-          legacyMsgs.forEach(m => {
-            if (!localChatMessagesMap['dm-tiago-leonor'].some(existing => existing.id === m.id || (existing.text === m.text && existing.time === m.time && existing.senderEmail === m.senderEmail))) {
-              localChatMessagesMap['dm-tiago-leonor'].push(m);
-            }
-          });
-          localChatMessagesMap['dm-tiago'] = localChatMessagesMap['dm-tiago-leonor'];
-          localChatMessagesMap['dm-leonor'] = localChatMessagesMap['dm-tiago-leonor'];
+          localChatMessagesMap = {
+            'channel-geral': Array.isArray(parsed['channel-geral']) ? parsed['channel-geral'] : [],
+            'dm-tiago-leonor': Array.isArray(parsed['dm-tiago-leonor']) ? parsed['dm-tiago-leonor'] : []
+          };
         } catch (e) {
-          localChatMessagesMap = { ...INITIAL_CHAT_MESSAGES_MAP };
-          localChatMessagesMap['dm-tiago'] = localChatMessagesMap['dm-tiago-leonor'];
-          localChatMessagesMap['dm-leonor'] = localChatMessagesMap['dm-tiago-leonor'];
+          localChatMessagesMap = { ...emptyMap };
         }
       } else {
-        localChatMessagesMap = { ...INITIAL_CHAT_MESSAGES_MAP };
-        localChatMessagesMap['dm-tiago'] = localChatMessagesMap['dm-tiago-leonor'];
-        localChatMessagesMap['dm-leonor'] = localChatMessagesMap['dm-tiago-leonor'];
+        localChatMessagesMap = { ...emptyMap };
       }
+      localChatMessagesMap['dm-tiago'] = localChatMessagesMap['dm-tiago-leonor'];
+      localChatMessagesMap['dm-leonor'] = localChatMessagesMap['dm-tiago-leonor'];
     }
 
     function syncCommunicationStorage() {
