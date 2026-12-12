@@ -2780,131 +2780,97 @@
           </div>
         </div>
 
-        <!-- Linha 2 de Controlos: Filtros por PRAZO -->
-        <div class="flex items-center gap-3 text-xs pt-0.5 flex-wrap">
-          <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A] w-12 shrink-0">PRAZO</span>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="task-filter-prazo-all" onclick="setTasksDeadlineFilter('all')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs">
-              <span>Todas</span>
-              <span id="task-prazo-count-all" class="text-[11px] font-semibold opacity-90">0</span>
-            </button>
-            <button type="button" id="task-filter-prazo-overdue" onclick="setTasksDeadlineFilter('overdue')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>Atrasadas</span>
-              <span id="task-prazo-count-overdue" class="text-[11px] font-bold">0</span>
-            </button>
-            <button type="button" id="task-filter-prazo-today" onclick="setTasksDeadlineFilter('today')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>Hoje</span>
-              <span id="task-prazo-count-today" class="text-[11px] text-[#8A8A8A]">0</span>
-            </button>
-            <button type="button" id="task-filter-prazo-week" onclick="setTasksDeadlineFilter('week')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>Esta semana</span>
-              <span id="task-prazo-count-week" class="text-[11px] text-[#8A8A8A]">0</span>
+        <!-- Barra Compacta de 2 Filtros Principais: Prazo / Dia + Estado -->
+        <div class="flex items-center gap-2.5 text-xs pt-0.5 flex-wrap">
+          <!-- Filtro 1: Prazo / Dia (abre popover com períodos e intervalo personalizado) -->
+          <div class="relative">
+            <button type="button" id="btn-tasks-dates-toggle" onclick="toggleTasksDatesMenu(event)"
+              class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-[#E4DDD3] text-[#1F2A2B] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-2 shadow-2xs">
+              <svg class="w-3.5 h-3.5 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              <span id="btn-tasks-dates-label">Prazo: Todas</span>
+              <svg id="btn-tasks-dates-chevron" class="w-3.5 h-3.5 text-[#8A8A8A] transition-transform duration-150"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
             </button>
 
-            <!-- Popover Datas... (posicionamento fixo dinâmico sem clipping) -->
-            <div class="relative">
-              <button type="button" id="btn-tasks-dates-toggle" onclick="toggleTasksDatesMenu(event)"
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-[#8A8A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <span id="btn-tasks-dates-label">Datas...</span>
-                <svg id="btn-tasks-dates-chevron" class="w-3.5 h-3.5 text-[#8A8A8A] transition-transform duration-150"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-
-              <!-- Popover de Períodos e Intervalo Personalizado -->
-              <div id="tasks-dates-popover"
-                class="hidden fixed w-72 bg-white border border-[#E4DDD3] rounded-2xl shadow-xl z-[9990] p-3 text-xs space-y-2.5">
-                <div class="space-y-1">
-                  <button type="button" onclick="applyQuickTaskDate('today')"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
-                    <span>Hoje</span>
-                    <span id="tasks-date-hint-today" class="text-[#6B7677] text-[11px]">—</span>
-                  </button>
-                  <button type="button" onclick="applyQuickTaskDate('tomorrow')"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
-                    <span>Amanhã</span>
-                    <span id="tasks-date-hint-tomorrow" class="text-[#6B7677] text-[11px]">—</span>
-                  </button>
-                  <button type="button" onclick="applyQuickTaskDate('week')"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
-                    <span>Esta semana</span>
-                    <span id="tasks-date-hint-week" class="text-[#6B7677] text-[11px]">—</span>
-                  </button>
-                  <button type="button" onclick="applyQuickTaskDate('next_week')"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
-                    <span>Próxima semana</span>
-                    <span id="tasks-date-hint-nextweek" class="text-[#6B7677] text-[11px]">—</span>
-                  </button>
-                  <button type="button" onclick="applyQuickTaskDate('overdue')"
-                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#E11D48] cursor-pointer">
-                    <span>Atrasadas</span>
-                    <span class="text-[#E11D48] text-[11px]">antes de hoje</span>
-                  </button>
+            <!-- Popover de Períodos e Intervalo Personalizado -->
+            <div id="tasks-dates-popover"
+              class="hidden fixed w-72 bg-white border border-[#E4DDD3] rounded-2xl shadow-xl z-[9990] p-3 text-xs space-y-2.5">
+              <div class="space-y-1">
+                <button type="button" onclick="applyQuickTaskDate('all')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
+                  <span>Todas as datas</span>
+                  <span id="task-prazo-count-all" class="text-[#6B7677] text-[11px] tabular-nums">0</span>
+                </button>
+                <button type="button" onclick="applyQuickTaskDate('overdue')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#E11D48] cursor-pointer">
+                  <span>Atrasadas</span>
+                  <span id="task-prazo-count-overdue" class="text-[#E11D48] text-[11px] font-semibold tabular-nums">0</span>
+                </button>
+                <button type="button" onclick="applyQuickTaskDate('today')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
+                  <span>Hoje</span>
+                  <span id="tasks-date-hint-today" class="text-[#6B7677] text-[11px] tabular-nums">—</span>
+                </button>
+                <button type="button" onclick="applyQuickTaskDate('tomorrow')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
+                  <span>Amanhã</span>
+                  <span id="tasks-date-hint-tomorrow" class="text-[#6B7677] text-[11px] tabular-nums">—</span>
+                </button>
+                <button type="button" onclick="applyQuickTaskDate('week')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
+                  <span>Esta semana</span>
+                  <span id="tasks-date-hint-week" class="text-[#6B7677] text-[11px] tabular-nums">—</span>
+                </button>
+                <button type="button" onclick="applyQuickTaskDate('next_week')"
+                  class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[#1F2A2B] cursor-pointer">
+                  <span>Próxima semana</span>
+                  <span id="tasks-date-hint-nextweek" class="text-[#6B7677] text-[11px] tabular-nums">—</span>
+                </button>
+              </div>
+              <div class="pt-2.5 border-t border-[#1F2A2B]/[0.08] space-y-2">
+                <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B7677] block">INTERVALO
+                  PERSONALIZADO</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="task-custom-date-start" class="block text-[10px] text-[#6B7677] mb-1">Início</label>
+                    <input type="date" id="task-custom-date-start"
+                      class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
+                  </div>
+                  <div>
+                    <label for="task-custom-date-end" class="block text-[10px] text-[#6B7677] mb-1">Fim</label>
+                    <input type="date" id="task-custom-date-end"
+                      class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
+                  </div>
                 </div>
-                <div class="pt-2.5 border-t border-[#1F2A2B]/[0.08] space-y-2">
-                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B7677] block">INTERVALO
-                    PERSONALIZADO</span>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label for="task-custom-date-start" class="block text-[10px] text-[#6B7677] mb-1">Início</label>
-                      <input type="date" id="task-custom-date-start"
-                        class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
-                    </div>
-                    <div>
-                      <label for="task-custom-date-end" class="block text-[10px] text-[#6B7677] mb-1">Fim</label>
-                      <input type="date" id="task-custom-date-end"
-                        class="w-full p-1.5 bg-white border border-[#1F2A2B]/14 rounded-lg text-[11px] text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78]">
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 pt-0.5">
-                    <button type="button" onclick="clearCustomTaskDateRange()"
-                      class="flex-1 py-1.5 rounded-xl bg-white border border-[#1F2A2B]/14 text-[#5B6668] hover:text-[#1F2A2B] font-medium text-xs transition-all cursor-pointer">
-                      Limpar
-                    </button>
-                    <button type="button" onclick="applyCustomTaskDateRange()"
-                      class="flex-1 py-1.5 rounded-xl bg-[#1C2526] text-white font-semibold text-xs hover:bg-[#2C3839] transition-all cursor-pointer">
-                      Aplicar
-                    </button>
-                  </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                  <button type="button" onclick="clearCustomTaskDateRange()"
+                    class="flex-1 py-1.5 rounded-xl bg-white border border-[#1F2A2B]/14 text-[#5B6668] hover:text-[#1F2A2B] font-medium text-xs transition-all cursor-pointer">
+                    Limpar
+                  </button>
+                  <button type="button" onclick="applyCustomTaskDateRange()"
+                    class="flex-1 py-1.5 rounded-xl bg-[#1C2526] text-white font-semibold text-xs hover:bg-[#2C3839] transition-all cursor-pointer">
+                    Aplicar
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Linha 3 de Controlos: Filtros por ESTADO -->
-        <div class="flex items-center gap-3 text-xs pt-0.5 flex-wrap">
-          <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A] w-12 shrink-0">ESTADO</span>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="task-filter-state-todo" onclick="setTasksStateFilter('por_fazer')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>◌ Por fazer</span>
-              <span id="task-state-count-todo" class="text-[11px] text-[#8A8A8A]">9</span>
-            </button>
-            <button type="button" id="task-filter-state-progress" onclick="setTasksStateFilter('em_curso')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>◐ Em curso</span>
-              <span id="task-state-count-progress" class="text-[11px] text-[#8A8A8A]">4</span>
-            </button>
-            <button type="button" id="task-filter-state-review" onclick="setTasksStateFilter('em_revisao')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>⦿ Em revisão</span>
-              <span id="task-state-count-review" class="text-[11px] text-[#8A8A8A]">0</span>
-            </button>
-            <button type="button" id="task-filter-state-done" onclick="setTasksStateFilter('concluida')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5">
-              <span>✓ Concluídas</span>
-              <span id="task-state-count-done" class="text-[11px] text-[#8A8A8A]">0</span>
-            </button>
+          <!-- Filtro 2: Estado da tarefa (dropdown compacto MODO Liquid Glass) -->
+          <div class="relative min-w-[185px]">
+            <select id="tasks-filter-state-select" onchange="onTasksStateSelectChange(this.value)"
+              class="bg-white border border-[#E4DDD3] rounded-xl px-3.5 py-2 text-xs font-medium text-[#1F2A2B] hover:border-[#1F6F78] focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-8 w-full shadow-2xs">
+              <option value="all">Estado: Todos</option>
+              <option value="por_fazer">Por fazer</option>
+              <option value="em_curso">Em curso</option>
+              <option value="em_revisao">Em revisão</option>
+              <option value="concluida">Concluídas</option>
+            </select>
           </div>
         </div>
 
@@ -4139,7 +4105,7 @@
   <!-- ======================================================== -->
   <!-- PAINEL / DRAWER LATERAL: FICHA DO JORNALISTA (BASE 2 - HIERARQUIA LINEAR) -->
   <!-- ======================================================== -->
-  <div id="panel-journalist-detail" class="fixed inset-0 z-50 hidden">
+  <div id="panel-journalist-detail" class="fixed inset-0 z-[60] hidden">
     <!-- Backdrop com fechar ao clicar -->
     <div onclick="closeJournalistDetailDrawer()"
       class="fixed inset-0 bg-[#1F2A2B]/40 backdrop-blur-sm transition-opacity"></div>
@@ -4284,11 +4250,8 @@
         <div class="border-b border-[#E4DDD3]/70 pb-3">
           <button type="button" onclick="toggleJdSection('historico')"
             class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">HISTÓRICO DE
-                CONTACTOS</span>
-              <span id="jd-completed-contacts-count" class="text-xs text-[#8A8A8A] font-normal">3 concluídos</span>
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">HISTÓRICO DE
+              CONTACTOS</span>
             <svg id="jd-sec-icon-historico" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200" fill="none"
               stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -4305,10 +4268,7 @@
         <div class="border-b border-[#E4DDD3]/70 pb-3">
           <button type="button" onclick="toggleJdSection('pendentes')"
             class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">TAREFAS PENDENTES</span>
-              <span id="jd-pending-contacts-count" class="text-xs text-[#8A8A8A] font-normal">0 pendentes</span>
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">TAREFAS PENDENTES</span>
             <svg id="jd-sec-icon-pendentes" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
               fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -4323,10 +4283,7 @@
         <div class="border-b border-[#E4DDD3]/70 pb-3">
           <button type="button" onclick="toggleJdSection('rgpd')"
             class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">CONSENTIMENTO RGPD</span>
-              <span id="jd-rgpd-badge" class="text-xs font-medium text-[#2E7D32]">Sim</span>
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">CONSENTIMENTO RGPD</span>
             <svg id="jd-sec-icon-rgpd" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200 rotate-180"
               fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -4334,6 +4291,7 @@
           </button>
           <div id="jd-sec-body-rgpd" class="hidden pt-2.5 text-xs">
             <div class="space-y-1 text-[#6B7677] bg-[#FAF8F5] p-3 rounded-xl">
+              <div>Estado: <span id="jd-rgpd-badge" class="font-medium text-[#2E7D32]">Sim</span></div>
               <div>Data do consentimento: <span id="jd-rgpd-date" class="text-[#1A1A1A] font-mono">—</span></div>
               <div>Origem do contacto: <span id="jd-contact-origin" class="text-[#1A1A1A]">—</span></div>
             </div>
@@ -4454,11 +4412,8 @@
         <div class="border-b border-[#E4DDD3]/70 pb-3">
           <button type="button" onclick="toggleOdSection('journalists')"
             class="w-full flex items-center justify-between text-left py-1 group cursor-pointer">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">JORNALISTAS NESTE
-                MEIO</span>
-              <span id="od-associated-count" class="text-xs text-[#8A8A8A] font-normal">4</span>
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677]">JORNALISTAS NESTE
+              MEIO</span>
             <svg id="od-sec-icon-journalists" class="w-4 h-4 text-[#8A8A8A] transition-transform duration-200"
               fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -4995,11 +4950,10 @@
           </div>
         </div>
 
-        <!-- SECÇÃO: PLANEAMENTO & EQUIPA -->
+        <!-- SECÇÃO: PLANEAMENTO -->
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">PLANEAMENTO
-              E EQUIPA</span>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">PLANEAMENTO</span>
             <div class="flex-1 h-px bg-[#1F2A2B]/[0.09]"></div>
           </div>
           <div class="space-y-4">
@@ -5043,13 +4997,6 @@
                 <input type="date" id="project-start-date" class="modo-field cursor-pointer">
               </div>
             </div>
-
-            <div>
-              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Equipa</label>
-              <div class="flex flex-wrap items-center gap-2" id="project-team-chips-container">
-                <!-- Gerado dinamicamente por renderTeamChips() -->
-              </div>
-            </div>
           </div>
         </div>
 
@@ -5059,7 +5006,7 @@
             class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
             <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
             <div class="flex items-center gap-2 text-xs text-[#6B7677]">
-              <span>Objetivo, jornalistas-alvo, briefing, pasta</span>
+              <span>Objetivo, jornalistas-alvo, briefing, ficheiros</span>
               <svg id="new-project-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -5094,15 +5041,38 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="project-link-briefing" class="block font-semibold text-[#1F2A2B] mb-1.5">Link do
-                  briefing</label>
-                <input type="url" id="project-link-briefing" placeholder="https://..." class="modo-field">
+              <!-- Briefing (ficheiro único) -->
+              <div class="space-y-2">
+                <label class="block font-semibold text-[#1F2A2B]">Briefing (ficheiro)</label>
+                <label
+                  class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-[#1F6F78]/35 hover:border-[#1F6F78] hover:bg-[#F2F7F7]/50 transition-all cursor-pointer">
+                  <svg class="w-4 h-4 text-[#1F6F78] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                  </svg>
+                  <span class="text-xs font-medium text-[#1F2A2B] truncate" id="project-briefing-file-label">Carregar ficheiro de briefing</span>
+                  <input type="file" id="project-briefing-file-input" class="hidden"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                    onchange="onProjectBriefingFileSelected(this)">
+                </label>
+                <div id="project-briefing-file-preview" class="empty:hidden"></div>
               </div>
-              <div>
-                <label for="project-link-folder" class="block font-semibold text-[#1F2A2B] mb-1.5">Pasta
-                  partilhada</label>
-                <input type="url" id="project-link-folder" placeholder="https://..." class="modo-field">
+
+              <!-- Ficheiros do projeto (múltiplos ficheiros) -->
+              <div class="space-y-2">
+                <label class="block font-semibold text-[#1F2A2B]">Ficheiros do projeto</label>
+                <label
+                  class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-[#1F6F78]/35 hover:border-[#1F6F78] hover:bg-[#F2F7F7]/50 transition-all cursor-pointer">
+                  <svg class="w-4 h-4 text-[#1F6F78] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 4v16m8-8H4"></path>
+                  </svg>
+                  <span class="text-xs font-medium text-[#1F2A2B] truncate">Adicionar vários ficheiros</span>
+                  <input type="file" id="project-files-input" multiple class="hidden"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                    onchange="onProjectExtraFilesSelected(this)">
+                </label>
+                <div id="project-files-list-preview" class="space-y-1.5 empty:hidden"></div>
               </div>
             </div>
           </div>
@@ -11835,7 +11805,7 @@
             const tone = getStableToneById(j.name || j.id);
             const contactInfo = j.last_contact_date ? formatRelativeDaysPt(j.last_contact_date) : { text: 'Sem contactos' };
             return `
-              <div onclick="openJournalistDetailDrawer('${escapeHtml(j.id)}')" class="p-2 rounded-xl hover:bg-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-between">
+              <div onclick="closeOutletDetailDrawer(); openJournalistDetailDrawer('${escapeHtml(j.id)}');" class="p-2 rounded-xl hover:bg-[#FAF8F5] transition-colors cursor-pointer flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                   <div class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0"
                     style="background-color: ${tone.bg}; color: ${tone.color};">
@@ -14686,81 +14656,72 @@
       const lbl = document.getElementById('btn-tasks-dates-label');
       if (!btn || !lbl) return;
 
-      const isSpecial = tasksPrazoFilter === 'tomorrow' || tasksPrazoFilter === 'next_week' || tasksPrazoFilter === 'custom';
-      if (tasksPrazoFilter === 'tomorrow') {
-        lbl.textContent = 'Amanhã';
+      const isActive = tasksPrazoFilter && tasksPrazoFilter !== 'all';
+      if (tasksPrazoFilter === 'overdue') {
+        lbl.textContent = 'Prazo: Atrasadas';
+      } else if (tasksPrazoFilter === 'today') {
+        lbl.textContent = 'Prazo: Hoje';
+      } else if (tasksPrazoFilter === 'tomorrow') {
+        lbl.textContent = 'Prazo: Amanhã';
+      } else if (tasksPrazoFilter === 'week') {
+        lbl.textContent = 'Prazo: Esta semana';
       } else if (tasksPrazoFilter === 'next_week') {
-        lbl.textContent = 'Próxima semana';
+        lbl.textContent = 'Prazo: Próxima semana';
       } else if (tasksPrazoFilter === 'custom' && (tasksCustomDateStart || tasksCustomDateEnd)) {
         const s = tasksCustomDateStart ? formatShortDate(tasksCustomDateStart) : '…';
         const e = tasksCustomDateEnd ? formatShortDate(tasksCustomDateEnd) : '…';
-        lbl.textContent = `${s} – ${e}`;
+        lbl.textContent = `Prazo: ${s} – ${e}`;
       } else {
-        lbl.textContent = 'Datas...';
+        lbl.textContent = 'Prazo: Todas';
       }
 
-      if (isSpecial) {
-        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
+      if (tasksPrazoFilter === 'overdue') {
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-2 shadow-2xs";
+      } else if (isActive) {
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1C2526] text-white border border-[#1C2526] transition-all cursor-pointer flex items-center gap-2 shadow-xs";
       } else {
-        btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-[#E4DDD3] text-[#1F2A2B] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-2 shadow-2xs";
+      }
+    }
+
+    function syncTasksStateSelectVisual() {
+      const sel = document.getElementById('tasks-filter-state-select');
+      if (sel && sel.value !== tasksStateFilter) {
+        sel.value = tasksStateFilter || 'all';
       }
     }
 
     function setTasksDeadlineFilter(prazo) {
-      tasksPrazoFilter = prazo;
-      if (prazo !== 'custom') {
+      tasksPrazoFilter = prazo || 'all';
+      if (tasksPrazoFilter !== 'custom') {
         tasksCustomDateStart = '';
         tasksCustomDateEnd = '';
       }
-      const prazos = ['all', 'overdue', 'today', 'week'];
-      prazos.forEach(p => {
-        const btn = document.getElementById(`task-filter-prazo-${p}`);
-        if (btn) {
-          if (p === prazo) {
-            btn.className = p === 'overdue'
-              ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E11D48] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
-              : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
-          } else {
-            btn.className = p === 'overdue'
-              ? "px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-1.5"
-              : "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
-          }
-        }
-      });
       updateDatesButtonVisual();
       renderFullTasks();
     }
 
+    function onTasksStateSelectChange(val) {
+      const next = val || 'all';
+      tasksStateFilter = next;
+      if (next === 'concluida' && tasksPrazoFilter !== 'all' && tasksPrazoFilter !== 'custom') {
+        tasksPrazoFilter = 'all';
+        updateDatesButtonVisual();
+      }
+      renderFullTasks();
+    }
+
     function setTasksStateFilter(state) {
-      if (tasksStateFilter === state) {
+      if (state === 'all' || tasksStateFilter === state) {
         tasksStateFilter = 'all';
       } else {
         tasksStateFilter = state;
         if (state === 'concluida' && tasksPrazoFilter !== 'all' && tasksPrazoFilter !== 'custom') {
           tasksPrazoFilter = 'all';
-          const prazos = ['all', 'overdue', 'today', 'week'];
-          prazos.forEach(p => {
-            const b = document.getElementById(`task-filter-prazo-${p}`);
-            if (!b) return;
-            if (p === 'all') b.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
-            else if (p === 'overdue') b.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FDE8E8] text-[#9B1C1C] border border-[#F8B4B4] hover:bg-[#FBD5D5] transition-all cursor-pointer flex items-center gap-1.5";
-            else b.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
-          });
           updateDatesButtonVisual();
         }
       }
-      const states = ['todo', 'progress', 'review', 'done'];
-      const mapKey = { 'todo': 'por_fazer', 'progress': 'em_curso', 'review': 'em_revisao', 'done': 'concluida' };
-      states.forEach(s => {
-        const btn = document.getElementById(`task-filter-state-${s}`);
-        if (btn) {
-          if (mapKey[s] === tasksStateFilter) {
-            btn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs";
-          } else {
-            btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer flex items-center gap-1.5";
-          }
-        }
-      });
+      syncTasksStateSelectVisual();
       renderFullTasks();
     }
 
@@ -15004,16 +14965,31 @@
           }
         }
 
-        // Atualizar contadores das pílulas (Todas = tarefas ativas em aberto; Concluídas = últimos 14 dias)
+        // Atualizar contadores nos 2 filtros compactos (Prazo e Estado)
         const pAll = document.getElementById('task-prazo-count-all'); if (pAll) pAll.innerText = openCount;
         const pOvd = document.getElementById('task-prazo-count-overdue'); if (pOvd) pOvd.innerText = overdueTasks.length;
-        const pTod = document.getElementById('task-prazo-count-today'); if (pTod) pTod.innerText = todayTasks.length;
-        const pWk = document.getElementById('task-prazo-count-week'); if (pWk) pWk.innerText = weekTasks.length;
+        updateDatesButtonVisual();
 
-        const sTodo = document.getElementById('task-state-count-todo'); if (sTodo) sTodo.innerText = todoTasks.length;
-        const sProg = document.getElementById('task-state-count-progress'); if (sProg) sProg.innerText = progressTasks.length;
-        const sRev = document.getElementById('task-state-count-review'); if (sRev) sRev.innerText = reviewTasks.length;
-        const sDone = document.getElementById('task-state-count-done'); if (sDone) sDone.innerText = recentDoneTasks.length;
+        const stateSel = document.getElementById('tasks-filter-state-select');
+        if (stateSel) {
+          const labelsMap = {
+            'all': `Estado: Todos (${openCount})`,
+            'por_fazer': `Por fazer (${todoTasks.length})`,
+            'em_curso': `Em curso (${progressTasks.length})`,
+            'em_revisao': `Em revisão (${reviewTasks.length})`,
+            'concluida': `Concluídas (${recentDoneTasks.length})`
+          };
+          Array.from(stateSel.options).forEach(opt => {
+            if (labelsMap[opt.value]) opt.textContent = labelsMap[opt.value];
+          });
+          if (stateSel.value !== (tasksStateFilter || 'all')) {
+            stateSel.value = tasksStateFilter || 'all';
+          }
+          // Atualizar rótulo visível do seletor personalizado Liquid Glass
+          const customLabel = stateSel.parentElement?.querySelector('.modo-select-trigger-label');
+          const selOpt = stateSel.options[stateSel.selectedIndex];
+          if (customLabel && selOpt) customLabel.textContent = selOpt.textContent;
+        }
 
         // 3. Filtragem por Estado & Prazo (concluídas APENAS na aba Concluídas)
         let filtered = viewingCompletedTab ? [...recentDoneTasks] : [...openScope];
@@ -15855,6 +15831,11 @@
       modalSelectedTeam = [defaultResp];
       renderTeamChips();
 
+      // Ficheiros de briefing e anexos do projeto
+      pendingModalBriefingFile = null;
+      pendingModalProjectFiles = [];
+      renderProjectModalFilePreviews();
+
       // Jornalistas alvo
       modalSelectedJourIds = [];
       renderSelectedJournalistChips();
@@ -15870,6 +15851,110 @@
 
       document.getElementById('modal-new-project').classList.remove('hidden');
       document.getElementById('modal-new-project').classList.add('flex');
+    }
+
+    let pendingModalBriefingFile = null;
+    let pendingModalProjectFiles = [];
+
+    function renderProjectModalFilePreviews() {
+      const bLbl = document.getElementById('project-briefing-file-label');
+      const bPreview = document.getElementById('project-briefing-file-preview');
+      if (bLbl) {
+        bLbl.textContent = pendingModalBriefingFile ? pendingModalBriefingFile.fileName : 'Carregar ficheiro de briefing';
+      }
+      if (bPreview) {
+        if (!pendingModalBriefingFile) {
+          bPreview.innerHTML = '';
+        } else {
+          bPreview.innerHTML = `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#F2F7F7] border border-[#1F6F78]/20 text-[11px] text-[#1F2A2B]">
+              <span class="truncate font-medium">${escapeHtml(pendingModalBriefingFile.fileName)}</span>
+              <button type="button" onclick="removeProjectModalBriefingFile()" class="text-[#6B7677] hover:text-[#C0392B] font-bold cursor-pointer shrink-0" title="Remover">✕</button>
+            </div>
+          `;
+        }
+      }
+
+      const fPreview = document.getElementById('project-files-list-preview');
+      if (fPreview) {
+        if (!pendingModalProjectFiles || pendingModalProjectFiles.length === 0) {
+          fPreview.innerHTML = '';
+        } else {
+          fPreview.innerHTML = pendingModalProjectFiles.map((f, idx) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#1F2A2B]/12 text-[11px] text-[#1F2A2B]">
+              <span class="truncate font-medium">${escapeHtml(f.fileName)}</span>
+              <button type="button" onclick="removeProjectModalExtraFile(${idx})" class="text-[#6B7677] hover:text-[#C0392B] font-bold cursor-pointer shrink-0" title="Remover">✕</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function removeProjectModalBriefingFile() {
+      pendingModalBriefingFile = null;
+      const inp = document.getElementById('project-briefing-file-input');
+      if (inp) inp.value = '';
+      renderProjectModalFilePreviews();
+    }
+
+    function removeProjectModalExtraFile(idx) {
+      pendingModalProjectFiles.splice(idx, 1);
+      renderProjectModalFilePreviews();
+    }
+
+    function onProjectBriefingFileSelected(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const mime = (file.type || '').toLowerCase();
+      if (!ALLOWED_UPLOAD_MIMES.has(mime)) {
+        showToast('Tipo de ficheiro não permitido. Utiliza PDF, PNG, JPG, WEBP, TXT, CSV ou Office.');
+        input.value = '';
+        return;
+      }
+      if (file.size > 4.2 * 1024 * 1024) {
+        showToast('O ficheiro ultrapassa o limite de 4 MB.');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        pendingModalBriefingFile = {
+          fileName: file.name,
+          mimeType: mime,
+          sizeBytes: file.size,
+          dataUrl: reader.result
+        };
+        renderProjectModalFilePreviews();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onProjectExtraFilesSelected(input) {
+      const files = Array.from((input && input.files) || []);
+      if (files.length === 0) return;
+      files.forEach(file => {
+        const mime = (file.type || '').toLowerCase();
+        if (!ALLOWED_UPLOAD_MIMES.has(mime)) {
+          showToast(`Ficheiro "${file.name}" ignorado: formato não permitido.`);
+          return;
+        }
+        if (file.size > 4.2 * 1024 * 1024) {
+          showToast(`Ficheiro "${file.name}" excede o limite de 4 MB.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function () {
+          pendingModalProjectFiles.push({
+            fileName: file.name,
+            mimeType: mime,
+            sizeBytes: file.size,
+            dataUrl: reader.result
+          });
+          renderProjectModalFilePreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
     }
 
     function openEditProjectModal(id) {
@@ -15907,18 +15992,15 @@
       setVal('project-responsible', proj.responsible || proj.manager || proj.manager_name || 'Tiago Mendes');
       setVal('project-objective', proj.objective || proj.description || '');
 
-      // Links
-      const docs = proj.links_documents || [];
-      const briefingDoc = docs.find(d => d.type === 'briefing');
-      const folderDoc = docs.find(d => d.type === 'pasta');
-      setVal('project-link-briefing', briefingDoc ? briefingDoc.url : '');
-      setVal('project-link-folder', folderDoc ? folderDoc.url : '');
+      // Repor novos anexos pendentes (documentos existentes do projeto são preservados ao guardar)
+      pendingModalBriefingFile = null;
+      pendingModalProjectFiles = [];
+      renderProjectModalFilePreviews();
 
       setNewProjectPriority(proj.priority || 'media');
 
-      const teamList = proj.team || proj.team_members || [proj.responsible || proj.manager || 'Tiago Mendes'];
+      const teamList = [proj.responsible || proj.manager || 'Tiago Mendes'];
       modalSelectedTeam = [...teamList];
-      renderTeamChips();
 
       modalSelectedJourIds = Array.isArray(proj.target_journalist_ids) ? [...proj.target_journalist_ids] : [];
       renderSelectedJournalistChips();
@@ -15933,6 +16015,9 @@
       document.getElementById('modal-new-project').classList.add('hidden');
       document.getElementById('modal-new-project').classList.remove('flex');
       editingProjectId = null;
+      pendingModalBriefingFile = null;
+      pendingModalProjectFiles = [];
+      renderProjectModalFilePreviews();
     }
 
     async function handleNewProjectSubmit(e) {
@@ -15950,9 +16035,8 @@
         return;
       }
 
-      // Equipa selecionada
-      let team = [...modalSelectedTeam];
-      if (!team.includes(responsible)) team.unshift(responsible);
+      // Responsável único (secção Equipa removida)
+      const team = [responsible];
 
       const objective = document.getElementById('project-objective').value.trim();
 
@@ -15974,15 +16058,42 @@
       });
       const target_outlets = [...derivedOutlets];
 
-      // Links (Briefing e Pasta Partilhada preservando documentos adicionais já carregados no projeto)
-      const linkBriefing = document.getElementById('project-link-briefing').value.trim();
-      const linkFolder = document.getElementById('project-link-folder').value.trim();
+      // Ficheiros anexados (Briefing + vários ficheiros do projeto) preservando documentos já existentes
+      const nowIso = new Date().toISOString();
       const buildBaseLinks = (existingDocs) => {
-        const kept = (Array.isArray(existingDocs) ? existingDocs : []).filter(d => d && d.id !== 'proj-link-briefing' && d.id !== 'proj-link-folder' && d.type !== 'briefing' && d.type !== 'pasta');
-        const out = [];
-        if (linkBriefing) out.push({ id: 'proj-link-briefing', label: 'Briefing Executivo', url: linkBriefing, kind: 'link', category: 'briefing', type: 'briefing', addedBy: responsible, addedAt: new Date().toISOString() });
-        if (linkFolder) out.push({ id: 'proj-link-folder', label: 'Pasta Partilhada', url: linkFolder, kind: 'link', category: 'pasta', type: 'pasta', addedBy: responsible, addedAt: new Date().toISOString() });
-        return [...out, ...kept];
+        const kept = Array.isArray(existingDocs) ? [...existingDocs] : [];
+        const added = [];
+        if (pendingModalBriefingFile) {
+          added.push({
+            id: 'doc-briefing-' + Date.now(),
+            label: pendingModalBriefingFile.fileName.replace(/\.[^.]+$/, '') || 'Briefing',
+            fileName: pendingModalBriefingFile.fileName,
+            mimeType: pendingModalBriefingFile.mimeType,
+            sizeBytes: pendingModalBriefingFile.sizeBytes,
+            dataUrl: pendingModalBriefingFile.dataUrl,
+            kind: 'file',
+            category: 'briefing',
+            type: 'briefing',
+            addedBy: responsible,
+            addedAt: nowIso
+          });
+        }
+        (pendingModalProjectFiles || []).forEach((pf, idx) => {
+          added.push({
+            id: 'doc-file-' + Date.now() + '-' + idx,
+            label: pf.fileName.replace(/\.[^.]+$/, '') || pf.fileName,
+            fileName: pf.fileName,
+            mimeType: pf.mimeType,
+            sizeBytes: pf.sizeBytes,
+            dataUrl: pf.dataUrl,
+            kind: 'file',
+            category: 'doc',
+            type: 'doc',
+            addedBy: responsible,
+            addedAt: nowIso
+          });
+        });
+        return [...added, ...kept];
       };
       const links_documents = buildBaseLinks([]);
 
@@ -16068,6 +16179,9 @@
       }
 
       localProjects.unshift(newProj);
+      if (typeof saveProjectDocumentsStore === 'function' && newProj.links_documents && newProj.links_documents.length > 0) {
+        saveProjectDocumentsStore(newProj.id, newProj.links_documents);
+      }
       syncLocalStorage();
       closeProjectModal();
       renderAll();
