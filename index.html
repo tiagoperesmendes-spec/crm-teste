@@ -3863,11 +3863,6 @@
           <div class="flex items-center gap-2.5">
             <button onclick="openAnnouncementModal()" id="btn-open-announcement-modal"
               class="btn-primary py-2 px-4 text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-xs">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z">
-                </path>
-              </svg>
               <span>Novo anúncio</span>
             </button>
           </div>
@@ -4643,14 +4638,13 @@
       <div class="modo-modal-header px-7 py-5 flex items-start justify-between gap-4 shrink-0">
         <div>
           <h2 class="text-lg font-bold text-[#1F2A2B] font-title tracking-tight">Nova tarefa</h2>
-          <p class="text-xs text-[#5B6668] mt-0.5">Só precisas de 3 campos para começar. O resto podes preencher depois.
-          </p>
+          <p class="text-xs text-[#5B6668] mt-0.5">Preenche todos os campos obrigatórios (*) para concluir.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <span id="new-task-required-badge"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="new-task-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
-            <span id="new-task-required-text">1 de 3 obrigatórios</span>
+            <span id="new-task-required-text">4 de 7 obrigatórios</span>
           </span>
           <button type="button" onclick="closeTaskModal()" class="modo-close-btn" title="Fechar (Esc)"
             aria-label="Fechar">
@@ -4684,26 +4678,10 @@
               <input type="text" id="task-type-select" required oninput="checkNewTaskFormValidity()"
                 placeholder="Ex.: Contacto com jornalista, Redação, Reunião, Aprovação..." class="modo-field">
             </div>
-
-            <div id="task-journalist-field-wrapper" class="transition-all">
-              <label for="task-journalist-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Jornalista-alvo
-                <span class="font-normal text-[#6B7677]">(opcional)</span></label>
-              <div class="relative">
-                <select id="task-journalist-select" onchange="checkNewTaskFormValidity()"
-                  class="modo-field modo-select">
-                  <option value="">Selecionar jornalista...</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                  </svg>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- SECÇÃO: CALENDÁRIO & PRIORIDADE -->
+        <!-- SECÇÃO: CALENDÁRIO E PRIORIDADE -->
         <div>
           <div class="flex items-center gap-3 mb-3.5 pt-1">
             <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6B7677] shrink-0">CALENDÁRIO E
@@ -4720,9 +4698,11 @@
 
               <div>
                 <label for="task-responsible-select"
-                  class="block font-semibold text-[#1F2A2B] mb-1.5">Responsável</label>
+                  class="block font-semibold text-[#1F2A2B] mb-1.5">Responsável <span
+                    class="text-[#C0392B]">*</span></label>
                 <div class="relative">
-                  <select id="task-responsible-select" class="modo-field modo-select">
+                  <select id="task-responsible-select" required onchange="checkNewTaskFormValidity()"
+                    class="modo-field modo-select">
                     <option value="Tiago Mendes" selected>Tiago Mendes</option>
                     <option value="Leonor Rodrigues">Leonor Rodrigues</option>
                     <option value="Leonor Costa">Leonor Costa</option>
@@ -4741,10 +4721,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="task-project-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Projeto <span
-                    class="font-normal text-[#6B7677]">(opcional)</span></label>
+                    class="text-[#C0392B]">*</span></label>
                 <div class="relative">
-                  <select id="task-project-select" class="modo-field modo-select">
-                    <option value="">Nenhum / Geral</option>
+                  <select id="task-project-select" required onchange="checkNewTaskFormValidity()"
+                    class="modo-field modo-select">
+                    <option value="">Selecionar projeto...</option>
                   </select>
                   <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4755,38 +4736,58 @@
               </div>
 
               <div>
-                <label class="block font-semibold text-[#1F2A2B] mb-1.5">Prioridade</label>
-                <div class="modo-segmented" id="new-task-priority-segmented">
-                  <button type="button" onclick="setNewTaskPriority('alta')" id="btn-task-prio-alta"
-                    class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
-                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
-                      <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
-                      <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" />
-                      <rect x="11" y="3" width="2.2" height="11" rx="0.6" />
+                <label for="task-status-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Estado <span
+                    class="text-[#C0392B]">*</span></label>
+                <div class="relative">
+                  <select id="task-status-select" required onchange="checkNewTaskFormValidity()"
+                    class="modo-field modo-select">
+                    <option value="por_fazer" selected>Por fazer</option>
+                    <option value="em_curso">Em curso</option>
+                    <option value="em_revisao">Em revisão</option>
+                    <option value="concluida">Concluída</option>
+                  </select>
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
-                    <span>Alta</span>
-                  </button>
-                  <button type="button" onclick="setNewTaskPriority('media')" id="btn-task-prio-media"
-                    class="flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer">
-                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
-                      <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
-                      <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" />
-                      <rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25" />
-                    </svg>
-                    <span>Média</span>
-                  </button>
-                  <button type="button" onclick="setNewTaskPriority('baixa')" id="btn-task-prio-baixa"
-                    class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
-                    <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
-                      <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
-                      <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" opacity="0.25" />
-                      <rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25" />
-                    </svg>
-                    <span>Baixa</span>
-                  </button>
+                  </div>
                 </div>
-                <input type="hidden" id="task-priority-select" value="media">
               </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-[#1F2A2B] mb-1.5">Prioridade <span
+                  class="text-[#C0392B]">*</span></label>
+              <div class="modo-segmented" id="new-task-priority-segmented">
+                <button type="button" onclick="setNewTaskPriority('alta')" id="btn-task-prio-alta"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
+                  <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
+                    <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" />
+                    <rect x="11" y="3" width="2.2" height="11" rx="0.6" />
+                  </svg>
+                  <span>Alta</span>
+                </button>
+                <button type="button" onclick="setNewTaskPriority('media')" id="btn-task-prio-media"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer">
+                  <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
+                    <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" />
+                    <rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25" />
+                  </svg>
+                  <span>Média</span>
+                </button>
+                <button type="button" onclick="setNewTaskPriority('baixa')" id="btn-task-prio-baixa"
+                  class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
+                  <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
+                    <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" opacity="0.25" />
+                    <rect x="11" y="3" width="2.2" height="11" rx="0.6" opacity="0.25" />
+                  </svg>
+                  <span>Baixa</span>
+                </button>
+              </div>
+              <input type="hidden" id="task-priority-select" value="media">
             </div>
           </div>
         </div>
@@ -4797,7 +4798,7 @@
             class="w-full flex items-center justify-between px-4 py-3.5 text-xs text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer select-none">
             <span class="font-semibold text-[#1F2A2B]">Mais detalhes</span>
             <div class="flex items-center gap-2 text-xs text-[#6B7677]">
-              <span>Hora limite, estado, notas</span>
+              <span>Hora limite, jornalista, notas</span>
               <svg id="task-details-chevron" class="w-4 h-4 text-[#6B7677] transition-transform duration-200"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -4812,14 +4813,13 @@
                 <input type="time" id="task-duetime" value="18:00" class="modo-field">
               </div>
 
-              <div>
-                <label for="task-status-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Estado</label>
+              <div id="task-journalist-field-wrapper" class="transition-all">
+                <label for="task-journalist-select" class="block font-semibold text-[#1F2A2B] mb-1.5">Jornalista-alvo
+                  <span class="font-normal text-[#6B7677]">(opcional)</span></label>
                 <div class="relative">
-                  <select id="task-status-select" class="modo-field modo-select">
-                    <option value="por_fazer" selected>Por fazer</option>
-                    <option value="em_curso">Em curso</option>
-                    <option value="em_revisao">Em revisão</option>
-                    <option value="concluida">Concluída</option>
+                  <select id="task-journalist-select" onchange="checkNewTaskFormValidity()"
+                    class="modo-field modo-select">
+                    <option value="">Selecionar jornalista...</option>
                   </select>
                   <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#6B7677]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4842,7 +4842,7 @@
 
       <!-- Rodapé Fixo -->
       <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
-        <span id="task-modal-missing-msg" class="text-[11px] text-[#6B7677]">Falta: título da tarefa</span>
+        <span id="task-modal-missing-msg" class="text-[11px] text-[#6B7677]">Falta: título da tarefa, tipo de tarefa e projeto</span>
         <div class="flex items-center gap-2.5 shrink-0">
           <button type="button" onclick="closeTaskModal()" class="modo-btn-cancel">Cancelar</button>
           <button type="submit" form="form-new-task" id="btn-submit-new-task" disabled class="modo-btn-submit">Criar
@@ -13716,12 +13716,14 @@
         const btn = document.getElementById(`btn-task-prio-${p}`);
         if (btn) {
           if (p === prio) {
-            btn.className = 'flex-1 py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1 transition-all bg-white text-[#1A1A1A] shadow-xs cursor-pointer';
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer';
           } else {
-            btn.className = 'flex-1 py-1.5 rounded-lg font-medium flex items-center justify-center gap-1 transition-all text-[#6B6B6B] hover:text-[#1A1A1A] cursor-pointer';
+            btn.className = 'flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer';
           }
         }
       });
+
+      checkNewTaskFormValidity();
     }
 
     function toggleTaskDetailsSection() {
@@ -13742,25 +13744,37 @@
       const titleInput = document.getElementById('task-title');
       const typeInput = document.getElementById('task-type-select');
       const dateInput = document.getElementById('task-duedate');
+      const projectInput = document.getElementById('task-project-select');
+      const responsibleInput = document.getElementById('task-responsible-select');
+      const priorityInput = document.getElementById('task-priority-select');
+      const statusInput = document.getElementById('task-status-select');
       const missingMsg = document.getElementById('task-modal-missing-msg');
       const submitBtn = document.getElementById('btn-submit-new-task');
 
       const title = titleInput ? titleInput.value.trim() : '';
       const taskType = typeInput ? typeInput.value.trim() : '';
-      const date = dateInput ? dateInput.value : '';
+      const date = dateInput ? dateInput.value.trim() : '';
+      const project = projectInput ? projectInput.value.trim() : '';
+      const responsible = responsibleInput ? responsibleInput.value.trim() : '';
+      const priority = priorityInput ? priorityInput.value.trim() : '';
+      const status = statusInput ? statusInput.value.trim() : '';
 
       let count = 0;
       const missing = [];
       if (title) count++; else missing.push('título da tarefa');
       if (taskType) count++; else missing.push('tipo de tarefa');
       if (date) count++; else missing.push('prazo');
+      if (project) count++; else missing.push('projeto');
+      if (responsible) count++; else missing.push('responsável');
+      if (priority) count++; else missing.push('prioridade');
+      if (status) count++; else missing.push('estado');
 
       const isReady = missing.length === 0;
 
       const badge = document.getElementById('new-task-required-badge');
       const icon = document.getElementById('new-task-required-icon');
       const text = document.getElementById('new-task-required-text');
-      if (text) text.innerText = `${count} de 3 obrigatórios`;
+      if (text) text.innerText = `${count} de 7 obrigatórios`;
       if (badge && icon) {
         if (isReady) {
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DCEDE2] text-[#2E7D32] border border-[#3F7A5A]/20 transition-colors';
@@ -13803,18 +13817,18 @@
       const titleEl = document.querySelector('#modal-new-task h2');
       if (titleEl) titleEl.innerText = 'Nova tarefa';
       const subtitleEl = document.querySelector('#modal-new-task p');
-      if (subtitleEl) subtitleEl.innerText = 'Só precisas de 3 campos para começar. O resto podes preencher depois.';
+      if (subtitleEl) subtitleEl.innerText = 'Preenche todos os campos obrigatórios (*) para concluir.';
       const submitBtn = document.getElementById('btn-submit-new-task');
       if (submitBtn) submitBtn.innerText = 'Criar tarefa';
 
-      // Preencher Projetos
+      // Preencher Projetos (obrigatório)
       const projSelect = document.getElementById('task-project-select');
       if (projSelect) {
-        projSelect.innerHTML = '<option value="">Nenhum / Geral</option>' +
+        projSelect.innerHTML = '<option value="">Selecionar projeto...</option>' +
           (localProjects || []).map(p => `<option value="${p.id}" ${p.id === prefilledProjId ? 'selected' : ''}>${p.name} (${p.client || p.client_or_brand || 'Geral'})</option>`).join('');
       }
 
-      // Preencher Jornalistas
+      // Preencher Jornalistas (opcional, em Mais detalhes)
       const jourSelect = document.getElementById('task-journalist-select');
       if (jourSelect) {
         jourSelect.innerHTML = '<option value="">Selecionar jornalista...</option>' +
@@ -13826,8 +13840,13 @@
       if (respSelect) {
         const user = currentUser;
         const defaultResp = user?.user_metadata?.full_name || user?.name || 'Tiago Mendes';
-        respSelect.value = defaultResp;
+        const hasOpt = Array.from(respSelect.options).some(o => o.value === defaultResp);
+        respSelect.value = hasOpt ? defaultResp : (respSelect.options[0]?.value || 'Tiago Mendes');
       }
+
+      // Preencher Estado por defeito
+      const statusSelect = document.getElementById('task-status-select');
+      if (statusSelect) statusSelect.value = 'por_fazer';
 
       // Preencher Prazo por defeito (Hoje)
       const today = new Date();
@@ -13848,11 +13867,16 @@
       // Prioridade por defeito
       setNewTaskPriority('media');
 
-      // Fechar detalhes recolhíveis por defeito
+      // Detalhes recolhíveis (abre apenas se já vier jornalista pré-preenchido)
       const detailsContent = document.getElementById('task-details-content');
       const detailsChevron = document.getElementById('task-details-chevron');
-      if (detailsContent) detailsContent.classList.add('hidden');
-      if (detailsChevron) detailsChevron.style.transform = 'rotate(0deg)';
+      if (prefilledJourId) {
+        if (detailsContent) detailsContent.classList.remove('hidden');
+        if (detailsChevron) detailsChevron.style.transform = 'rotate(180deg)';
+      } else {
+        if (detailsContent) detailsContent.classList.add('hidden');
+        if (detailsChevron) detailsChevron.style.transform = 'rotate(0deg)';
+      }
 
       checkNewTaskFormValidity();
 
@@ -13876,7 +13900,7 @@
       // Preencher selects primeiro
       const projSelect = document.getElementById('task-project-select');
       if (projSelect) {
-        projSelect.innerHTML = '<option value="">Nenhum / Geral</option>' +
+        projSelect.innerHTML = '<option value="">Selecionar projeto...</option>' +
           (localProjects || []).map(p => `<option value="${p.id}" ${p.id === task.project_id ? 'selected' : ''}>${p.name} (${p.client || p.client_or_brand || 'Geral'})</option>`).join('');
       }
 
@@ -13890,7 +13914,7 @@
       const titleEl = document.querySelector('#modal-new-task h2');
       if (titleEl) titleEl.innerText = 'Editar tarefa';
       const subtitleEl = document.querySelector('#modal-new-task p');
-      if (subtitleEl) subtitleEl.innerText = 'Atualiza os detalhes desta entrega ou contacto.';
+      if (subtitleEl) subtitleEl.innerText = 'Preenche todos os campos obrigatórios (*) para guardar alterações.';
       const submitBtn = document.getElementById('btn-submit-new-task');
       if (submitBtn) submitBtn.innerText = 'Guardar alterações';
 
@@ -13905,7 +13929,10 @@
       if (dateInput) dateInput.value = task.due_date || '';
 
       const respSelect = document.getElementById('task-responsible-select');
-      if (respSelect && task.responsible) respSelect.value = task.responsible;
+      if (respSelect && task.responsible) {
+        const hasResp = Array.from(respSelect.options).some(o => o.value === task.responsible);
+        respSelect.value = hasResp ? task.responsible : (respSelect.options[0]?.value || 'Tiago Mendes');
+      }
 
       setNewTaskPriority(task.priority || 'media');
 
@@ -13945,23 +13972,20 @@
 
       const titleInput = document.getElementById('task-title');
       const title = titleInput ? titleInput.value.trim() : '';
-      if (!title) {
-        showToast('Por favor preenche o título da tarefa.');
-        return;
-      }
-
       const type = (document.getElementById('task-type-select')?.value || '').trim();
-      if (!type) {
-        showToast('Por favor escreve o tipo de tarefa.');
+      const due_date = (document.getElementById('task-duedate')?.value || '').trim();
+      const due_time = document.getElementById('task-duetime')?.value || '18:00';
+      const responsible = (document.getElementById('task-responsible-select')?.value || '').trim();
+      const priority = (document.getElementById('task-priority-select')?.value || '').trim();
+      const project_id = (document.getElementById('task-project-select')?.value || '').trim();
+      const status = (document.getElementById('task-status-select')?.value || '').trim();
+      const notes = document.getElementById('task-notes')?.value.trim() || '';
+
+      if (!title || !type || !due_date || !project_id || !responsible || !priority || !status) {
+        checkNewTaskFormValidity();
+        showToast('Por favor preenche todos os campos obrigatórios (*).');
         return;
       }
-      const due_date = document.getElementById('task-duedate')?.value || new Date().toISOString().split('T')[0];
-      const due_time = document.getElementById('task-duetime')?.value || '18:00';
-      const responsible = document.getElementById('task-responsible-select')?.value || 'Tiago Mendes';
-      const priority = document.getElementById('task-priority-select')?.value || 'media';
-      const project_id = document.getElementById('task-project-select')?.value || '';
-      const status = document.getElementById('task-status-select')?.value || 'por_fazer';
-      const notes = document.getElementById('task-notes')?.value.trim() || '';
 
       let project_name = 'Geral';
       let client = 'Geral';
