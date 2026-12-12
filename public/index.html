@@ -12079,16 +12079,31 @@
       const contactOrigin = document.getElementById('jd-contact-origin');
       if (contactOrigin) contactOrigin.innerText = j.contact_origin || 'Registo Interno';
 
-      // Histórico e Notas (100% real, sem datas nem canais inventados)
+      // Histórico e Notas (combina last_contact_date com os registos reais em localDailyContacts)
+      const jNameLowCheck = (j.name || '').trim().toLowerCase();
+      const matchedDailyContacts = (localDailyContacts || []).filter(c =>
+        (j.id && c.journalist_id && c.journalist_id === j.id) ||
+        (jNameLowCheck && c.contact_name && c.contact_name.trim().toLowerCase() === jNameLowCheck)
+      ).sort((a, b) => String(b.contact_date || b.created_at || '').localeCompare(String(a.contact_date || a.created_at || '')));
+
+      const latestContactRec = matchedDailyContacts[0] || null;
+      const latestContactDate = (latestContactRec && latestContactRec.contact_date && (!j.last_contact_date || latestContactRec.contact_date >= j.last_contact_date))
+        ? latestContactRec.contact_date
+        : (j.last_contact_date || null);
+      const latestContactChannel = (latestContactRec && latestContactRec.contact_type)
+        || j.last_contact_type
+        || (j.contact_preference === 'whatsapp' ? 'whatsapp' : (j.contact_preference === 'telefone' ? 'chamada' : 'email'));
+      const channelLabels = { chamada: 'chamada', email: 'email', whatsapp: 'whatsapp', reuniao: 'reunião', telefone: 'telefone' };
+
       const lastContactLarge = document.getElementById('jd-last-contact-large');
       const lastContactMeta = document.getElementById('jd-last-contact-meta');
-      if (j.last_contact_date) {
-        const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(j.last_contact_date) : { text: j.last_contact_date };
-        if (lastContactLarge) lastContactLarge.innerText = relInfo.text || j.last_contact_date;
+      if (latestContactDate) {
+        const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(latestContactDate) : { text: latestContactDate };
+        if (lastContactLarge) lastContactLarge.innerText = relInfo.text || latestContactDate;
         if (lastContactMeta) {
-          const shortDt = typeof formatShortDate === 'function' ? formatShortDate(j.last_contact_date) : j.last_contact_date;
-          const prefChannel = j.contact_preference === 'whatsapp' ? 'whatsapp' : (j.contact_preference === 'telefone' ? 'telefone' : 'email');
-          lastContactMeta.innerText = `${shortDt} · ${prefChannel}`;
+          const shortDt = typeof formatShortDate === 'function' ? formatShortDate(latestContactDate) : latestContactDate;
+          const timePart = latestContactRec && latestContactRec.contact_time ? ` às ${latestContactRec.contact_time}` : '';
+          lastContactMeta.innerText = `${shortDt}${timePart} · ${channelLabels[latestContactChannel] || latestContactChannel}`;
         }
       } else {
         if (lastContactLarge) lastContactLarge.innerText = 'Nunca contactado';
@@ -12139,13 +12154,16 @@
       }
     }
 
+    let pendingContactJournalistId = null;
+
     function handleLogContactFromDrawer() {
       if (!currentDrawerJournalistId) return;
       const j = localJournalists.find(item => item.id === currentDrawerJournalistId);
       if (!j) return;
+      pendingContactJournalistId = j.id;
       closeJournalistDetailDrawer();
       const outletName = j.outlet_name || ((j.outlet_names && j.outlet_names.length > 0) ? j.outlet_names[0] : 'Geral');
-      openContactModalPrefilled(j.name, outletName, 'Geral');
+      openContactModalPrefilled(j.name, outletName, '');
     }
 
     function toggleOutletDrawerMoreDetails() {
@@ -12824,23 +12842,40 @@
       e.preventDefault();
       const contact_name = document.getElementById('contact-name').value.trim();
       const outlet_name = document.getElementById('contact-outlet').value;
-      const contact_type = document.getElementById('contact-type').value;
+      const contact_type = document.getElementById('contact-type').value || 'chamada';
       const contact_time = document.getElementById('contact-time').value || formatCurrentTime();
       const subject_or_notes = document.getElementById('contact-notes').value.trim();
       const contact_date = new Date().toISOString().split('T')[0];
+      const loggedBy = currentUser?.user_metadata?.full_name || currentUser?.name || 'Equipa';
 
-      const newContact = {
+      // Associar ao jornalista correspondente (por ID guardado ou nome exato)
+      const matchedJour = (localJournalists || []).find(j =>
+        (pendingContactJournalistId && j.id === pendingContactJournalistId) ||
+        (contact_name && j.name && j.name.trim().toLowerCase() === contact_name.toLowerCase())
+      );
+
+      const dbContactPayload = {
         contact_name,
         outlet_name,
         contact_type,
         contact_time,
         subject_or_notes,
-        contact_date
+        contact_date,
+        journalist_id: (matchedJour && isValidUuid(matchedJour.id)) ? matchedJour.id : null,
+        project_id: (pendingContactProjectId && isValidUuid(pendingContactProjectId)) ? pendingContactProjectId : null
+      };
+
+      const newContact = {
+        ...dbContactPayload,
+        journalist_id: matchedJour ? matchedJour.id : null,
+        logged_by: loggedBy,
+        created_at: new Date().toISOString()
       };
 
       if (supabaseClient) {
         try {
-          const { data, error } = await supabaseClient.from('daily_contacts').insert([newContact]).select();
+          const { data, error } = await supabaseClient.from('daily_contacts').insert([dbContactPayload]).select();
+          if (error) console.error('Supabase daily_contacts insert error:', error);
           if (!error && data && data[0]) {
             newContact.id = data[0].id;
           } else {
@@ -12854,6 +12889,23 @@
       }
 
       localDailyContacts.unshift(newContact);
+
+      // Atualizar imediatamente o último contacto do jornalista
+      if (matchedJour) {
+        matchedJour.last_contact_date = contact_date;
+        matchedJour.last_contact_type = contact_type;
+        matchedJour.days_inactive = 0;
+        matchedJour.updated_at = new Date().toISOString();
+        if (supabaseClient && isValidUuid(matchedJour.id)) {
+          try {
+            await supabaseClient.from('journalists').update({
+              last_contact_date: contact_date,
+              updated_at: matchedJour.updated_at
+            }).eq('id', matchedJour.id);
+          } catch (err) { }
+        }
+      }
+
       if (pendingContactProjectId && contact_name) {
         const targetProj = (localProjects || []).find(p => p.id === pendingContactProjectId);
         if (targetProj) {
@@ -12861,13 +12913,21 @@
           if (!targetProj.contacted_journalists.some(n => String(n).toLowerCase() === contact_name.toLowerCase())) {
             targetProj.contacted_journalists.push(contact_name);
           }
+          await syncProjectToSupabase(targetProj);
         }
         pendingContactProjectId = null;
       }
+
+      const reopenJourId = pendingContactJournalistId || (matchedJour && currentDrawerJournalistId === matchedJour.id ? matchedJour.id : null);
+      pendingContactJournalistId = null;
+
       syncLocalStorage();
       closeContactModal();
       renderAll();
-      showToast('Contacto registado hoje.');
+      if (reopenJourId) {
+        openJournalistDetailDrawer(reopenJourId);
+      }
+      showToast('Contacto registado com sucesso.');
       e.target.reset();
     }
 
@@ -19971,8 +20031,36 @@
       const completedTasks = jTasks.filter(t => t.status === 'concluida' || t.status === 'completed');
       const pendingTasks = jTasks.filter(t => t.status !== 'concluida' && t.status !== 'completed');
 
-      const countStr = `${completedTasks.length} ${completedTasks.length === 1 ? 'contacto concluído' : 'contactos concluídos'}`;
-      if (completedCountEl) completedCountEl.innerText = `${completedTasks.length} concluídas`;
+      // Incluir todos os contactos registados via "Registar contacto" (localDailyContacts)
+      const jLoggedContacts = (localDailyContacts || []).filter(c =>
+        (j.id && c.journalist_id && c.journalist_id === j.id) ||
+        (jNameLow && c.contact_name && c.contact_name.trim().toLowerCase() === jNameLow)
+      );
+
+      const channelNice = { chamada: 'Chamada', email: 'Email', whatsapp: 'WhatsApp', reuniao: 'Reunião' };
+      const historyItems = [
+        ...jLoggedContacts.map(c => ({
+          kind: 'contact',
+          dateSort: `${c.contact_date || ''} ${c.contact_time || ''}`,
+          dateDisplay: c.contact_date ? `${typeof formatShortDate === 'function' ? formatShortDate(c.contact_date) : c.contact_date}${c.contact_time ? ' · ' + c.contact_time : ''}` : '—',
+          title: channelNice[c.contact_type] || 'Contacto registado',
+          metaLeft: c.outlet_name || j.outlet_name || 'Contacto direto',
+          metaRight: c.logged_by || 'Equipa',
+          notes: c.subject_or_notes || ''
+        })),
+        ...completedTasks.map(t => ({
+          kind: 'task',
+          dateSort: `${t.completed_at || t.due_date || ''}`,
+          dateDisplay: t.due_date ? (typeof formatShortDate === 'function' ? formatShortDate(t.due_date) : t.due_date) : (t.completed_at ? t.completed_at.split('T')[0] : '—'),
+          title: t.title || 'Tarefa concluída',
+          metaLeft: `Projeto: ${t.project_name || 'Geral'}`,
+          metaRight: `Resp: ${t.responsible || 'Equipa'}`,
+          notes: t.notes || ''
+        }))
+      ].sort((a, b) => String(b.dateSort).localeCompare(String(a.dateSort)));
+
+      const countStr = `${historyItems.length} ${historyItems.length === 1 ? 'contacto registado' : 'contactos registados'}`;
+      if (completedCountEl) completedCountEl.innerText = `${historyItems.length} registados`;
       if (completedCountBadge) completedCountBadge.innerText = countStr;
       if (pendingCountEl) pendingCountEl.innerText = `${pendingTasks.length} pendentes`;
 
@@ -19982,32 +20070,33 @@
         const pendingStr = pendingTasks.length === 0
           ? 'Sem tarefas pendentes'
           : (pendingTasks.length === 1 ? '1 tarefa pendente' : `${pendingTasks.length} tarefas pendentes`);
-        if (j.last_contact_date) {
-          const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(j.last_contact_date) : { days: 0 };
+        const latestDt = (jLoggedContacts[0] && jLoggedContacts[0].contact_date) || j.last_contact_date;
+        if (latestDt) {
+          const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(latestDt) : { days: 0 };
           followupEl.innerText = relInfo.days > 14 ? `Follow-up recomendado · ${pendingStr}` : pendingStr;
         } else {
           followupEl.innerText = pendingStr;
         }
       }
 
-      // 1. Tarefas Concluídas (Histórico Linear com bullet)
-      if (completedTasks.length === 0) {
+      // 1. Histórico de Contactos (Contactos registados + Tarefas concluídas)
+      if (historyItems.length === 0) {
         completedList.innerHTML = '<span class="text-xs text-[#8A8A8A] block py-1.5">Ainda sem histórico de contactos registado.</span>';
       } else {
-        completedList.innerHTML = completedTasks.map((t, idx) => `
+        completedList.innerHTML = historyItems.map((item, idx) => `
           <div class="p-3 bg-[#FAF8F5] rounded-xl border border-[#E4DDD3] space-y-1 text-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2 h-2 rounded-full ${idx === 0 ? 'bg-[#1F6F78]' : 'bg-[#D1C7BA]'} shrink-0"></span>
-                <span class="font-medium text-[#1A1A1A] truncate">${escapeHtml(t.title)}</span>
+                <span class="font-medium text-[#1A1A1A] truncate">${escapeHtml(item.title)}</span>
               </div>
-              <span class="font-mono text-[11px] text-[#8A8A8A] shrink-0">${t.due_date || (t.completed_at ? t.completed_at.split('T')[0] : '—')}</span>
+              <span class="text-[11px] text-[#8A8A8A] shrink-0 tabular-nums">${escapeHtml(item.dateDisplay)}</span>
             </div>
             <div class="flex items-center justify-between text-[11px] text-[#6B7677] pl-4">
-              <span>Projeto: <strong class="text-[#1A1A1A] font-normal">${escapeHtml(t.project_name || 'Geral')}</strong></span>
-              <span>Resp: ${escapeHtml(t.responsible || 'Leonor Rodrigues')}</span>
+              <span>${escapeHtml(item.metaLeft)}</span>
+              <span>${escapeHtml(item.metaRight)}</span>
             </div>
-            ${t.notes ? `<p class="text-[11px] text-[#6B7677] italic pt-1 pl-4 border-t border-[#E4DDD3]/60">${escapeHtml(t.notes)}</p>` : ''}
+            ${item.notes ? `<p class="text-[11px] text-[#5B6668] pt-1 pl-4 border-t border-[#E4DDD3]/60">${escapeHtml(item.notes)}</p>` : ''}
           </div>
         `).join('');
       }
