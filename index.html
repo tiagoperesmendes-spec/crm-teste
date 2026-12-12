@@ -2411,118 +2411,6 @@
           </div>
         </div>
 
-        <!-- TERCEIRA LINHA: CONTACTOS DE HOJE (LARGURA TOTAL) -->
-        <section class="glass-surface glass-wash rounded-[24px] p-6 sm:p-7 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-[#1F2A2B]/10">
-            <div>
-              <h3 class="text-lg font-bold text-[#1F2A2B] font-title">Contactos de hoje</h3>
-              <p class="text-xs text-[#5B6668] mt-0.5">38 de 50 esta semana</p>
-            </div>
-            <button onclick="openContactModal()" id="dash-contact-action-btn"
-              class="text-xs font-semibold text-[#1F6F78] hover:underline cursor-pointer flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-              </svg>
-              <span>Registar novo contacto</span>
-            </button>
-          </div>
-
-          <!-- Linhas de contactos com respiração generosa -->
-          <div class="divide-y divide-[#1F2A2B]/10">
-            <!-- Contacto 1 -->
-            <div
-              class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-white/40 -mx-3 px-3 rounded-2xl transition-all cursor-pointer"
-              onclick="openContactModalWithClient('Sara Magalhães')">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div
-                  class="w-10 h-10 rounded-full tone-blue-bg tone-blue-text font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-                  SM
-                </div>
-                <div class="min-w-0">
-                  <span
-                    class="text-sm font-semibold text-[#1F2A2B] block truncate group-hover:text-[#1F6F78] transition-colors">
-                    Sara Magalhães
-                  </span>
-                  <span class="text-xs text-[#5B6668] block truncate">
-                    Jornal de Negócios · 12:30
-                  </span>
-                </div>
-              </div>
-              <div class="flex items-center gap-4 shrink-0 justify-between sm:justify-end">
-                <span class="status-item">
-                  <span class="status-dot status-dot-green"></span>
-                  <span class="text-xs font-medium text-[#1F2A2B]">Respondeu</span>
-                </span>
-                <button onclick="event.stopPropagation(); openContactModalWithClient('Sara Magalhães')"
-                  class="btn-pill-action">
-                  Registar
-                </button>
-              </div>
-            </div>
-
-            <!-- Contacto 2 -->
-            <div
-              class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-white/40 -mx-3 px-3 rounded-2xl transition-all cursor-pointer"
-              onclick="openContactModalWithClient('Beatriz Nogueira')">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div
-                  class="w-10 h-10 rounded-full tone-mint-bg tone-mint-text font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-                  BN
-                </div>
-                <div class="min-w-0">
-                  <span
-                    class="text-sm font-semibold text-[#1F2A2B] block truncate group-hover:text-[#1F6F78] transition-colors">
-                    Beatriz Nogueira
-                  </span>
-                  <span class="text-xs text-[#5B6668] block truncate">
-                    Público · 11:05
-                  </span>
-                </div>
-              </div>
-              <div class="flex items-center gap-4 shrink-0 justify-between sm:justify-end">
-                <span class="status-item">
-                  <span class="status-dot status-dot-gray"></span>
-                  <span class="text-xs font-medium text-[#5B6668]">Sem resposta</span>
-                </span>
-                <button onclick="event.stopPropagation(); openContactModalWithClient('Beatriz Nogueira')"
-                  class="btn-pill-action">
-                  Registar
-                </button>
-              </div>
-            </div>
-
-            <!-- Contacto 3 -->
-            <div
-              class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-white/40 -mx-3 px-3 rounded-2xl transition-all cursor-pointer"
-              onclick="openContactModalWithClient('Inês Carvalho')">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div
-                  class="w-10 h-10 rounded-full tone-petroleum-bg tone-petroleum-text font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-                  IC
-                </div>
-                <div class="min-w-0">
-                  <span
-                    class="text-sm font-semibold text-[#1F2A2B] block truncate group-hover:text-[#1F6F78] transition-colors">
-                    Inês Carvalho
-                  </span>
-                  <span class="text-xs text-[#5B6668] block truncate">
-                    Observador · 10:20
-                  </span>
-                </div>
-              </div>
-              <div class="flex items-center gap-4 shrink-0 justify-between sm:justify-end">
-                <span class="status-item">
-                  <span class="status-dot status-dot-green"></span>
-                  <span class="text-xs font-medium text-[#1F2A2B]">Publicou</span>
-                </span>
-                <button onclick="event.stopPropagation(); openContactModalWithClient('Inês Carvalho')"
-                  class="btn-pill-action">
-                  Registar
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <!-- Contentores ocultos de compatibilidade funcional (mantém RLS e queries seguras) -->
         <div class="hidden" id="dash-at-risk-projects-container"></div>
@@ -3065,10 +2953,7 @@
               </svg>
               <span>Editar projeto</span>
             </button>
-            <button onclick="openNewContactForCurrentProject()"
-              class="px-3.5 py-2 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] transition-all cursor-pointer">
-              <span>Registar contacto</span>
-            </button>
+
             <button onclick="openNewTaskForCurrentProject()"
               class="px-4 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white hover:bg-[#2A3739] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4627,7 +4512,7 @@
           <span id="new-task-required-badge"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F2F7F7] text-[#1F6F78] border border-[#1F6F78]/15 transition-colors">
             <span id="new-task-required-icon" class="hidden text-xs font-bold text-[#2E7D32]">✓</span>
-            <span id="new-task-required-text">4 de 7 obrigatórios</span>
+            <span id="new-task-required-text">0 de 7 obrigatórios</span>
           </span>
           <button type="button" onclick="closeTaskModal()" class="modo-close-btn" title="Fechar (Esc)"
             aria-label="Fechar">
@@ -4686,7 +4571,8 @@
                 <div class="relative">
                   <select id="task-responsible-select" required onchange="checkNewTaskFormValidity()"
                     class="modo-field modo-select">
-                    <option value="Tiago Mendes" selected>Tiago Mendes</option>
+                    <option value="" selected>Selecionar responsável...</option>
+                    <option value="Tiago Mendes">Tiago Mendes</option>
                     <option value="Leonor Rodrigues">Leonor Rodrigues</option>
                     <option value="Leonor Costa">Leonor Costa</option>
                     <option value="Leonor">Leonor</option>
@@ -4724,7 +4610,8 @@
                 <div class="relative">
                   <select id="task-status-select" required onchange="checkNewTaskFormValidity()"
                     class="modo-field modo-select">
-                    <option value="por_fazer" selected>Por fazer</option>
+                    <option value="" selected>Selecionar estado...</option>
+                    <option value="por_fazer">Por fazer</option>
                     <option value="em_curso">Em curso</option>
                     <option value="em_revisao">Em revisão</option>
                     <option value="concluida">Concluída</option>
@@ -4752,7 +4639,7 @@
                   <span>Alta</span>
                 </button>
                 <button type="button" onclick="setNewTaskPriority('media')" id="btn-task-prio-media"
-                  class="flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-white text-[#1F2A2B] shadow-xs cursor-pointer">
+                  class="flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all text-[#5B6668] hover:text-[#1F2A2B] cursor-pointer">
                   <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
                     <rect x="2" y="10" width="2.2" height="4" rx="0.6" />
                     <rect x="6.5" y="7" width="2.2" height="7" rx="0.6" />
@@ -4770,7 +4657,7 @@
                   <span>Baixa</span>
                 </button>
               </div>
-              <input type="hidden" id="task-priority-select" value="media">
+              <input type="hidden" id="task-priority-select" value="">
             </div>
           </div>
         </div>
@@ -4793,7 +4680,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="task-duetime" class="block font-semibold text-[#1F2A2B] mb-1.5">Hora limite</label>
-                <input type="time" id="task-duetime" value="18:00" class="modo-field">
+                <input type="time" id="task-duetime" class="modo-field">
               </div>
 
               <div id="task-journalist-field-wrapper" class="transition-all">
@@ -4825,7 +4712,7 @@
 
       <!-- Rodapé Fixo -->
       <div class="modo-modal-footer px-7 py-4 flex items-center justify-between gap-4 shrink-0">
-        <span id="task-modal-missing-msg" class="text-[11px] text-[#6B7677]">Falta: título da tarefa, tipo de tarefa e projeto</span>
+        <span id="task-modal-missing-msg" class="text-[11px] text-[#6B7677]">Falta preencher 7 campos obrigatórios</span>
         <div class="flex items-center gap-2.5 shrink-0">
           <button type="button" onclick="closeTaskModal()" class="modo-btn-cancel">Cancelar</button>
           <button type="submit" form="form-new-task" id="btn-submit-new-task" disabled class="modo-btn-submit">Criar
@@ -5041,21 +4928,11 @@
                 <div id="project-briefing-file-preview" class="empty:hidden"></div>
               </div>
 
-              <!-- Ficheiros do projeto (múltiplos ficheiros) -->
+              <!-- Ficheiros partilhados (link) -->
               <div class="space-y-2">
-                <label class="block font-semibold text-[#1F2A2B]">Ficheiros do projeto</label>
-                <label
-                  class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-[#1F6F78]/35 hover:border-[#1F6F78] hover:bg-[#F2F7F7]/50 transition-all cursor-pointer">
-                  <svg class="w-4 h-4 text-[#1F6F78] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M12 4v16m8-8H4"></path>
-                  </svg>
-                  <span class="text-xs font-medium text-[#1F2A2B] truncate">Adicionar vários ficheiros</span>
-                  <input type="file" id="project-files-input" multiple class="hidden"
-                    accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                    onchange="onProjectExtraFilesSelected(this)">
-                </label>
-                <div id="project-files-list-preview" class="space-y-1.5 empty:hidden"></div>
+                <label for="project-folder-url" class="block font-semibold text-[#1F2A2B]">Ficheiros partilhados (link)</label>
+                <input type="url" id="project-folder-url" placeholder="https://drive.google.com/..."
+                  class="modo-field">
               </div>
             </div>
           </div>
@@ -10563,6 +10440,14 @@
       syncDrawerAccordionIcon('jd', sec);
     }
 
+    function resetDrawerSections(prefix, sections) {
+      (sections || []).forEach(sec => {
+        const body = document.getElementById(`${prefix}-sec-body-${sec}`);
+        if (body) body.classList.add('hidden');
+        syncDrawerAccordionIcon(prefix, sec);
+      });
+    }
+
     function renderOutletsTable() {
       const tbody = document.getElementById('outlets-table-body');
       if (!tbody) return;
@@ -11666,6 +11551,9 @@
       if (!j) return;
       currentDrawerJournalistId = j.id;
 
+      // Abrir sempre com todas as secções recolhidas
+      resetDrawerSections('jd', ['contacto', 'historico', 'pendentes', 'rgpd', 'notas']);
+
       // Reset do bloco recolhível
       const moreContent = document.getElementById('jd-more-content');
       const moreChevron = document.getElementById('jd-more-chevron');
@@ -11887,6 +11775,9 @@
       }
       if (!ocs) return;
       currentDrawerOutletId = ocs.id;
+
+      // Abrir sempre com todas as secções recolhidas
+      resetDrawerSections('od', ['journalists', 'contacto', 'especialidades', 'projetos']);
 
       // Iniciais
       let initials = ocs.name.substring(0, 2).toUpperCase();
@@ -13950,10 +13841,14 @@
 
       if (!isReady) {
         if (missingMsg) {
-          const missingStr = missing.length > 1
-            ? `${missing.slice(0, -1).join(', ')} e ${missing[missing.length - 1]}`
-            : missing[0];
-          missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta: ${missingStr}</span>`;
+          if (missing.length > 3) {
+            missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta preencher ${missing.length} campos obrigatórios</span>`;
+          } else {
+            const missingStr = missing.length > 1
+              ? `${missing.slice(0, -1).join(', ')} e ${missing[missing.length - 1]}`
+              : missing[0];
+            missingMsg.innerHTML = `<span class="text-[#6B7677]">Falta: ${missingStr}</span>`;
+          }
         }
         if (submitBtn) submitBtn.disabled = true;
         return false;
@@ -13984,62 +13879,48 @@
       const submitBtn = document.getElementById('btn-submit-new-task');
       if (submitBtn) submitBtn.innerText = 'Criar tarefa';
 
-      // Preencher Projetos (obrigatório)
+      // Abrir TODOS os campos vazios para preenchimento manual
+      const titleInput = document.getElementById('task-title');
+      if (titleInput) titleInput.value = '';
+
+      setNewTaskType('');
+
+      const dueDateInput = document.getElementById('task-duedate');
+      if (dueDateInput) dueDateInput.value = '';
+
+      const respSelect = document.getElementById('task-responsible-select');
+      if (respSelect) respSelect.value = '';
+
       const projSelect = document.getElementById('task-project-select');
       if (projSelect) {
         projSelect.innerHTML = '<option value="">Selecionar projeto...</option>' +
-          (localProjects || []).map(p => `<option value="${p.id}" ${p.id === prefilledProjId ? 'selected' : ''}>${p.name} (${p.client || p.client_or_brand || 'Geral'})</option>`).join('');
+          (localProjects || []).map(p => `<option value="${p.id}">${p.name} (${p.client || p.client_or_brand || 'Geral'})</option>`).join('');
+        projSelect.value = '';
       }
 
-      // Preencher Jornalistas (opcional, em Mais detalhes)
+      const statusSelect = document.getElementById('task-status-select');
+      if (statusSelect) statusSelect.value = '';
+
+      setNewTaskPriority('');
+
+      const dueTimeInput = document.getElementById('task-duetime');
+      if (dueTimeInput) dueTimeInput.value = '';
+
       const jourSelect = document.getElementById('task-journalist-select');
       if (jourSelect) {
         jourSelect.innerHTML = '<option value="">Selecionar jornalista...</option>' +
-          (localJournalists || []).map(j => `<option value="${j.id}" ${j.id === prefilledJourId ? 'selected' : ''}>${j.name} (${j.outlet_name || (j.outlet_names && j.outlet_names[0]) || 'Geral'})</option>`).join('');
+          (localJournalists || []).map(j => `<option value="${j.id}">${j.name} (${j.outlet_name || (j.outlet_names && j.outlet_names[0]) || 'Geral'})</option>`).join('');
+        jourSelect.value = '';
       }
 
-      // Preencher Responsável por defeito
-      const respSelect = document.getElementById('task-responsible-select');
-      if (respSelect) {
-        const user = currentUser;
-        const defaultResp = user?.user_metadata?.full_name || user?.name || 'Tiago Mendes';
-        const hasOpt = Array.from(respSelect.options).some(o => o.value === defaultResp);
-        respSelect.value = hasOpt ? defaultResp : (respSelect.options[0]?.value || 'Tiago Mendes');
-      }
+      const notesInput = document.getElementById('task-notes');
+      if (notesInput) notesInput.value = '';
 
-      // Preencher Estado por defeito
-      const statusSelect = document.getElementById('task-status-select');
-      if (statusSelect) statusSelect.value = 'por_fazer';
-
-      // Preencher Prazo por defeito (Hoje)
-      const today = new Date();
-      const dueDateInput = document.getElementById('task-duedate');
-      if (dueDateInput) dueDateInput.value = today.toISOString().split('T')[0];
-
-      // Hora limite por defeito
-      const dueTimeInput = document.getElementById('task-duetime');
-      if (dueTimeInput) dueTimeInput.value = '18:00';
-
-      // Tipo por defeito (campo de escrita livre; pré-preenche apenas se aberta a partir de um jornalista)
-      if (prefilledJourId) {
-        setNewTaskType('Contacto com jornalista');
-      } else {
-        setNewTaskType('');
-      }
-
-      // Prioridade por defeito
-      setNewTaskPriority('media');
-
-      // Detalhes recolhíveis (abre apenas se já vier jornalista pré-preenchido)
+      // Detalhes recolhíveis sempre fechados ao abrir
       const detailsContent = document.getElementById('task-details-content');
       const detailsChevron = document.getElementById('task-details-chevron');
-      if (prefilledJourId) {
-        if (detailsContent) detailsContent.classList.remove('hidden');
-        if (detailsChevron) detailsChevron.style.transform = 'rotate(180deg)';
-      } else {
-        if (detailsContent) detailsContent.classList.add('hidden');
-        if (detailsChevron) detailsChevron.style.transform = 'rotate(0deg)';
-      }
+      if (detailsContent) detailsContent.classList.add('hidden');
+      if (detailsChevron) detailsChevron.style.transform = 'rotate(0deg)';
 
       checkNewTaskFormValidity();
 
@@ -14137,7 +14018,7 @@
       const title = titleInput ? titleInput.value.trim() : '';
       const type = (document.getElementById('task-type-select')?.value || '').trim();
       const due_date = (document.getElementById('task-duedate')?.value || '').trim();
-      const due_time = document.getElementById('task-duetime')?.value || '18:00';
+      const due_time = (document.getElementById('task-duetime')?.value || '').trim();
       const responsible = (document.getElementById('task-responsible-select')?.value || '').trim();
       const priority = (document.getElementById('task-priority-select')?.value || '').trim();
       const project_id = (document.getElementById('task-project-select')?.value || '').trim();
@@ -15160,7 +15041,7 @@
         const stateSel = document.getElementById('tasks-filter-state-select');
         if (stateSel) {
           const labelsMap = {
-            'all': `Estado: Todos (${openCount})`,
+            'all': 'Estado: Todos',
             'por_fazer': `Por fazer (${todoTasks.length})`,
             'em_curso': `Em curso (${progressTasks.length})`,
             'em_revisao': `Em revisão (${reviewTasks.length})`,
@@ -16178,6 +16059,9 @@
       setVal('project-start-date', proj.start_date ? String(proj.start_date).split('T')[0] : '');
       setVal('project-responsible', proj.responsible || proj.manager || proj.manager_name || 'Tiago Mendes');
       setVal('project-objective', proj.objective || proj.description || '');
+      const existingDocsForEdit = (typeof getProjectDocuments === 'function') ? getProjectDocuments(proj) : (proj.links_documents || []);
+      const existingFolderDoc = existingDocsForEdit.find(d => (d.category === 'folder' || d.type === 'folder') && d.url);
+      setVal('project-folder-url', proj.folder_url || existingFolderDoc?.url || '');
 
       // Repor novos anexos pendentes (documentos existentes do projeto são preservados ao guardar)
       pendingModalBriefingFile = null;
@@ -16245,10 +16129,18 @@
       });
       const target_outlets = [...derivedOutlets];
 
-      // Ficheiros anexados (Briefing + vários ficheiros do projeto) preservando documentos já existentes
+      // Ficheiro de briefing + link de ficheiros partilhados preservando documentos já existentes
+      const rawFolderUrl = (document.getElementById('project-folder-url')?.value || '').trim();
+      const folder_url = rawFolderUrl ? safeHttpUrl(rawFolderUrl) : '';
+      if (rawFolderUrl && !folder_url) {
+        showToast('O link de ficheiros partilhados deve começar por http:// ou https://.');
+        return;
+      }
       const nowIso = new Date().toISOString();
       const buildBaseLinks = (existingDocs) => {
-        const kept = Array.isArray(existingDocs) ? [...existingDocs] : [];
+        const kept = Array.isArray(existingDocs)
+          ? existingDocs.filter(d => !(folder_url && (d.category === 'folder' || d.type === 'folder')))
+          : [];
         const added = [];
         if (pendingModalBriefingFile) {
           added.push({
@@ -16265,21 +16157,18 @@
             addedAt: nowIso
           });
         }
-        (pendingModalProjectFiles || []).forEach((pf, idx) => {
+        if (folder_url) {
           added.push({
-            id: 'doc-file-' + Date.now() + '-' + idx,
-            label: pf.fileName.replace(/\.[^.]+$/, '') || pf.fileName,
-            fileName: pf.fileName,
-            mimeType: pf.mimeType,
-            sizeBytes: pf.sizeBytes,
-            dataUrl: pf.dataUrl,
-            kind: 'file',
-            category: 'doc',
-            type: 'doc',
+            id: 'doc-folder-' + Date.now(),
+            label: 'Ficheiros partilhados',
+            url: folder_url,
+            kind: 'link',
+            category: 'folder',
+            type: 'folder',
             addedBy: responsible,
             addedAt: nowIso
           });
-        });
+        }
         return [...added, ...kept];
       };
       const links_documents = buildBaseLinks([]);
@@ -16305,6 +16194,7 @@
           proj.target_journalist_ids = target_journalist_ids;
           proj.target_journalists = target_journalists;
           proj.target_outlets = target_outlets;
+          proj.folder_url = folder_url;
           proj.links_documents = buildBaseLinks(existingDocs);
           proj.updated_at = new Date().toISOString();
           if (typeof saveProjectDocumentsStore === 'function') saveProjectDocumentsStore(proj.id, proj.links_documents);
@@ -16349,6 +16239,7 @@
         target_journalist_ids,
         target_journalists,
         target_outlets,
+        folder_url,
         links_documents,
         notes: '',
         progress: 0,
