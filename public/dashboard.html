@@ -2453,6 +2453,33 @@
           </div>
         </div>
 
+        <!-- Calendário Geral (Projetos e Tarefas) -->
+        <section id="dashboard-calendar-section" class="glass-surface glass-wash rounded-[24px] p-6 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#1F2A2B]/10">
+            <div class="flex items-center gap-3 flex-wrap">
+              <h3 class="text-lg font-bold text-[#1F2A2B] font-title">Calendário geral</h3>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E6F2F3] text-[#1F6F78] border border-[#1F6F78]/20 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-[#1F6F78]"></span>
+                  <span>Projetos</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] text-[#5C554E] border border-[#E4DDD3] font-medium">
+                  <span class="w-2 h-2 rounded-full bg-[#D97706]"></span>
+                  <span>Tarefas</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <button type="button" onclick="switchView('projects'); setTimeout(() => setProjectsViewMode('calendar'), 60);"
+                class="text-[#1F6F78] hover:underline cursor-pointer">Ver projetos &rarr;</button>
+              <button type="button" onclick="switchView('tasks'); setTimeout(() => setTasksViewMode('calendar'), 60);"
+                class="text-[#1F6F78] hover:underline cursor-pointer">Ver tarefas &rarr;</button>
+            </div>
+          </div>
+          <div id="dashboard-calendar-container">
+            <!-- Preenchido dinamicamente por renderDashboardCalendar() -->
+          </div>
+        </section>
 
         <!-- Contentores ocultos de compatibilidade funcional (mantém RLS e queries seguras) -->
         <div class="hidden" id="dash-at-risk-projects-container"></div>
@@ -2847,48 +2874,63 @@
           </div>
         </div>
 
-        <!-- Separadores por estado com contagens + Alternador de Vista na Mesma Linha -->
+        <!-- Alternador Lista / Quadro / Calendário + Filtros Agrupados (igual a Tarefas) -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <!-- Tabs de Estado em formato pill -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
-            <button type="button" onclick="setProjectsStatusTab('all')" id="proj-tab-all"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer shrink-0 flex items-center gap-1.5 shadow-xs">
-              <span>Todos</span>
-              <span id="proj-tab-count-all" class="text-[11px] font-semibold opacity-90">8</span>
+          <!-- Alternador de Vista: Lista / Quadro / Calendário -->
+          <div
+            class="flex items-center bg-[#FAF8F5] border border-[#E4DDD3] rounded-xl p-1 shadow-2xs shrink-0 self-start sm:self-auto">
+            <button id="btn-proj-view-list" type="button" onclick="setProjectsViewMode('list')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-2 shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                </path>
+              </svg>
+              <span>Lista</span>
             </button>
-            <button type="button" onclick="setProjectsStatusTab('em_preparacao')" id="proj-tab-em_preparacao"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>Em preparação</span>
-              <span id="proj-tab-count-em_preparacao" class="text-[11px] text-[#8A8A8A]">2</span>
+            <button id="btn-proj-view-kanban" type="button" onclick="setProjectsViewMode('kanban')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2">
+                </path>
+              </svg>
+              <span>Quadro</span>
             </button>
-            <button type="button" onclick="setProjectsStatusTab('em_curso')" id="proj-tab-em_curso"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>Em curso</span>
-              <span id="proj-tab-count-em_curso" class="text-[11px] text-[#8A8A8A]">3</span>
-            </button>
-            <button type="button" onclick="setProjectsStatusTab('aguarda_aprovacao')" id="proj-tab-aguarda_aprovacao"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>A aguardar aprovação</span>
-              <span id="proj-tab-count-aguarda_aprovacao" class="text-[11px] text-[#8A8A8A]">1</span>
-            </button>
-            <button type="button" onclick="setProjectsStatusTab('em_pausa')" id="proj-tab-em_pausa"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>Em pausa</span>
-              <span id="proj-tab-count-em_pausa" class="text-[11px] text-[#8A8A8A]">1</span>
-            </button>
-            <button type="button" onclick="setProjectsStatusTab('concluido')" id="proj-tab-concluido"
-              class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E4DDD3] text-[#6B6B6B] hover:text-[#1A1A1A] hover:border-[#1F6F78] transition-all cursor-pointer shrink-0 flex items-center gap-1.5">
-              <span>Concluídos</span>
-              <span id="proj-tab-count-concluido" class="text-[11px] text-[#8A8A8A]">1</span>
+            <button id="btn-proj-view-calendar" type="button" onclick="setProjectsViewMode('calendar')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              <span>Calendário</span>
             </button>
           </div>
 
-          <!-- Filtro Prioridade + Alternador Lista / Quadro -->
-          <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+          <!-- Filtros Agrupados à Direita: Estado + Prioridade -->
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-start sm:justify-end">
             <div class="relative">
-              <select id="filter-proj-priority" onchange="filterProjectsByPriority(this.value)"
-                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7">
-                <option value="all">Prioridade</option>
+              <select id="filter-proj-status" aria-label="Filtrar projetos por estado"
+                onchange="setProjectsStatusTab(this.value)"
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7 shadow-2xs">
+                <option value="all" selected>Estado: Todos</option>
+                <option value="em_preparacao">Em preparação (0)</option>
+                <option value="em_curso">Em curso (0)</option>
+                <option value="aguarda_aprovacao">A aguardar aprovação (0)</option>
+                <option value="em_pausa">Em pausa (0)</option>
+                <option value="concluido">Concluídos (0)</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-[#8A8A8A]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="relative">
+              <select id="filter-proj-priority" aria-label="Filtrar projetos por prioridade"
+                onchange="filterProjectsByPriority(this.value)"
+                class="bg-white border border-[#E4DDD3] rounded-xl px-3 py-1.5 text-xs text-[#1A1A1A] hover:border-[#1F6F78]/50 focus:outline-none focus:border-[#1F6F78] transition-colors cursor-pointer appearance-none pr-7 shadow-2xs">
+                <option value="all">Prioridade: Todas</option>
                 <option value="alta">Alta</option>
                 <option value="media">Média</option>
                 <option value="baixa">Baixa</option>
@@ -2898,26 +2940,6 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </div>
-            </div>
-
-            <div class="flex items-center bg-[#FAF8F5] border border-[#E4DDD3] rounded-xl p-1 shadow-2xs">
-              <button id="btn-proj-view-list" onclick="setProjectsViewMode('list')"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
-                  </path>
-                </svg>
-                <span>Lista</span>
-              </button>
-              <button id="btn-proj-view-kanban" onclick="setProjectsViewMode('kanban')"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2">
-                  </path>
-                </svg>
-                <span>Quadro</span>
-              </button>
             </div>
           </div>
         </div>
@@ -2948,6 +2970,11 @@
         <div id="projects-kanban-container"
           class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <!-- 5 Colunas geradas dinamicamente -->
+        </div>
+
+        <!-- Vista Calendário (Apenas Projetos) -->
+        <div id="projects-calendar-container" class="hidden">
+          <!-- Preenchido dinamicamente por renderProjectsCalendar() -->
         </div>
       </div>
 
@@ -9534,6 +9561,7 @@
       renderDashboardTodayTasks();
       renderDashboardAgenda();
       renderDashboardPendingApprovals();
+      renderDashboardCalendar();
       renderDashboardAtRiskProjects();
       renderDashboardTasks();
       renderFullTasks();
@@ -9814,6 +9842,7 @@
         renderDashboardTodayTasks();
         renderDashboardAgenda();
         renderDashboardPendingApprovals();
+        renderDashboardCalendar();
         renderDashboardAtRiskProjects();
         renderDashboardTasks();
         renderDashboardContacts();
@@ -13534,46 +13563,42 @@
       }
     }
 
-    // Alternador de modo Lista / Quadro
+    // Alternador de modo Lista / Quadro / Calendário
     function setProjectsViewMode(mode) {
-      currentProjectsViewMode = mode;
+      currentProjectsViewMode = (mode === 'kanban' || mode === 'calendar') ? mode : 'list';
       const btnList = document.getElementById('btn-proj-view-list');
       const btnKanban = document.getElementById('btn-proj-view-kanban');
+      const btnCalendar = document.getElementById('btn-proj-view-calendar');
       const listContainer = document.getElementById('projects-list-container');
       const kanbanContainer = document.getElementById('projects-kanban-container');
+      const calendarContainer = document.getElementById('projects-calendar-container');
 
-      if (mode === 'list') {
-        if (btnList) btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5';
-        if (btnKanban) btnKanban.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B6B6B] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5';
-        listContainer?.classList.remove('hidden');
-        kanbanContainer?.classList.add('hidden');
-      } else {
-        if (btnKanban) btnKanban.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-1.5';
-        if (btnList) btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B6B6B] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-1.5';
-        listContainer?.classList.add('hidden');
-        kanbanContainer?.classList.remove('hidden');
+      const activeClass = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1C2526] text-white transition-all cursor-pointer flex items-center gap-2 shadow-xs';
+      const inactiveClass = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B7677] hover:text-[#1A1A1A] transition-all cursor-pointer flex items-center gap-2';
+
+      if (btnList) btnList.className = currentProjectsViewMode === 'list' ? activeClass : inactiveClass;
+      if (btnKanban) btnKanban.className = currentProjectsViewMode === 'kanban' ? activeClass : inactiveClass;
+      if (btnCalendar) btnCalendar.className = currentProjectsViewMode === 'calendar' ? activeClass : inactiveClass;
+
+      listContainer?.classList.toggle('hidden', currentProjectsViewMode !== 'list');
+      kanbanContainer?.classList.toggle('hidden', currentProjectsViewMode !== 'kanban');
+      calendarContainer?.classList.toggle('hidden', currentProjectsViewMode !== 'calendar');
+
+      renderFullProjects();
+    }
+
+    // Filtro por estado (dropdown compacto)
+    function setProjectsStatusTab(status) {
+      currentProjStatusFilter = status || 'all';
+      const statusSel = document.getElementById('filter-proj-status');
+      if (statusSel && statusSel.value !== currentProjStatusFilter) {
+        statusSel.value = currentProjStatusFilter;
       }
       renderFullProjects();
     }
 
-    // Separadores por estado
-    function setProjectsStatusTab(status) {
-      currentProjStatusFilter = status;
-      const statuses = ['all', 'em_preparacao', 'em_curso', 'aguarda_aprovacao', 'em_pausa', 'concluido'];
-      statuses.forEach(s => {
-        const tabBtn = document.getElementById(`proj-tab-${s}`);
-        const countSpan = document.getElementById(`proj-tab-count-${s}`);
-        if (tabBtn) {
-          if (s === status) {
-            tabBtn.className = 'proj-status-tab flex items-center gap-2 pb-2.5 -mb-[1px] font-semibold text-[#1A1A1A] border-b-2 border-[#1F6F78] transition-all cursor-pointer shrink-0';
-            if (countSpan) countSpan.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#1C2526] text-white';
-          } else {
-            tabBtn.className = 'proj-status-tab flex items-center gap-2 pb-2.5 -mb-[1px] font-normal text-[#6B6B6B] hover:text-[#1A1A1A] border-b-2 border-transparent transition-all cursor-pointer shrink-0';
-            if (countSpan) countSpan.className = 'text-[11px] font-normal text-[#8A8A8A]';
-          }
-        }
-      });
-      renderFullProjects();
+    function setProjectStatusFilter(status) {
+      setProjectsStatusTab(status);
     }
 
     function filterProjectsBySearch(val) {
@@ -13700,24 +13725,29 @@
       const statTotalLbl = document.getElementById('stat-proj-total-label');
       if (statTotalLbl) statTotalLbl.textContent = `dos ${localProjects.length} projetos`;
 
-      // 3. Atualizar contadores das abas de estado
-      const countAll = document.getElementById('proj-tab-count-all');
-      if (countAll) countAll.innerText = localProjects.length;
-
-      const countPrep = document.getElementById('proj-tab-count-em_preparacao');
-      if (countPrep) countPrep.innerText = localProjects.filter(p => p.status === 'em_preparacao').length;
-
-      const countCurso = document.getElementById('proj-tab-count-em_curso');
-      if (countCurso) countCurso.innerText = localProjects.filter(p => p.status === 'em_curso' || p.status === 'in_progress').length;
-
-      const countAprov = document.getElementById('proj-tab-count-aguarda_aprovacao');
-      if (countAprov) countAprov.innerText = localProjects.filter(p => p.status === 'aguarda_aprovacao').length;
-
-      const countPausa = document.getElementById('proj-tab-count-em_pausa');
-      if (countPausa) countPausa.innerText = localProjects.filter(p => p.status === 'em_pausa' || p.status === 'on_hold').length;
-
-      const countConc = document.getElementById('proj-tab-count-concluido');
-      if (countConc) countConc.innerText = localProjects.filter(p => p.status === 'concluido' || p.status === 'completed').length;
+      // 3. Atualizar contadores no dropdown de estado
+      const statusCounts = {
+        em_preparacao: localProjects.filter(p => p.status === 'em_preparacao').length,
+        em_curso: localProjects.filter(p => p.status === 'em_curso' || p.status === 'in_progress').length,
+        aguarda_aprovacao: localProjects.filter(p => p.status === 'aguarda_aprovacao').length,
+        em_pausa: localProjects.filter(p => p.status === 'em_pausa' || p.status === 'on_hold').length,
+        concluido: localProjects.filter(p => p.status === 'concluido' || p.status === 'completed').length
+      };
+      const statusSel = document.getElementById('filter-proj-status');
+      if (statusSel) {
+        const labels = {
+          all: 'Estado: Todos',
+          em_preparacao: `Em preparação (${statusCounts.em_preparacao})`,
+          em_curso: `Em curso (${statusCounts.em_curso})`,
+          aguarda_aprovacao: `A aguardar aprovação (${statusCounts.aguarda_aprovacao})`,
+          em_pausa: `Em pausa (${statusCounts.em_pausa})`,
+          concluido: `Concluídos (${statusCounts.concluido})`
+        };
+        Array.from(statusSel.options).forEach(opt => {
+          if (labels[opt.value]) opt.textContent = labels[opt.value];
+        });
+        if (statusSel.value !== currentProjStatusFilter) statusSel.value = currentProjStatusFilter;
+      }
 
       // 4. Filtragem
       let filtered = [...localProjects];
@@ -13960,6 +13990,397 @@
           `;
         }).join('');
       }
+
+      // 8. RENDERIZAR CALENDÁRIO (Apenas Projetos)
+      const projCalContainer = document.getElementById('projects-calendar-container');
+      if (projCalContainer) {
+        projCalContainer.innerHTML = renderProjectsCalendar(filtered);
+      }
+    }
+
+    // ========================================================
+    // CALENDÁRIO DE PROJETOS (APENAS PROJETOS)
+    // ========================================================
+    let projectsCalendarCurrentDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    function changeProjectsCalendarMonth(delta) {
+      if (!(projectsCalendarCurrentDate instanceof Date) || isNaN(projectsCalendarCurrentDate.getTime())) {
+        const now = new Date();
+        projectsCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      projectsCalendarCurrentDate = new Date(
+        projectsCalendarCurrentDate.getFullYear(),
+        projectsCalendarCurrentDate.getMonth() + delta,
+        1
+      );
+      renderFullProjects();
+    }
+
+    function setProjectsCalendarMonthYear(monthIdx, yearVal) {
+      const m = parseInt(monthIdx, 10);
+      const y = parseInt(yearVal, 10);
+      if (!isNaN(m) && !isNaN(y)) {
+        projectsCalendarCurrentDate = new Date(y, m, 1);
+        renderFullProjects();
+      }
+    }
+
+    function resetProjectsCalendarToday() {
+      const now = new Date();
+      projectsCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      renderFullProjects();
+    }
+
+    function renderProjectsCalendar(projects) {
+      if (!(projectsCalendarCurrentDate instanceof Date) || isNaN(projectsCalendarCurrentDate.getTime())) {
+        const now = new Date();
+        projectsCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+
+      const year = projectsCalendarCurrentDate.getFullYear();
+      const month = projectsCalendarCurrentDate.getMonth();
+      const monthNames = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+      ];
+      const weekDays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      let startOffset = firstDayOfMonth.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      const projectsByDate = {};
+      let monthProjectsCount = 0;
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+
+      (projects || []).forEach(p => {
+        if (!p.deadline) return;
+        const iso = String(p.deadline).split('T')[0];
+        if (!projectsByDate[iso]) projectsByDate[iso] = [];
+        projectsByDate[iso].push(p);
+        if (iso.startsWith(monthPrefix)) monthProjectsCount++;
+      });
+
+      const cells = [];
+      for (let i = startOffset - 1; i >= 0; i--) {
+        const dNum = daysInPrevMonth - i;
+        const prevDate = new Date(year, month - 1, dNum);
+        const iso = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+        cells.push({ day: dNum, iso, inMonth: false });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        cells.push({ day: d, iso, inMonth: true });
+      }
+      let nextDay = 1;
+      while (cells.length % 7 !== 0) {
+        const nextDate = new Date(year, month + 1, nextDay);
+        const iso = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}`;
+        cells.push({ day: nextDay, iso, inMonth: false });
+        nextDay++;
+      }
+
+      const yearOptions = [];
+      for (let y = year - 2; y <= year + 3; y++) {
+        yearOptions.push(y);
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#E4DDD3] shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#E4DDD3] bg-[#FBF9F6] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="text-sm font-bold text-[#1A1A1A] font-title">${monthNames[month]} ${year}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E6F2F3] text-[#1F6F78]">
+                ${monthProjectsCount} ${monthProjectsCount === 1 ? 'projeto' : 'projetos'} neste mês
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <select aria-label="Selecionar mês" onchange="setProjectsCalendarMonthYear(this.value, ${year})"
+                class="modo-calendar-select text-xs font-medium">
+                ${monthNames.map((mn, idx) => `<option value="${idx}" ${idx === month ? 'selected' : ''}>${mn}</option>`).join('')}
+              </select>
+              <select aria-label="Selecionar ano" onchange="setProjectsCalendarMonthYear(${month}, this.value)"
+                class="modo-calendar-select text-xs font-medium">
+                ${yearOptions.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+
+              <div class="inline-flex items-center rounded-xl border border-[#E4DDD3] bg-white overflow-hidden shadow-2xs">
+                <button type="button" onclick="changeProjectsCalendarMonth(-1)" title="Mês anterior"
+                  class="px-2.5 py-1.5 text-xs text-[#5C554E] hover:bg-[#FAF8F5] hover:text-[#1A1A1A] transition-colors cursor-pointer border-r border-[#E4DDD3]">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+                </button>
+                <button type="button" onclick="resetProjectsCalendarToday()"
+                  class="px-3 py-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer border-r border-[#E4DDD3]">
+                  Hoje
+                </button>
+                <button type="button" onclick="changeProjectsCalendarMonth(1)" title="Mês seguinte"
+                  class="px-2.5 py-1.5 text-xs text-[#5C554E] hover:bg-[#FAF8F5] hover:text-[#1A1A1A] transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 border-b border-[#E4DDD3] bg-[#FAF8F5]">
+            ${weekDays.map(wd => `
+              <div class="py-2 text-center text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A]">${wd}</div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-7 divide-x divide-y divide-[#E4DDD3]/70">
+            ${cells.map(cell => {
+              const dayProjects = projectsByDate[cell.iso] || [];
+              const isToday = cell.iso === todayIso;
+              return `
+                <div class="min-h-[112px] p-2 transition-colors ${cell.inMonth ? 'bg-white' : 'bg-[#FAF8F5]/60'} ${isToday ? 'bg-[#F0F7F7]/50' : ''}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${isToday ? 'bg-[#1C2526] text-white font-bold shadow-2xs' : (cell.inMonth ? 'text-[#1A1A1A] font-medium' : 'text-[#A0A0A0]')}">
+                      ${cell.day}
+                    </span>
+                    ${dayProjects.length > 0 ? `<span class="text-[10px] text-[#8A8A8A] font-medium">${dayProjects.length}</span>` : ''}
+                  </div>
+                  <div class="space-y-1">
+                    ${dayProjects.map(p => {
+                      const isDone = p.status === 'concluido' || p.status === 'completed';
+                      const isOvd = isOverdue(p.deadline) && !isDone;
+                      let pillStyle = 'bg-[#E6F2F3] text-[#155259] border-[#B8DADF] hover:border-[#1F6F78]';
+                      if (isDone) {
+                        pillStyle = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] opacity-80';
+                      } else if (isOvd) {
+                        pillStyle = 'bg-[#FDE8E8] text-[#9B1C1C] border-[#F8B4B4]';
+                      } else if (p.status === 'aguarda_aprovacao') {
+                        pillStyle = 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]';
+                      }
+                      const client = p.client || p.client_or_brand || 'Institucional';
+                      return `
+                        <button type="button" onclick="openProjectDetail('${p.id}')"
+                          title="${escapeHtml((p.name || 'Projeto') + ' · ' + client)}"
+                          class="w-full text-left px-1.5 py-1 rounded-lg border text-[11px] font-medium truncate transition-all cursor-pointer block ${pillStyle}">
+                          ${escapeHtml(p.name || 'Sem nome')}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================
+    // CALENDÁRIO GERAL DO PAINEL (PROJETOS + TAREFAS)
+    // ========================================================
+    let dashboardCalendarCurrentDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    function changeDashboardCalendarMonth(delta) {
+      if (!(dashboardCalendarCurrentDate instanceof Date) || isNaN(dashboardCalendarCurrentDate.getTime())) {
+        const now = new Date();
+        dashboardCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      dashboardCalendarCurrentDate = new Date(
+        dashboardCalendarCurrentDate.getFullYear(),
+        dashboardCalendarCurrentDate.getMonth() + delta,
+        1
+      );
+      renderDashboardCalendar();
+    }
+
+    function setDashboardCalendarMonthYear(monthIdx, yearVal) {
+      const m = parseInt(monthIdx, 10);
+      const y = parseInt(yearVal, 10);
+      if (!isNaN(m) && !isNaN(y)) {
+        dashboardCalendarCurrentDate = new Date(y, m, 1);
+        renderDashboardCalendar();
+      }
+    }
+
+    function resetDashboardCalendarToday() {
+      const now = new Date();
+      dashboardCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      renderDashboardCalendar();
+    }
+
+    function renderDashboardCalendar() {
+      const container = document.getElementById('dashboard-calendar-container');
+      if (!container) return;
+
+      if (!(dashboardCalendarCurrentDate instanceof Date) || isNaN(dashboardCalendarCurrentDate.getTime())) {
+        const now = new Date();
+        dashboardCalendarCurrentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+
+      const year = dashboardCalendarCurrentDate.getFullYear();
+      const month = dashboardCalendarCurrentDate.getMonth();
+      const monthNames = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+      ];
+      const weekDays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      let startOffset = firstDayOfMonth.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+
+      const todayIso = new Date().toISOString().split('T')[0];
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+
+      const itemsByDate = {};
+      let monthProjectsCount = 0;
+      let monthTasksCount = 0;
+
+      (localProjects || []).forEach(p => {
+        if (!p.deadline) return;
+        const iso = String(p.deadline).split('T')[0];
+        if (!itemsByDate[iso]) itemsByDate[iso] = [];
+        itemsByDate[iso].push({ kind: 'project', item: p });
+        if (iso.startsWith(monthPrefix)) monthProjectsCount++;
+      });
+
+      (localTasks || []).forEach(t => {
+        if (!t.due_date) return;
+        const iso = String(t.due_date).split('T')[0];
+        if (!itemsByDate[iso]) itemsByDate[iso] = [];
+        itemsByDate[iso].push({ kind: 'task', item: t });
+        if (iso.startsWith(monthPrefix)) monthTasksCount++;
+      });
+
+      const cells = [];
+      for (let i = startOffset - 1; i >= 0; i--) {
+        const dNum = daysInPrevMonth - i;
+        const prevDate = new Date(year, month - 1, dNum);
+        const iso = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+        cells.push({ day: dNum, iso, inMonth: false });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        cells.push({ day: d, iso, inMonth: true });
+      }
+      let nextDay = 1;
+      while (cells.length % 7 !== 0) {
+        const nextDate = new Date(year, month + 1, nextDay);
+        const iso = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}`;
+        cells.push({ day: nextDay, iso, inMonth: false });
+        nextDay++;
+      }
+
+      const yearOptions = [];
+      for (let y = year - 2; y <= year + 3; y++) {
+        yearOptions.push(y);
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-[#E4DDD3] shadow-xs overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#E4DDD3] bg-[#FBF9F6] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h4 class="text-sm font-bold text-[#1A1A1A] font-title">${monthNames[month]} ${year}</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E9E5E0] text-[#5C554E]">
+                ${monthProjectsCount} ${monthProjectsCount === 1 ? 'projeto' : 'projetos'} · ${monthTasksCount} ${monthTasksCount === 1 ? 'tarefa' : 'tarefas'} neste mês
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <select aria-label="Selecionar mês do calendário geral" onchange="setDashboardCalendarMonthYear(this.value, ${year})"
+                class="modo-calendar-select text-xs font-medium">
+                ${monthNames.map((mn, idx) => `<option value="${idx}" ${idx === month ? 'selected' : ''}>${mn}</option>`).join('')}
+              </select>
+              <select aria-label="Selecionar ano do calendário geral" onchange="setDashboardCalendarMonthYear(${month}, this.value)"
+                class="modo-calendar-select text-xs font-medium">
+                ${yearOptions.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+
+              <div class="inline-flex items-center rounded-xl border border-[#E4DDD3] bg-white overflow-hidden shadow-2xs">
+                <button type="button" onclick="changeDashboardCalendarMonth(-1)" title="Mês anterior"
+                  class="px-2.5 py-1.5 text-xs text-[#5C554E] hover:bg-[#FAF8F5] hover:text-[#1A1A1A] transition-colors cursor-pointer border-r border-[#E4DDD3]">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+                </button>
+                <button type="button" onclick="resetDashboardCalendarToday()"
+                  class="px-3 py-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FAF8F5] transition-colors cursor-pointer border-r border-[#E4DDD3]">
+                  Hoje
+                </button>
+                <button type="button" onclick="changeDashboardCalendarMonth(1)" title="Mês seguinte"
+                  class="px-2.5 py-1.5 text-xs text-[#5C554E] hover:bg-[#FAF8F5] hover:text-[#1A1A1A] transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 border-b border-[#E4DDD3] bg-[#FAF8F5]">
+            ${weekDays.map(wd => `
+              <div class="py-2 text-center text-[10px] font-bold uppercase tracking-[0.08em] text-[#8A8A8A]">${wd}</div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-7 divide-x divide-y divide-[#E4DDD3]/70">
+            ${cells.map(cell => {
+              const dayItems = itemsByDate[cell.iso] || [];
+              const isToday = cell.iso === todayIso;
+              return `
+                <div class="min-h-[104px] p-2 transition-colors ${cell.inMonth ? 'bg-white' : 'bg-[#FAF8F5]/60'} ${isToday ? 'bg-[#F0F7F7]/50' : ''}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${isToday ? 'bg-[#1C2526] text-white font-bold shadow-2xs' : (cell.inMonth ? 'text-[#1A1A1A] font-medium' : 'text-[#A0A0A0]')}">
+                      ${cell.day}
+                    </span>
+                    ${dayItems.length > 0 ? `<span class="text-[10px] text-[#8A8A8A] font-medium">${dayItems.length}</span>` : ''}
+                  </div>
+                  <div class="space-y-1">
+                    ${dayItems.map(entry => {
+                      if (entry.kind === 'project') {
+                        const p = entry.item;
+                        const isDone = p.status === 'concluido' || p.status === 'completed';
+                        const isOvd = isOverdue(p.deadline) && !isDone;
+                        let pillStyle = 'bg-[#E6F2F3] text-[#155259] border-[#B8DADF] hover:border-[#1F6F78]';
+                        if (isDone) pillStyle = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] opacity-80';
+                        else if (isOvd) pillStyle = 'bg-[#FDE8E8] text-[#9B1C1C] border-[#F8B4B4]';
+                        return `
+                          <button type="button" onclick="openProjectDetail('${p.id}')"
+                            title="${escapeHtml('Projeto: ' + (p.name || 'Sem nome'))}"
+                            class="w-full text-left px-1.5 py-1 rounded-lg border text-[11px] font-medium truncate transition-all cursor-pointer block ${pillStyle}">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#1F6F78] mr-1 align-middle"></span>${escapeHtml(p.name || 'Sem nome')}
+                          </button>
+                        `;
+                      }
+                      const t = entry.item;
+                      const isDone = t.status === 'concluida' || t.status === 'completed';
+                      const isOvd = isOverdue(t.due_date) && !isDone;
+                      let pillStyle = 'bg-[#FAF8F5] text-[#1A1A1A] border-[#E4DDD3] hover:border-[#1F6F78]';
+                      if (isDone) pillStyle = 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9] line-through opacity-75';
+                      else if (isOvd) pillStyle = 'bg-[#FDE8E8] text-[#9B1C1C] border-[#F8B4B4]';
+                      else if (isToday) pillStyle = 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]';
+                      return `
+                        <button type="button" onclick="openEditTaskModal('${t.id}')"
+                          title="${escapeHtml('Tarefa: ' + (t.title || 'Sem título'))}"
+                          class="w-full text-left px-1.5 py-1 rounded-lg border text-[11px] font-medium truncate transition-all cursor-pointer block ${pillStyle}">
+                          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#D97706] mr-1 align-middle"></span>${escapeHtml(t.title || 'Sem título')}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     // Menu contextual das linhas de projetos
@@ -14703,7 +15124,7 @@
     let tasksPrazoFilter = 'all';
     let tasksStateFilter = 'all';
     let tasksCompletedCollapsed = false;
-    let tasksCalendarCurrentDate = new Date(2026, 10, 24); // Nov 2026
+    let tasksCalendarCurrentDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     function getTaskLinearCode(t, idx) {
       return '';
     }
