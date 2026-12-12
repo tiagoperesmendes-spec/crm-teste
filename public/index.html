@@ -6846,15 +6846,31 @@
 
     async function syncProjectToSupabase(proj) {
       if (!supabaseClient || !proj) return null;
-      const payload = toSupabaseProjectPayload(proj);
+      const fullPayload = toSupabaseProjectPayload(proj);
+      const minimalPayload = {
+        name: fullPayload.name,
+        client_or_brand: fullPayload.client_or_brand,
+        status: fullPayload.status,
+        deadline: fullPayload.deadline,
+        description: fullPayload.description
+      };
       try {
         if (isValidUuid(proj.id)) {
-          const { data, error } = await supabaseClient.from('projects').update(payload).eq('id', proj.id).select();
-          if (error) console.error('Supabase projects update error:', error);
+          let { data, error } = await supabaseClient.from('projects').update(fullPayload).eq('id', proj.id).select();
+          if (error && /column|schema|PGRST204/i.test(String(error.message || error.code || ''))) {
+            ({ data, error } = await supabaseClient.from('projects').update(minimalPayload).eq('id', proj.id).select());
+          }
+          if (error) {
+            console.error('Supabase projects update error:', error);
+            return null;
+          }
           return data && data[0] ? data[0] : null;
         } else {
           const oldId = proj.id;
-          const { data, error } = await supabaseClient.from('projects').insert([payload]).select();
+          let { data, error } = await supabaseClient.from('projects').insert([fullPayload]).select();
+          if (error && /column|schema|PGRST204/i.test(String(error.message || error.code || ''))) {
+            ({ data, error } = await supabaseClient.from('projects').insert([minimalPayload]).select());
+          }
           if (error) {
             console.error('Supabase projects insert error:', error);
             return null;
@@ -6962,14 +6978,33 @@
 
     async function syncTaskToSupabase(task) {
       if (!supabaseClient || !task) return null;
-      const payload = toSupabaseTaskPayload(task);
+      const fullPayload = toSupabaseTaskPayload(task);
+      const minimalPayload = {
+        title: fullPayload.title,
+        project_id: fullPayload.project_id,
+        project_name: fullPayload.project_name,
+        priority: fullPayload.priority,
+        due_date: fullPayload.due_date,
+        status: fullPayload.status,
+        assignee_name: fullPayload.assignee_name,
+        description: fullPayload.description
+      };
       try {
         if (isValidUuid(task.id)) {
-          const { data, error } = await supabaseClient.from('tasks').update(payload).eq('id', task.id).select();
-          if (error) console.error('Supabase tasks update error:', error);
+          let { data, error } = await supabaseClient.from('tasks').update(fullPayload).eq('id', task.id).select();
+          if (error && /column|schema|PGRST204/i.test(String(error.message || error.code || ''))) {
+            ({ data, error } = await supabaseClient.from('tasks').update(minimalPayload).eq('id', task.id).select());
+          }
+          if (error) {
+            console.error('Supabase tasks update error:', error);
+            return null;
+          }
           return data && data[0] ? data[0] : null;
         } else {
-          const { data, error } = await supabaseClient.from('tasks').insert([payload]).select();
+          let { data, error } = await supabaseClient.from('tasks').insert([fullPayload]).select();
+          if (error && /column|schema|PGRST204/i.test(String(error.message || error.code || ''))) {
+            ({ data, error } = await supabaseClient.from('tasks').insert([minimalPayload]).select());
+          }
           if (error) {
             console.error('Supabase tasks insert error:', error);
             return null;
@@ -7039,24 +7074,28 @@
           }
         }
 
-        // Projetos (lê todos os projetos reais do Supabase para qualquer utilizador autenticado)
+        // Projetos (lê todos os projetos reais do Supabase sem nunca perder itens locais ainda por sincronizar)
         try {
           const { data: projects, error } = await supabaseClient.from('projects').select('*').order('created_at', { ascending: false });
           if (error) {
             console.error('Supabase projects select error:', error);
           } else if (Array.isArray(projects)) {
-            localProjects = projects.map(fromSupabaseProjectRow);
+            const cloudProjects = projects.map(fromSupabaseProjectRow);
+            const pendingLocal = (localProjects || []).filter(p => p && !isValidUuid(p.id) && String(p.id || '').startsWith('proj-'));
+            localProjects = [...pendingLocal, ...cloudProjects];
             localStorage.setItem('rep_projects', JSON.stringify(localProjects));
           }
         } catch (e) { console.error(e); }
 
-        // Tarefas (lê todas as tarefas reais do Supabase para qualquer utilizador autenticado)
+        // Tarefas (lê todas as tarefas reais do Supabase sem nunca perder itens locais ainda por sincronizar)
         try {
           const { data: tasks, error } = await supabaseClient.from('tasks').select('*').order('due_date', { ascending: true });
           if (error) {
             console.error('Supabase tasks select error:', error);
           } else if (Array.isArray(tasks)) {
-            localTasks = tasks.map(fromSupabaseTaskRow);
+            const cloudTasks = tasks.map(fromSupabaseTaskRow);
+            const pendingLocal = (localTasks || []).filter(t => t && !isValidUuid(t.id) && String(t.id || '').startsWith('task-'));
+            localTasks = [...pendingLocal, ...cloudTasks];
             localStorage.setItem('rep_tasks', JSON.stringify(localTasks));
           }
         } catch (e) { console.error(e); }
