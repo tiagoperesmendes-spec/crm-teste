@@ -3139,36 +3139,6 @@
               </div>
             </section>
 
-            <!-- b) Jornalistas a contactar (Cartão principal) -->
-            <section class="bg-white rounded-[18px] border border-[#ebe6df] p-5 shadow-2xs space-y-3">
-              <div class="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-[#ebe6df]">
-                <div class="flex items-baseline gap-2">
-                  <h2 class="text-sm font-bold text-[#1A1A1A]">Jornalistas a contactar</h2>
-                  <span id="proj-overview-jour-count" class="text-xs font-medium text-[#5f6670] tabular-nums">0</span>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <button type="button" id="proj-jour-chip-pending" onclick="setProjectOverviewJourFilter('pending')"
-                    class="min-h-[44px] px-3.5 py-2 rounded-full text-xs font-semibold bg-[#e3f1f2] text-[#155e66] transition-colors cursor-pointer">
-                    Por contactar 0
-                  </button>
-                  <button type="button" id="proj-jour-chip-contacted" onclick="setProjectOverviewJourFilter('contacted')"
-                    class="min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium bg-[#f5f3ef] text-[#5f6670] hover:text-[#1A1A1A] transition-colors cursor-pointer">
-                    Contactados 0
-                  </button>
-                </div>
-              </div>
-              <div id="proj-overview-journalists-list" class="divide-y divide-[#ebe6df] text-xs">
-                <!-- Gerado dinamicamente (4 linhas) -->
-              </div>
-              <div id="proj-overview-journalists-footer" class="hidden pt-3 border-t border-[#ebe6df] flex items-center justify-between gap-3 flex-wrap text-xs">
-                <span id="proj-overview-jour-showing" class="text-[#5f6670]">A mostrar 0 de 0</span>
-                <button type="button" onclick="switchProjectDetailTab('journalists')"
-                  class="min-h-[44px] -my-2 px-1 inline-flex items-center gap-1 font-semibold text-[#1A1A1A] hover:text-[#1F6F78] transition-colors cursor-pointer">
-                  <span>Ver todos os jornalistas</span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              </div>
-            </section>
 
             <!-- c) Documentos e materiais -->
             <section class="bg-white rounded-[18px] border border-[#ebe6df] p-5 shadow-2xs space-y-3">
@@ -3228,16 +3198,6 @@
               </dl>
             </section>
 
-            <!-- b) Meios alvo -->
-            <section class="bg-white rounded-[18px] border border-[#ebe6df] p-5 shadow-2xs space-y-3">
-              <div class="flex items-baseline justify-between gap-2 pb-2 border-b border-[#ebe6df]">
-                <h2 class="text-sm font-bold text-[#1A1A1A]">Meios alvo</h2>
-                <span class="text-xs text-[#5f6670]">Definidos automaticamente</span>
-              </div>
-              <div id="proj-overview-outlets-grid" class="space-y-2.5 text-xs">
-                <!-- Caixas dos meios alvo -->
-              </div>
-            </section>
           </aside>
         </div>
 
