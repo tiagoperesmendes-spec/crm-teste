@@ -6782,21 +6782,27 @@
           }
         } catch (e) { }
 
-        // Jornalistas (aceita lista vazia real sem inventar registos de exemplo)
+        // Jornalistas (preserva base de jornalistas se a tabela no Supabase ainda estiver vazia)
         try {
           const { data: journalists, error } = await supabaseClient.from('journalists').select('*').order('name', { ascending: true });
-          if (!error && Array.isArray(journalists)) {
+          if (!error && Array.isArray(journalists) && journalists.length > 0) {
             localJournalists = journalists;
             localStorage.setItem('rep_journalists', JSON.stringify(journalists));
+          } else if ((!localJournalists || localJournalists.length === 0) && localStorage.getItem('rep_journalists_cleared_by_user') !== 'true') {
+            localJournalists = getCleanBaseJournalists();
+            localStorage.setItem('rep_journalists', JSON.stringify(localJournalists));
           }
         } catch (e) { }
 
-        // Órgãos de Comunicação Social (OCS) (aceita lista vazia real sem inventar registos)
+        // Órgãos de Comunicação Social (OCS) (preserva base de meios se a tabela no Supabase ainda estiver vazia)
         try {
           const { data: outlets, error } = await supabaseClient.from('media_outlets').select('*').order('name', { ascending: true });
-          if (!error && Array.isArray(outlets)) {
+          if (!error && Array.isArray(outlets) && outlets.length > 0) {
             localOutlets = outlets;
             localStorage.setItem('rep_outlets', JSON.stringify(outlets));
+          } else if ((!localOutlets || localOutlets.length === 0) && localStorage.getItem('rep_outlets_cleared_by_user') !== 'true') {
+            localOutlets = getCleanBaseOutlets();
+            localStorage.setItem('rep_outlets', JSON.stringify(localOutlets));
           }
         } catch (e) { }
 
@@ -8928,29 +8934,55 @@
     // ==========================================
     // 4. ARMAZENAMENTO LOCAL & SINCRONIZAÇÃO
     // ==========================================
+    function getCleanBaseJournalists() {
+      if (typeof DEFAULT_SAMPLE_JOURNALISTS === 'undefined' || !Array.isArray(DEFAULT_SAMPLE_JOURNALISTS)) return [];
+      return DEFAULT_SAMPLE_JOURNALISTS.map(j => ({
+        ...j,
+        last_contact_date: null,
+        days_inactive: null,
+        last_project_name: ''
+      }));
+    }
+
+    function getCleanBaseOutlets() {
+      if (typeof DEFAULT_SAMPLE_OUTLETS === 'undefined' || !Array.isArray(DEFAULT_SAMPLE_OUTLETS)) return [];
+      return DEFAULT_SAMPLE_OUTLETS.map(o => ({ ...o }));
+    }
+
     function runOneTimeOperationalResetIfNeeded() {
       try {
-        if (localStorage.getItem('rep_clean_operational_v1') === 'true') return;
-        // Limpar dados operacionais antigos (projetos, tarefas, contactos, docs, anúncios, mensagens)
-        // Mantendo intactos: jornalistas, meios e acessos de utilizadores
-        localStorage.setItem('rep_projects', '[]');
-        localStorage.setItem('rep_tasks', '[]');
-        localStorage.setItem('rep_contacts', '[]');
-        localStorage.setItem('rep_clippings', '[]');
-        localStorage.setItem('rep_project_docs', '{}');
-        localStorage.setItem('rep_announcements', '[]');
-        localStorage.setItem('rep_chat_messages_map', JSON.stringify({ 'channel-geral': [], 'dm-tiago-leonor': [] }));
-
-        // Preservar jornalistas existentes, limpando apenas datas de teste de último contacto
-        const rawJours = localStorage.getItem('rep_journalists');
-        if (rawJours) {
-          const parsedJours = JSON.parse(rawJours);
-          if (Array.isArray(parsedJours)) {
-            const cleanedJours = parsedJours.map(j => ({ ...j, last_contact_date: null, days_inactive: null, last_project_name: '' }));
-            localStorage.setItem('rep_journalists', JSON.stringify(cleanedJours));
-          }
+        // Passo 1: limpeza única dos dados operacionais (projetos, tarefas, contactos, docs, anúncios, mensagens)
+        if (localStorage.getItem('rep_clean_operational_v1') !== 'true') {
+          localStorage.setItem('rep_projects', '[]');
+          localStorage.setItem('rep_tasks', '[]');
+          localStorage.setItem('rep_contacts', '[]');
+          localStorage.setItem('rep_clippings', '[]');
+          localStorage.setItem('rep_project_docs', '{}');
+          localStorage.setItem('rep_announcements', '[]');
+          localStorage.setItem('rep_chat_messages_map', JSON.stringify({ 'channel-geral': [], 'dm-tiago-leonor': [] }));
+          localStorage.setItem('rep_clean_operational_v1', 'true');
         }
-        localStorage.setItem('rep_clean_operational_v1', 'true');
+
+        // Passo 2: garantir que a base de Jornalistas e Meios foi preservada (sem datas de contacto fictícias)
+        if (localStorage.getItem('rep_restore_media_base_v2') !== 'true') {
+          let curJours = [];
+          let curOutlets = [];
+          try { curJours = JSON.parse(localStorage.getItem('rep_journalists') || '[]'); } catch (_) { curJours = []; }
+          try { curOutlets = JSON.parse(localStorage.getItem('rep_outlets') || '[]'); } catch (_) { curOutlets = []; }
+
+          if (!Array.isArray(curJours) || curJours.length === 0) {
+            curJours = getCleanBaseJournalists();
+          } else {
+            curJours = curJours.map(j => ({ ...j, last_contact_date: null, days_inactive: null, last_project_name: '' }));
+          }
+          if (!Array.isArray(curOutlets) || curOutlets.length === 0) {
+            curOutlets = getCleanBaseOutlets();
+          }
+
+          localStorage.setItem('rep_journalists', JSON.stringify(curJours));
+          localStorage.setItem('rep_outlets', JSON.stringify(curOutlets));
+          localStorage.setItem('rep_restore_media_base_v2', 'true');
+        }
       } catch (e) { }
     }
 
