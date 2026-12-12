@@ -6746,7 +6746,278 @@
     // ==========================================
     // CARREGAR DADOS & SINCRONIZAÇÃO
     // ==========================================
+    // ========================================================
+    // ADAPTADORES DE ESQUEMA SUPABASE (UUID + ENUMS + METADADOS)
+    // Garante sincronização 100% real entre Diretor e Técnico
+    // ========================================================
+    function isValidUuid(val) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || '').trim());
+    }
+
+    function mapProjectStatusToDb(s) {
+      return (s === 'concluido' || s === 'completed') ? 'completed' : 'open';
+    }
+
+    function buildProjectDbLinksDocuments(proj) {
+      const rawDocs = Array.isArray(proj.links_documents)
+        ? proj.links_documents.filter(d => d && !d.__modo_meta)
+        : [];
+      const sanitizedDocs = rawDocs.map(d =>
+        d.kind === 'file' && d.dataUrl && d.dataUrl.length > 200000 ? { ...d, dataUrl: '' } : d
+      );
+      const meta = {
+        __modo_meta: true,
+        ui_status: proj.status || 'em_preparacao',
+        type: proj.type || 'Campanha',
+        priority: proj.priority || 'media',
+        approved: Boolean(proj.approved),
+        approved_by: proj.approved_by || null,
+        approved_at: proj.approved_at || null,
+        approval_requested_by: proj.approval_requested_by || null,
+        approval_requested_at: proj.approval_requested_at || null,
+        target_journalist_ids: Array.isArray(proj.target_journalist_ids) ? proj.target_journalist_ids : [],
+        target_journalists: Array.isArray(proj.target_journalists) ? proj.target_journalists : [],
+        target_outlets: Array.isArray(proj.target_outlets) ? proj.target_outlets : [],
+        contacted_journalists: Array.isArray(proj.contacted_journalists) ? proj.contacted_journalists : [],
+        folder_url: proj.folder_url || ''
+      };
+      return [meta, ...sanitizedDocs];
+    }
+
+    function toSupabaseProjectPayload(proj) {
+      const resp = proj.responsible || proj.manager_name || proj.manager || 'Tiago Mendes';
+      const teamArr = Array.isArray(proj.team) && proj.team.length > 0
+        ? proj.team
+        : (Array.isArray(proj.team_members) && proj.team_members.length > 0 ? proj.team_members : [resp]);
+      return {
+        name: proj.name || 'Projeto',
+        client_or_brand: proj.client || proj.client_or_brand || 'Institucional',
+        status: mapProjectStatusToDb(proj.status),
+        deadline: proj.deadline ? String(proj.deadline).split('T')[0] : null,
+        start_date: proj.start_date ? String(proj.start_date).split('T')[0] : new Date().toISOString().split('T')[0],
+        manager_name: resp,
+        team_members: teamArr,
+        description: proj.objective || proj.description || '',
+        links_documents: buildProjectDbLinksDocuments(proj),
+        updated_at: proj.updated_at || new Date().toISOString()
+      };
+    }
+
+    function fromSupabaseProjectRow(row) {
+      const rawArr = Array.isArray(row.links_documents) ? row.links_documents : [];
+      const meta = rawArr.find(d => d && d.__modo_meta) || {};
+      const realDocs = rawArr.filter(d => d && !d.__modo_meta);
+      const client = row.client_or_brand || 'Institucional';
+      const resp = row.manager_name || 'Tiago Mendes';
+      const team = Array.isArray(row.team_members) && row.team_members.length > 0 ? row.team_members : [resp];
+      const uiStatus = meta.ui_status || (row.status === 'completed' ? 'concluido' : 'em_curso');
+      return {
+        id: row.id,
+        name: row.name || 'Projeto',
+        client,
+        client_or_brand: client,
+        type: meta.type || 'Campanha',
+        status: uiStatus,
+        priority: meta.priority || 'media',
+        approved: Boolean(meta.approved),
+        approved_by: meta.approved_by || null,
+        approved_at: meta.approved_at || null,
+        approval_requested_by: meta.approval_requested_by || null,
+        approval_requested_at: meta.approval_requested_at || null,
+        start_date: row.start_date || '',
+        deadline: row.deadline || '',
+        responsible: resp,
+        manager: resp,
+        manager_name: resp,
+        team,
+        team_members: team,
+        objective: row.description || '',
+        description: row.description || '',
+        target_journalist_ids: Array.isArray(meta.target_journalist_ids) ? meta.target_journalist_ids : [],
+        target_journalists: Array.isArray(meta.target_journalists) ? meta.target_journalists : [],
+        target_outlets: Array.isArray(meta.target_outlets) ? meta.target_outlets : [],
+        contacted_journalists: Array.isArray(meta.contacted_journalists) ? meta.contacted_journalists : [],
+        folder_url: meta.folder_url || '',
+        links_documents: realDocs,
+        created_at: row.created_at,
+        updated_at: row.updated_at
+      };
+    }
+
+    async function syncProjectToSupabase(proj) {
+      if (!supabaseClient || !proj) return null;
+      const payload = toSupabaseProjectPayload(proj);
+      try {
+        if (isValidUuid(proj.id)) {
+          const { data, error } = await supabaseClient.from('projects').update(payload).eq('id', proj.id).select();
+          if (error) console.error('Supabase projects update error:', error);
+          return data && data[0] ? data[0] : null;
+        } else {
+          const oldId = proj.id;
+          const { data, error } = await supabaseClient.from('projects').insert([payload]).select();
+          if (error) {
+            console.error('Supabase projects insert error:', error);
+            return null;
+          }
+          if (data && data[0] && data[0].id) {
+            proj.id = data[0].id;
+            // Atualizar tarefas locais que apontavam para o ID temporário antigo
+            (localTasks || []).forEach(t => {
+              if (t.project_id === oldId) t.project_id = proj.id;
+            });
+            return data[0];
+          }
+        }
+      } catch (err) {
+        console.error('Supabase projects sync exception:', err);
+      }
+      return null;
+    }
+
+    function mapTaskPriorityToDb(p) {
+      const low = String(p || 'media').toLowerCase();
+      if (low === 'urgente') return 'urgente';
+      if (low === 'alta' || low === 'high') return 'alta';
+      if (low === 'baixa' || low === 'low') return 'baixa';
+      return 'normal';
+    }
+
+    function mapTaskPriorityFromDb(p) {
+      const low = String(p || 'normal').toLowerCase();
+      if (low === 'normal') return 'media';
+      return low;
+    }
+
+    function mapTaskStatusToDb(s) {
+      const low = String(s || 'por_fazer').toLowerCase();
+      if (low === 'concluida' || low === 'completed') return 'completed';
+      if (low === 'em_curso' || low === 'in_progress') return 'in_progress';
+      if (low === 'em_revisao' || low === 'review') return 'review';
+      return 'pending';
+    }
+
+    function mapTaskStatusFromDb(s) {
+      const low = String(s || 'pending').toLowerCase();
+      if (low === 'completed' || low === 'concluida') return 'concluida';
+      if (low === 'in_progress' || low === 'em_curso') return 'em_curso';
+      if (low === 'review' || low === 'em_revisao') return 'em_revisao';
+      return 'por_fazer';
+    }
+
+    function toSupabaseTaskPayload(t) {
+      const resp = t.responsible || t.assignee_name || t.assignee || 'Tiago Mendes';
+      const existingLog = Array.isArray(t.audit_log) ? t.audit_log.filter(x => x && !x.__modo_meta) : [];
+      const meta = {
+        __modo_meta: true,
+        type: t.type || '',
+        journalist_id: t.journalist_id || null,
+        journalist_name: t.journalist_name || null,
+        completed_at: t.completed_at || null
+      };
+      return {
+        title: t.title || 'Tarefa',
+        project_id: isValidUuid(t.project_id) ? t.project_id : null,
+        project_name: t.project_name || 'Geral',
+        priority: mapTaskPriorityToDb(t.priority),
+        due_date: t.due_date ? String(t.due_date).split('T')[0] : new Date().toISOString().split('T')[0],
+        due_time: t.due_time || '',
+        status: mapTaskStatusToDb(t.status),
+        assignee_name: resp,
+        client_or_brand: t.client || t.client_or_brand || 'Geral',
+        description: t.notes || t.description || '',
+        audit_log: [meta, ...existingLog],
+        updated_at: t.updated_at || new Date().toISOString()
+      };
+    }
+
+    function fromSupabaseTaskRow(row) {
+      const rawLog = Array.isArray(row.audit_log) ? row.audit_log : [];
+      const meta = rawLog.find(x => x && x.__modo_meta) || {};
+      const resp = row.assignee_name || 'Tiago Mendes';
+      const client = row.client_or_brand || 'Geral';
+      return {
+        id: row.id,
+        title: row.title || 'Tarefa',
+        project_id: row.project_id || '',
+        project_name: row.project_name || 'Geral',
+        client,
+        client_or_brand: client,
+        type: meta.type || '',
+        journalist_id: meta.journalist_id || null,
+        journalist_name: meta.journalist_name || null,
+        responsible: resp,
+        assignee: resp,
+        assignee_name: resp,
+        priority: mapTaskPriorityFromDb(row.priority),
+        due_date: row.due_date || '',
+        due_time: row.due_time || '',
+        status: mapTaskStatusFromDb(row.status),
+        notes: row.description || '',
+        description: row.description || '',
+        completed_at: meta.completed_at || null,
+        created_at: row.created_at,
+        updated_at: row.updated_at
+      };
+    }
+
+    async function syncTaskToSupabase(task) {
+      if (!supabaseClient || !task) return null;
+      const payload = toSupabaseTaskPayload(task);
+      try {
+        if (isValidUuid(task.id)) {
+          const { data, error } = await supabaseClient.from('tasks').update(payload).eq('id', task.id).select();
+          if (error) console.error('Supabase tasks update error:', error);
+          return data && data[0] ? data[0] : null;
+        } else {
+          const { data, error } = await supabaseClient.from('tasks').insert([payload]).select();
+          if (error) {
+            console.error('Supabase tasks insert error:', error);
+            return null;
+          }
+          if (data && data[0] && data[0].id) {
+            task.id = data[0].id;
+            return data[0];
+          }
+        }
+      } catch (err) {
+        console.error('Supabase tasks sync exception:', err);
+      }
+      return null;
+    }
+
+    function toSupabaseJournalistPayload(j) {
+      return {
+        name: j.name,
+        contact_email: j.contact_email || (Array.isArray(j.emails) ? j.emails[0] : '') || null,
+        contact_phone: j.contact_phone || (Array.isArray(j.phones) ? j.phones[0] : '') || null,
+        outlet_name: j.outlet_name || (Array.isArray(j.outlet_names) ? j.outlet_names[0] : '') || 'Geral',
+        role_title: j.role_title || 'Jornalista',
+        intervention_area: (Array.isArray(j.intervention_areas) && j.intervention_areas[0]) || j.intervention_area || 'Geral',
+        links: typeof j.links === 'string' ? j.links : JSON.stringify(j.links || {}),
+        last_contact_date: j.last_contact_date || null,
+        notes: j.notes || '',
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function toSupabaseOutletPayload(o) {
+      return {
+        name: o.name,
+        address: o.address || null,
+        media_group: o.media_group || null,
+        website_url: o.website_url || null,
+        contact_email: o.agenda_email || o.contact_email || null,
+        phone: o.phone || null,
+        erc_registration: o.erc_registration || null,
+        specialty: (Array.isArray(o.specialties) && o.specialties[0]) || o.specialty || 'Geral',
+        formats: Array.isArray(o.formats) && o.formats.length > 0 ? o.formats : ['Online'],
+        logo_url: o.logo_url || null,
+        updated_at: new Date().toISOString()
+      };
+    }
+
     async function loadAllData() {
+      // Primeiro carrega do cache local
       loadFromLocalStorageFallback();
 
       if (!supabaseClient) {
@@ -6755,23 +7026,40 @@
       }
 
       try {
-        // Tarefas (aceita lista vazia real sem inventar registos de exemplo)
-        try {
-          const { data: tasks, error } = await supabaseClient.from('tasks').select('*').order('due_date', { ascending: true });
-          if (!error && Array.isArray(tasks)) {
-            localTasks = tasks;
-            localStorage.setItem('rep_tasks', JSON.stringify(tasks));
+        // Sincronizar primeiro eventuais projetos/tarefas criados localmente antes da correção de esquema
+        const canWriteCloud = currentUser && !currentUserPermissions()?.isReadOnly;
+        if (canWriteCloud) {
+          const unsyncedProjects = (localProjects || []).filter(p => p && !isValidUuid(p.id) && String(p.id || '').startsWith('proj-'));
+          for (const p of unsyncedProjects) {
+            await syncProjectToSupabase(p);
           }
-        } catch (e) { }
+          const unsyncedTasks = (localTasks || []).filter(t => t && !isValidUuid(t.id) && String(t.id || '').startsWith('task-'));
+          for (const t of unsyncedTasks) {
+            await syncTaskToSupabase(t);
+          }
+        }
 
-        // Projetos (aceita lista vazia real sem inventar registos de exemplo)
+        // Projetos (lê todos os projetos reais do Supabase para qualquer utilizador autenticado)
         try {
           const { data: projects, error } = await supabaseClient.from('projects').select('*').order('created_at', { ascending: false });
-          if (!error && Array.isArray(projects)) {
-            localProjects = projects;
-            localStorage.setItem('rep_projects', JSON.stringify(projects));
+          if (error) {
+            console.error('Supabase projects select error:', error);
+          } else if (Array.isArray(projects)) {
+            localProjects = projects.map(fromSupabaseProjectRow);
+            localStorage.setItem('rep_projects', JSON.stringify(localProjects));
           }
-        } catch (e) { }
+        } catch (e) { console.error(e); }
+
+        // Tarefas (lê todas as tarefas reais do Supabase para qualquer utilizador autenticado)
+        try {
+          const { data: tasks, error } = await supabaseClient.from('tasks').select('*').order('due_date', { ascending: true });
+          if (error) {
+            console.error('Supabase tasks select error:', error);
+          } else if (Array.isArray(tasks)) {
+            localTasks = tasks.map(fromSupabaseTaskRow);
+            localStorage.setItem('rep_tasks', JSON.stringify(localTasks));
+          }
+        } catch (e) { console.error(e); }
 
         // Contactos Diários de Hoje
         try {
@@ -11138,24 +11426,10 @@
           };
           existing.updated_at = new Date().toISOString();
 
-          if (supabaseClient) {
+          if (supabaseClient && isValidUuid(existing.id)) {
             try {
-              await supabaseClient.from('journalists').update({
-                name,
-                role_title: role,
-                outlet_name: existing.outlet_name,
-                outlet_names: existing.outlet_names,
-                contact_email: email,
-                contact_phone: phone,
-                contact_preference: pref,
-                intervention_areas: existing.intervention_areas,
-                status,
-                contact_origin: origin,
-                rgpd_consent: rgpd,
-                rgpd_consent_date: rgpdDate,
-                notes,
-                updated_at: existing.updated_at
-              }).eq('id', existing.id);
+              const { error } = await supabaseClient.from('journalists').update(toSupabaseJournalistPayload(existing)).eq('id', existing.id);
+              if (error) console.error('Supabase journalists update error:', error);
             } catch (err) { }
           }
         }
@@ -11200,7 +11474,9 @@
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('journalists').insert([newJour]);
+          const { data, error } = await supabaseClient.from('journalists').insert([toSupabaseJournalistPayload(newJour)]).select();
+          if (error) console.error('Supabase journalists insert error:', error);
+          if (!error && data && data[0] && data[0].id) newJour.id = data[0].id;
         } catch (err) { }
       }
 
@@ -11507,7 +11783,9 @@
 
       if (supabaseClient) {
         try {
-          await supabaseClient.from('media_outlets').insert([newOutlet]);
+          const { data, error } = await supabaseClient.from('media_outlets').insert([toSupabaseOutletPayload(newOutlet)]).select();
+          if (error) console.error('Supabase media_outlets insert error:', error);
+          if (!error && data && data[0] && data[0].id) newOutlet.id = data[0].id;
         } catch (err) { }
       }
 
@@ -12694,9 +12972,10 @@
       if (!confirm('Desejas eliminar esta tarefa?')) return;
       localTasks = localTasks.filter(t => t.id !== id);
 
-      if (supabaseClient) {
+      if (supabaseClient && isValidUuid(id)) {
         try {
-          await supabaseClient.from('tasks').delete().eq('id', id);
+          const { error } = await supabaseClient.from('tasks').delete().eq('id', id);
+          if (error) console.error('Supabase tasks delete error:', error);
         } catch (e) { }
       }
 
@@ -12712,11 +12991,7 @@
       const newStatus = proj.status === 'completed' ? 'open' : 'completed';
       proj.status = newStatus;
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({ status: newStatus }).eq('id', id);
-        } catch (e) { }
-      }
+      await syncProjectToSupabase(proj);
 
       syncLocalStorage();
       renderAll();
@@ -12731,9 +13006,10 @@
       if (!confirm('Desejas eliminar este projeto?')) return;
       localProjects = localProjects.filter(p => p.id !== id);
 
-      if (supabaseClient) {
+      if (supabaseClient && isValidUuid(id)) {
         try {
-          await supabaseClient.from('projects').delete().eq('id', id);
+          const { error } = await supabaseClient.from('projects').delete().eq('id', id);
+          if (error) console.error('Supabase projects delete error:', error);
         } catch (e) { }
       }
 
@@ -13651,11 +13927,7 @@
       proj.status = newStatus;
       proj.updated_at = new Date().toISOString();
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({ status: newStatus }).eq('id', projId);
-        } catch (err) { }
-      }
+      await syncProjectToSupabase(proj);
 
       syncLocalStorage();
       renderAll();
@@ -14168,15 +14440,7 @@
             }
           }
 
-          if (supabaseClient) {
-            try {
-              await supabaseClient.from('tasks').update({
-                title, type, due_date, due_time, responsible, priority,
-                project_id, project_name, client, journalist_id, journalist_name,
-                status, notes
-              }).eq('id', task.id);
-            } catch (err) { }
-          }
+          await syncTaskToSupabase(task);
         }
         editingTaskId = null;
         closeTaskModal();
@@ -14217,12 +14481,7 @@
           }
         }
 
-        if (supabaseClient) {
-          try {
-            const { data, error } = await supabaseClient.from('tasks').insert([newTask]).select();
-            if (!error && data && data[0]) newTask.id = data[0].id;
-          } catch (err) { }
-        }
+        await syncTaskToSupabase(newTask);
 
         localTasks.unshift(newTask);
 
@@ -14318,11 +14577,7 @@
         }
       }
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('tasks').update({ status: newStatus, completed_at: task.completed_at }).eq('id', id);
-        } catch (e) { }
-      }
+      await syncTaskToSupabase(task);
 
       syncLocalStorage();
       renderAll();
@@ -16237,14 +16492,7 @@
           proj.updated_at = new Date().toISOString();
           if (typeof saveProjectDocumentsStore === 'function') saveProjectDocumentsStore(proj.id, proj.links_documents);
 
-          if (supabaseClient) {
-            try {
-              await supabaseClient.from('projects').update({
-                name, client, type, priority, start_date, deadline, responsible,
-                objective, updated_at: proj.updated_at
-              }).eq('id', proj.id);
-            } catch (err) { }
-          }
+          await syncProjectToSupabase(proj);
         }
 
         const editedId = editingProjectId;
@@ -16287,12 +16535,7 @@
         updated_at: new Date().toISOString()
       };
 
-      if (supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient.from('projects').insert([newProj]).select();
-          if (!error && data && data[0]) newProj.id = data[0].id;
-        } catch (err) { }
-      }
+      await syncProjectToSupabase(newProj);
 
       localProjects.unshift(newProj);
       if (typeof saveProjectDocumentsStore === 'function' && newProj.links_documents && newProj.links_documents.length > 0) {
@@ -18084,14 +18327,7 @@
       if (!proj) return;
       proj.status = 'concluido';
       proj.updated_at = new Date().toISOString();
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({
-            status: 'concluido',
-            updated_at: proj.updated_at
-          }).eq('id', proj.id);
-        } catch (err) { }
-      }
+      await syncProjectToSupabase(proj);
       syncLocalStorage();
       renderAll();
       if (activeProjectId === proj.id) renderProjectDetail();
@@ -18209,14 +18445,7 @@
       proj.approval_requested_at = new Date().toISOString();
       proj.updated_at = new Date().toISOString();
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({
-            status: 'aguarda_aprovacao',
-            updated_at: proj.updated_at
-          }).eq('id', proj.id);
-        } catch (err) { }
-      }
+      await syncProjectToSupabase(proj);
 
       syncLocalStorage();
       renderFullProjects();
@@ -18245,14 +18474,7 @@
       proj.status = allDone ? 'concluido' : 'em_curso';
       proj.updated_at = new Date().toISOString();
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({
-            status: proj.status,
-            updated_at: proj.updated_at
-          }).eq('id', proj.id);
-        } catch (err) { }
-      }
+      await syncProjectToSupabase(proj);
 
       syncLocalStorage();
       renderFullProjects();
@@ -18901,6 +19123,7 @@
       const seen = new Set();
       const out = [];
       merged.forEach((item, idx) => {
+        if (!item || item.__modo_meta) return;
         const norm = normalizeProjectDocItem(item, idx);
         if (!seen.has(norm.id)) {
           seen.add(norm.id);
@@ -18909,6 +19132,7 @@
       });
       // Garantir que links inseridos no projeto (ex.: via Supabase ou criação) nunca se perdem
       inline.forEach((item, idx) => {
+        if (!item || item.__modo_meta) return;
         const norm = normalizeProjectDocItem(item, idx);
         if (!seen.has(norm.id) && !out.some(x => x.url && norm.url && x.url === norm.url)) {
           seen.add(norm.id);
@@ -19322,14 +19546,7 @@
       saveProjectDocumentsStore(proj.id, updatedDocs);
       syncLocalStorage();
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({
-            links_documents: updatedDocs.map(d => d.kind === 'file' && d.dataUrl && d.dataUrl.length > 200000 ? { ...d, dataUrl: '' } : d),
-            updated_at: proj.updated_at
-          }).eq('id', proj.id);
-        } catch (_) { }
-      }
+      await syncProjectToSupabase(proj);
 
       closeProjectAddDocModal();
       renderProjectDocuments(proj);
@@ -19346,11 +19563,7 @@
       saveProjectDocumentsStore(proj.id, updatedDocs);
       syncLocalStorage();
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('projects').update({ links_documents: updatedDocs, updated_at: proj.updated_at }).eq('id', proj.id);
-        } catch (_) { }
-      }
+      await syncProjectToSupabase(proj);
 
       renderProjectDocuments(proj);
       if (typeof renderDashboardPendingApprovals === 'function') renderDashboardPendingApprovals();
