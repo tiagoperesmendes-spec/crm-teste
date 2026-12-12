@@ -6755,60 +6755,48 @@
       }
 
       try {
-        // Tarefas
+        // Tarefas (aceita lista vazia real sem inventar registos de exemplo)
         try {
           const { data: tasks, error } = await supabaseClient.from('tasks').select('*').order('due_date', { ascending: true });
-          if (!error && tasks && tasks.length > 0) {
+          if (!error && Array.isArray(tasks)) {
             localTasks = tasks;
             localStorage.setItem('rep_tasks', JSON.stringify(tasks));
-          } else if (!localTasks || localTasks.length === 0) {
-            localTasks = [...DEFAULT_SAMPLE_TASKS];
-            localStorage.setItem('rep_tasks', JSON.stringify(localTasks));
           }
         } catch (e) { }
 
-        // Projetos
+        // Projetos (aceita lista vazia real sem inventar registos de exemplo)
         try {
           const { data: projects, error } = await supabaseClient.from('projects').select('*').order('created_at', { ascending: false });
-          if (!error && projects && projects.length > 0) {
+          if (!error && Array.isArray(projects)) {
             localProjects = projects;
             localStorage.setItem('rep_projects', JSON.stringify(projects));
-          } else if (!localProjects || localProjects.length === 0) {
-            localProjects = [...DEFAULT_SAMPLE_PROJECTS];
-            localStorage.setItem('rep_projects', JSON.stringify(localProjects));
           }
         } catch (e) { }
 
         // Contactos Diários de Hoje
         try {
           const { data: contacts, error } = await supabaseClient.from('daily_contacts').select('*').order('created_at', { ascending: false });
-          if (!error && contacts) {
+          if (!error && Array.isArray(contacts)) {
             localDailyContacts = contacts;
             localStorage.setItem('rep_contacts', JSON.stringify(contacts));
           }
         } catch (e) { }
 
-        // Jornalistas
+        // Jornalistas (aceita lista vazia real sem inventar registos de exemplo)
         try {
           const { data: journalists, error } = await supabaseClient.from('journalists').select('*').order('name', { ascending: true });
-          if (!error && journalists && journalists.length > 0) {
+          if (!error && Array.isArray(journalists)) {
             localJournalists = journalists;
             localStorage.setItem('rep_journalists', JSON.stringify(journalists));
-          } else if (!localJournalists || localJournalists.length === 0) {
-            localJournalists = [...DEFAULT_SAMPLE_JOURNALISTS];
-            localStorage.setItem('rep_journalists', JSON.stringify(localJournalists));
           }
         } catch (e) { }
 
-        // Órgãos de Comunicação Social (OCS)
+        // Órgãos de Comunicação Social (OCS) (aceita lista vazia real sem inventar registos)
         try {
           const { data: outlets, error } = await supabaseClient.from('media_outlets').select('*').order('name', { ascending: true });
-          if (!error && outlets && outlets.length > 0) {
+          if (!error && Array.isArray(outlets)) {
             localOutlets = outlets;
             localStorage.setItem('rep_outlets', JSON.stringify(outlets));
-          } else if (!localOutlets || localOutlets.length === 0) {
-            localOutlets = [...DEFAULT_SAMPLE_OUTLETS];
-            localStorage.setItem('rep_outlets', JSON.stringify(localOutlets));
           }
         } catch (e) { }
 
@@ -8942,39 +8930,23 @@
     // ==========================================
     function loadFromLocalStorageFallback() {
       try {
-        localTasks = JSON.parse(localStorage.getItem('rep_tasks') || '[]');
-        localProjects = JSON.parse(localStorage.getItem('rep_projects') || '[]');
-        localDailyContacts = JSON.parse(localStorage.getItem('rep_contacts') || '[]');
-        localJournalists = JSON.parse(localStorage.getItem('rep_journalists') || '[]');
-        localOutlets = JSON.parse(localStorage.getItem('rep_outlets') || '[]');
-        localClippings = JSON.parse(localStorage.getItem('rep_clippings') || '[]');
-      } catch (e) { }
-
-      if (!localTasks || localTasks.length === 0) {
-        localTasks = [...DEFAULT_SAMPLE_TASKS];
-        localStorage.setItem('rep_tasks_v8', 'true');
-        localStorage.setItem('rep_tasks', JSON.stringify(localTasks));
-      }
-      if (!localDailyContacts || localDailyContacts.length === 0) {
-        localDailyContacts = [...DEFAULT_SAMPLE_CONTACTS];
-      }
-      if (!localProjects || localProjects.length === 0 || localStorage.getItem('rep_projects_v8') !== 'true') {
-        localProjects = [...DEFAULT_SAMPLE_PROJECTS];
-        localStorage.setItem('rep_projects_v8', 'true');
-        localStorage.setItem('rep_projects', JSON.stringify(localProjects));
-      }
-      if (!localClippings || localClippings.length === 0) {
-        localClippings = [...DEFAULT_SAMPLE_CLIPPINGS];
-      }
-      if (!localJournalists || localJournalists.length === 0 || localStorage.getItem('rep_bases_v9') !== 'true') {
-        localJournalists = [...DEFAULT_SAMPLE_JOURNALISTS];
-        localStorage.setItem('rep_bases_v9', 'true');
-        localStorage.setItem('rep_journalists', JSON.stringify(localJournalists));
-      }
-      if (!localOutlets || localOutlets.length === 0 || localStorage.getItem('rep_outlets_v9') !== 'true') {
-        localOutlets = [...DEFAULT_SAMPLE_OUTLETS];
-        localStorage.setItem('rep_outlets_v9', 'true');
-        localStorage.setItem('rep_outlets', JSON.stringify(localOutlets));
+        const parseArr = (key) => {
+          const val = JSON.parse(localStorage.getItem(key) || '[]');
+          return Array.isArray(val) ? val : [];
+        };
+        localTasks = parseArr('rep_tasks');
+        localProjects = parseArr('rep_projects');
+        localDailyContacts = parseArr('rep_contacts');
+        localJournalists = parseArr('rep_journalists');
+        localOutlets = parseArr('rep_outlets');
+        localClippings = parseArr('rep_clippings');
+      } catch (e) {
+        localTasks = [];
+        localProjects = [];
+        localDailyContacts = [];
+        localJournalists = [];
+        localOutlets = [];
+        localClippings = [];
       }
     }
     function syncLocalStorage() {
@@ -10158,10 +10130,7 @@
       const tbody = document.getElementById('journalists-table-body');
       if (!tbody) return;
 
-      if (!localJournalists || localJournalists.length === 0) {
-        localJournalists = (typeof DEFAULT_SAMPLE_JOURNALISTS !== 'undefined' && Array.isArray(DEFAULT_SAMPLE_JOURNALISTS))
-          ? [...DEFAULT_SAMPLE_JOURNALISTS] : [];
-      }
+      if (!Array.isArray(localJournalists)) localJournalists = [];
 
       // Preencher seletor de meios se vazio
       const outletSelect = document.getElementById('filter-jour-outlet');
@@ -10185,8 +10154,9 @@
       // Cálculos Globais de Cabeçalho e Contadores
       const totalAll = localJournalists.length;
       const needsFollowupCount = localJournalists.filter(j => {
+        if (!j.last_contact_date) return false;
         const info = formatRelativeDaysPt(j.last_contact_date);
-        return info.days > 14 || (j.days_inactive && j.days_inactive > 14);
+        return info.days > 14;
       }).length;
       const noRgpdCount = localJournalists.filter(j => !j.rgpd_consent).length;
 
@@ -10213,8 +10183,9 @@
       // Filtro de Separador
       if (jourActiveTab === 'inactive15') {
         list = list.filter(j => {
+          if (!j.last_contact_date) return false;
           const info = formatRelativeDaysPt(j.last_contact_date);
-          return info.days > 14 || (j.days_inactive && j.days_inactive > 14);
+          return info.days > 14;
         });
       } else if (jourActiveTab === 'no_rgpd') {
         list = list.filter(j => !j.rgpd_consent);
@@ -10462,10 +10433,7 @@
       const tbody = document.getElementById('outlets-table-body');
       if (!tbody) return;
 
-      if (!localOutlets || localOutlets.length === 0) {
-        localOutlets = (typeof DEFAULT_SAMPLE_OUTLETS !== 'undefined' && Array.isArray(DEFAULT_SAMPLE_OUTLETS))
-          ? [...DEFAULT_SAMPLE_OUTLETS] : [];
-      }
+      if (!Array.isArray(localOutlets)) localOutlets = [];
 
       // Preencher seletor de especialidades se vazio
       const specSelect = document.getElementById('filter-outlet-specialty');
@@ -10488,7 +10456,7 @@
 
       // Cálculos Globais de Cabeçalho
       const totalAll = localOutlets.length;
-      const groupsCount = new Set(localOutlets.map(o => o.media_group).filter(Boolean)).size || 9;
+      const groupsCount = new Set(localOutlets.map(o => o.media_group).filter(Boolean)).size;
 
       const headerSummary = document.getElementById('outlets-summary-header');
       if (headerSummary) {
@@ -10579,45 +10547,49 @@
         // Especialidade
         const specialty = (ocs.specialties && ocs.specialties[0]) || ocs.specialty || 'Generalista';
 
-        // Jornalistas associados
+        // Jornalistas associados (apenas associações reais e exatas)
+        const ocsNameClean = (ocs.name || '').trim().toLowerCase();
         const associated = (localJournalists || []).filter(j =>
-          (j.outlet_ids && j.outlet_ids.includes(ocs.id)) ||
-          (j.outlet_name && j.outlet_name.toLowerCase() === ocs.name.toLowerCase()) ||
-          (j.outlet_names && j.outlet_names.some(on => on.toLowerCase() === ocs.name.toLowerCase()))
+          (ocs.id && Array.isArray(j.outlet_ids) && j.outlet_ids.includes(ocs.id)) ||
+          (ocsNameClean && j.outlet_name && j.outlet_name.trim().toLowerCase() === ocsNameClean) ||
+          (ocsNameClean && Array.isArray(j.outlet_names) && j.outlet_names.some(on => on && on.trim().toLowerCase() === ocsNameClean))
         );
 
-        const jourAvatars = associated.slice(0, 3).map((j, i) => {
+        const jourAvatars = associated.slice(0, 3).map((j) => {
           const jInit = (j.name || 'J').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
           const tone = getStableToneById(j.name || j.id);
           return `
             <div class="w-6 h-6 rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-white -ml-1.5 first:ml-0 shrink-0 shadow-2xs"
               style="background-color: ${tone.bg}; color: ${tone.color};" title="${escapeHtml(j.name)}">
-              ${jInit}
+              ${escapeHtml(jInit)}
             </div>
           `;
         }).join('');
 
-        const jourCell = `
-          <div class="flex items-center gap-1.5">
-            <div class="flex items-center">
-              ${jourAvatars}
+        const jourCell = associated.length === 0
+          ? '<span class="text-xs text-[#8A8A8A]">0</span>'
+          : `
+            <div class="flex items-center gap-1.5">
+              <div class="flex items-center">
+                ${jourAvatars}
+              </div>
+              <span class="text-xs font-semibold text-[#1A1A1A] ml-1">${associated.length}</span>
             </div>
-            <span class="text-xs font-semibold text-[#1A1A1A] ml-1">${associated.length || 2}</span>
-          </div>
-        `;
+          `;
 
-        // Último contacto
+        // Último contacto (real, sem inventar alerta quando nunca houve contacto)
         let latestDate = null;
         associated.forEach(j => {
           if (j.last_contact_date && (!latestDate || j.last_contact_date > latestDate)) {
             latestDate = j.last_contact_date;
           }
         });
-        const contactInfo = formatRelativeDaysPt(latestDate);
-        let contactDisplay = contactInfo.text;
-        let contactColor = 'text-[#1A1A1A]';
-        if (contactInfo.days > 14) {
-          contactColor = 'text-[#D97706] font-medium';
+        let contactDisplay = '—';
+        let contactColor = 'text-[#8A8A8A]';
+        if (latestDate) {
+          const contactInfo = formatRelativeDaysPt(latestDate);
+          contactDisplay = contactInfo.text;
+          contactColor = contactInfo.days > 14 ? 'text-[#D97706] font-medium' : 'text-[#1A1A1A]';
         }
 
         const subtitle = `${ocs.media_group || 'Independente'} · ${ocs.scope || 'Nacional'}`;
@@ -10818,10 +10790,7 @@
         return;
       }
 
-      let j = (localJournalists || []).find(item => item.id === journalistId);
-      if (!j && typeof DEFAULT_SAMPLE_JOURNALISTS !== 'undefined') {
-        j = DEFAULT_SAMPLE_JOURNALISTS.find(item => item.id === journalistId);
-      }
+      const j = (localJournalists || []).find(item => item.id === journalistId);
       if (!j) return;
 
       editingJournalistId = j.id;
@@ -11160,8 +11129,8 @@
         rgpd_consent_date: rgpdDate,
         notes,
         last_contact_date: null,
-        days_inactive: 999,
-        last_project_name: 'Ainda sem contacto',
+        days_inactive: null,
+        last_project_name: '',
         links: {
           linkedin,
           twitter_x: twitter,
@@ -11552,11 +11521,8 @@
 
     function openJournalistDetailDrawer(journalistId) {
       let j = (localJournalists || []).find(item => item.id === journalistId);
-      if (!j) {
-        j = (localJournalists || []).find(item => item.name && item.name.toLowerCase() === (journalistId || '').toLowerCase());
-      }
-      if (!j && typeof DEFAULT_SAMPLE_JOURNALISTS !== 'undefined') {
-        j = DEFAULT_SAMPLE_JOURNALISTS.find(item => item.id === journalistId || (item.name && item.name.toLowerCase() === (journalistId || '').toLowerCase()));
+      if (!j && journalistId) {
+        j = (localJournalists || []).find(item => item.name && item.name.trim().toLowerCase() === String(journalistId).trim().toLowerCase());
       }
       if (!j) return;
       currentDrawerJournalistId = j.id;
@@ -11578,10 +11544,34 @@
       const jName = document.getElementById('jd-name'); if (jName) jName.innerText = j.name;
       const jAvatar = document.getElementById('jd-avatar'); if (jAvatar) jAvatar.innerText = initials;
 
-      const primaryOutlet = (j.outlet_names && j.outlet_names[0]) || j.outlet_name || 'Geral';
-      const roleText = (j.role_title || 'Jornalista') + ' · ' + primaryOutlet;
+      const primaryOutlet = (j.outlet_names && j.outlet_names[0]) || j.outlet_name || '';
+      const roleText = primaryOutlet ? `${j.role_title || 'Jornalista'} · ${primaryOutlet}` : (j.role_title || 'Jornalista');
       const jRoleOutlet = document.getElementById('jd-role-outlet');
       if (jRoleOutlet) jRoleOutlet.innerText = roleText;
+
+      // Atualizar badges reais de Meio e Área no cabeçalho da gaveta (sem valores fixos)
+      const outletBadgeEl = document.getElementById('jd-header-outlet-badge');
+      if (outletBadgeEl) {
+        if (primaryOutlet) {
+          const mono = typeof getOutletMonogram === 'function' ? getOutletMonogram(primaryOutlet) : primaryOutlet.substring(0, 2).toUpperCase();
+          outletBadgeEl.classList.remove('hidden');
+          outletBadgeEl.innerHTML = `<span class="w-4 h-4 rounded bg-[#E4DDD3] text-[9px] font-bold flex items-center justify-center text-[#6B7677]">${escapeHtml(mono)}</span><span>${escapeHtml(primaryOutlet)}</span>`;
+        } else {
+          outletBadgeEl.classList.add('hidden');
+          outletBadgeEl.innerHTML = '';
+        }
+      }
+      const areaBadgeEl = document.getElementById('jd-header-area-badge');
+      if (areaBadgeEl) {
+        const primaryArea = (Array.isArray(j.intervention_areas) && j.intervention_areas[0]) || j.intervention_area || '';
+        if (primaryArea) {
+          areaBadgeEl.classList.remove('hidden');
+          areaBadgeEl.innerText = primaryArea;
+        } else {
+          areaBadgeEl.classList.add('hidden');
+          areaBadgeEl.innerText = '';
+        }
+      }
 
       // Estado em ponto + texto
       const statusBadgeContainer = document.getElementById('jd-status-badge');
@@ -11713,13 +11703,27 @@
       const contactOrigin = document.getElementById('jd-contact-origin');
       if (contactOrigin) contactOrigin.innerText = j.contact_origin || 'Registo Interno';
 
-      // Histórico e Notas
-      const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(j.last_contact_date) : { text: (j.last_contact_date || 'Nunca') };
+      // Histórico e Notas (100% real, sem datas nem canais inventados)
       const lastContactLarge = document.getElementById('jd-last-contact-large');
-      if (lastContactLarge) lastContactLarge.innerText = relInfo.text || j.last_contact_date || 'Nunca';
+      const lastContactMeta = document.getElementById('jd-last-contact-meta');
+      if (j.last_contact_date) {
+        const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(j.last_contact_date) : { text: j.last_contact_date };
+        if (lastContactLarge) lastContactLarge.innerText = relInfo.text || j.last_contact_date;
+        if (lastContactMeta) {
+          const shortDt = typeof formatShortDate === 'function' ? formatShortDate(j.last_contact_date) : j.last_contact_date;
+          const prefChannel = j.contact_preference === 'whatsapp' ? 'whatsapp' : (j.contact_preference === 'telefone' ? 'telefone' : 'email');
+          lastContactMeta.innerText = `${shortDt} · ${prefChannel}`;
+        }
+      } else {
+        if (lastContactLarge) lastContactLarge.innerText = 'Nunca contactado';
+        if (lastContactMeta) lastContactMeta.innerText = 'Sem contactos registados';
+      }
 
       const updatedAt = document.getElementById('jd-updated-at');
-      if (updatedAt) updatedAt.innerText = j.updated_at ? j.updated_at.split('T')[0] : '2026-11-22';
+      if (updatedAt) {
+        const refTs = j.updated_at || j.created_at || '';
+        updatedAt.innerText = refTs ? String(refTs).split('T')[0] : '—';
+      }
       const notesEl = document.getElementById('jd-notes');
       if (notesEl) notesEl.innerText = j.notes || 'Sem notas editoriais registadas.';
 
@@ -11825,11 +11829,12 @@
         `).join('');
       }
 
-      // Jornalistas associados
+      // Jornalistas associados (apenas associações reais e exatas)
+      const ocsNameClean = (ocs.name || '').trim().toLowerCase();
       const associatedList = (localJournalists || []).filter(j =>
-        (j.outlet_ids && j.outlet_ids.includes(ocs.id)) ||
-        (j.outlet_name && j.outlet_name.toLowerCase() === ocs.name.toLowerCase()) ||
-        (j.outlet_names && j.outlet_names.some(on => on.toLowerCase() === ocs.name.toLowerCase()))
+        (ocs.id && Array.isArray(j.outlet_ids) && j.outlet_ids.includes(ocs.id)) ||
+        (ocsNameClean && j.outlet_name && j.outlet_name.trim().toLowerCase() === ocsNameClean) ||
+        (ocsNameClean && Array.isArray(j.outlet_names) && j.outlet_names.some(on => on && on.trim().toLowerCase() === ocsNameClean))
       );
 
       // Faixa de 3 números (100% dados reais, sem valores inventados)
@@ -11846,12 +11851,17 @@
       const lastContactEl = document.getElementById('od-metric-last-contact');
       if (lastContactEl) lastContactEl.innerText = relContact;
 
-      const assocJourIds = associatedList.map(j => j.id);
-      const assocJourNames = associatedList.map(j => (j.name || '').toLowerCase());
-      const openTasks = (localTasks || []).filter(t =>
-        (t.status !== 'concluida' && t.status !== 'completed') &&
-        (assocJourIds.includes(t.journalist_id) || assocJourNames.includes((t.journalist_name || '').toLowerCase()) || (t.outlet_name && t.outlet_name.toLowerCase() === ocs.name.toLowerCase()))
-      );
+      const assocJourIds = associatedList.map(j => j.id).filter(Boolean);
+      const assocJourNames = associatedList.map(j => (j.name || '').trim().toLowerCase()).filter(Boolean);
+      const openTasks = (localTasks || []).filter(t => {
+        if (t.status === 'concluida' || t.status === 'completed') return false;
+        if (t.journalist_id && assocJourIds.includes(t.journalist_id)) return true;
+        const tJourLow = (t.journalist_name || '').trim().toLowerCase();
+        if (tJourLow && assocJourNames.includes(tJourLow)) return true;
+        const tOutLow = (t.outlet_name || '').trim().toLowerCase();
+        if (ocsNameClean && tOutLow && tOutLow === ocsNameClean) return true;
+        return false;
+      });
       const tasksEl = document.getElementById('od-metric-open-tasks');
       if (tasksEl) tasksEl.innerText = String(openTasks.length);
 
@@ -13192,7 +13202,7 @@
       if (!proj) return { projTasks: [], doneTasks: 0, totalTasks: 0, pendingTasks: [], overdueTasksCount: 0, pct: 0 };
       const pName = (proj.name || '').trim().toLowerCase();
       const projTasks = (localTasks || []).filter(t => {
-        if (t.project_id && proj.id && t.project_id === proj.id) return true;
+        if (t.project_id) return Boolean(proj.id && t.project_id === proj.id);
         const tProj = (t.project_name || '').trim().toLowerCase();
         return Boolean(pName && tProj && tProj === pName);
       });
@@ -13206,26 +13216,7 @@
     }
 
     function renderFullProjects() {
-      if (!localProjects || localProjects.length === 0) {
-        localProjects = [...DEFAULT_SAMPLE_PROJECTS];
-        try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch (e) { }
-      } else {
-        // Atualizar apenas projetos mock antigos com nomes de equipa fictícios (sem alterar projetos reais)
-        let migratedMockTeam = false;
-        localProjects.forEach(p => {
-          if (p && typeof p.id === 'string' && p.id.startsWith('proj-mock-')) {
-            const mapName = (n) => n === 'Carlos Silva' ? 'Leonor Costa' : (n === 'Helena Ramos' ? 'Inês' : n);
-            if (p.responsible === 'Carlos Silva' || p.responsible === 'Helena Ramos') { p.responsible = mapName(p.responsible); migratedMockTeam = true; }
-            if (p.manager_name === 'Carlos Silva' || p.manager_name === 'Helena Ramos') { p.manager_name = mapName(p.manager_name); migratedMockTeam = true; }
-            if (p.manager === 'Carlos Silva' || p.manager === 'Helena Ramos') { p.manager = mapName(p.manager); migratedMockTeam = true; }
-            if (Array.isArray(p.team) && p.team.some(m => m === 'Carlos Silva' || m === 'Helena Ramos')) { p.team = p.team.map(mapName); migratedMockTeam = true; }
-            if (Array.isArray(p.team_members) && p.team_members.some(m => m === 'Carlos Silva' || m === 'Helena Ramos')) { p.team_members = p.team_members.map(mapName); migratedMockTeam = true; }
-          }
-        });
-        if (migratedMockTeam) {
-          try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch (e) { }
-        }
-      }
+      if (!Array.isArray(localProjects)) localProjects = [];
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -13236,7 +13227,8 @@
       let thisWeekCount = 0;
       let overdueCount = 0;
       let overdueProjectName = '';
-      let nextWeekDeliveryStr = 'hoje, 24 nov';
+      let earliestWeekDate = null;
+      let earliestWeekDeadlineStr = '';
       let totalProgressSum = 0;
 
       localProjects.forEach(p => {
@@ -13254,8 +13246,13 @@
           if (!overdueProjectName) overdueProjectName = p.name;
         } else if (!isCompleted && d >= today && d <= in7Days) {
           thisWeekCount++;
+          if (!earliestWeekDate || d < earliestWeekDate) {
+            earliestWeekDate = d;
+            earliestWeekDeadlineStr = p.deadline;
+          }
         }
       });
+      const nextWeekDeliveryStr = earliestWeekDeadlineStr ? formatShortDate(earliestWeekDeadlineStr) : '';
 
       const avgProgress = localProjects.length > 0 ? Math.round(totalProgressSum / localProjects.length) : 0;
 
@@ -13276,7 +13273,7 @@
       const statWeekCount = document.getElementById('stat-proj-week-count');
       if (statWeekCount) statWeekCount.textContent = thisWeekCount;
       const statWeekNext = document.getElementById('stat-proj-week-next');
-      if (statWeekNext) statWeekNext.textContent = `próxima: ${nextWeekDeliveryStr}`;
+      if (statWeekNext) statWeekNext.textContent = nextWeekDeliveryStr ? `próxima: ${nextWeekDeliveryStr}` : 'sem entregas esta semana';
 
       const statAvgProg = document.getElementById('stat-proj-avg-progress');
       if (statAvgProg) statAvgProg.textContent = `${avgProgress}%`;
@@ -14577,7 +14574,7 @@
       if (!subflyout) return;
 
       const q = query.trim().toLowerCase();
-      const jourList = (localJournalists && localJournalists.length > 0) ? localJournalists : DEFAULT_SAMPLE_JOURNALISTS;
+      const jourList = Array.isArray(localJournalists) ? localJournalists : [];
       const filteredJour = q ? jourList.filter(j => j.name.toLowerCase().includes(q) || (j.outlet_name || '').toLowerCase().includes(q)) : jourList;
 
       subflyout.innerHTML = `
@@ -14962,24 +14959,7 @@
 
     function renderFullTasks() {
       try {
-        if (!localTasks || localTasks.length === 0) {
-          localTasks = (typeof DEFAULT_SAMPLE_TASKS !== 'undefined') ? [...DEFAULT_SAMPLE_TASKS] : [];
-          try { localStorage.setItem('rep_tasks', JSON.stringify(localTasks)); } catch (e) { }
-        } else {
-          // Atualizar apenas tarefas de exemplo antigas com nomes fictícios (sem tocar em tarefas reais)
-          let migratedMockTasks = false;
-          localTasks.forEach(t => {
-            if (t && typeof t.id === 'string' && (t.id.startsWith('task-') || t.id.startsWith('t-'))) {
-              const mapName = (n) => n === 'Carlos Silva' ? 'Leonor Costa' : (n === 'Helena Ramos' ? 'Inês' : n);
-              if (t.responsible === 'Carlos Silva' || t.responsible === 'Helena Ramos') { t.responsible = mapName(t.responsible); migratedMockTasks = true; }
-              if (t.assignee === 'Carlos Silva' || t.assignee === 'Helena Ramos') { t.assignee = mapName(t.assignee); migratedMockTasks = true; }
-              if (t.assignee_name === 'Carlos Silva' || t.assignee_name === 'Helena Ramos') { t.assignee_name = mapName(t.assignee_name); migratedMockTasks = true; }
-            }
-          });
-          if (migratedMockTasks) {
-            try { localStorage.setItem('rep_tasks', JSON.stringify(localTasks)); } catch (e) { }
-          }
-        }
+        if (!Array.isArray(localTasks)) localTasks = [];
 
         syncTasksUserFilterUI();
 
@@ -17229,7 +17209,7 @@
       const items = [];
 
       if (chatMentionTab === 'all' || chatMentionTab === 'projects') {
-        const projs = (localProjects && localProjects.length > 0) ? localProjects : (typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined' ? DEFAULT_SAMPLE_PROJECTS : []);
+        const projs = Array.isArray(localProjects) ? localProjects : [];
         projs.forEach(p => {
           const name = p.name || 'Projeto';
           const client = p.client || p.client_or_brand || '';
@@ -17245,7 +17225,7 @@
       }
 
       if (chatMentionTab === 'all' || chatMentionTab === 'tasks') {
-        const tasks = (localTasks && localTasks.length > 0) ? localTasks : (typeof DEFAULT_SAMPLE_TASKS !== 'undefined' ? DEFAULT_SAMPLE_TASKS : []);
+        const tasks = Array.isArray(localTasks) ? localTasks : [];
         tasks.forEach((t, idx) => {
           const title = t.title || 'Tarefa';
           const code = (typeof getTaskLinearCode === 'function') ? getTaskLinearCode(t, idx) : '';
@@ -18363,21 +18343,10 @@
     }
 
     function renderProjectDetail() {
-      if (!localProjects || localProjects.length === 0) {
-        localProjects = (typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined' && Array.isArray(DEFAULT_SAMPLE_PROJECTS))
-          ? [...DEFAULT_SAMPLE_PROJECTS] : [];
-      }
+      if (!Array.isArray(localProjects)) localProjects = [];
 
       let proj = localProjects.find(p => p.id === activeProjectId);
       if (!proj) proj = localProjects.find(p => p.name === activeProjectId);
-      if (!proj && typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined') {
-        const fallback = DEFAULT_SAMPLE_PROJECTS.find(p => p.id === activeProjectId || p.name === activeProjectId);
-        if (fallback) {
-          localProjects.push(fallback);
-          proj = fallback;
-          try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch (e) { }
-        }
-      }
       if (!proj) proj = localProjects[0];
       if (!proj) return;
       activeProjectId = proj.id;
@@ -18895,11 +18864,7 @@
       if (!proj) return [];
       const storeMap = getProjectDocsStoreMap();
       const stored = Array.isArray(storeMap[proj.id]) ? storeMap[proj.id] : null;
-      let inline = Array.isArray(proj.links_documents) ? proj.links_documents : [];
-      if (stored === null && inline.length === 0 && typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined') {
-        const defProj = DEFAULT_SAMPLE_PROJECTS.find(dp => dp.id === proj.id);
-        if (defProj && Array.isArray(defProj.links_documents)) inline = defProj.links_documents;
-      }
+      const inline = Array.isArray(proj.links_documents) ? proj.links_documents : [];
       const merged = stored !== null ? stored : inline;
       const seen = new Set();
       const out = [];
@@ -19683,20 +19648,9 @@
     }
     // Navegação para Detalhe de Projeto
     function openProjectDetail(id) {
-      if (!localProjects || localProjects.length === 0) {
-        localProjects = (typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined' && Array.isArray(DEFAULT_SAMPLE_PROJECTS))
-          ? [...DEFAULT_SAMPLE_PROJECTS] : [];
-      }
+      if (!Array.isArray(localProjects)) localProjects = [];
       let proj = localProjects.find(p => p.id === id);
       if (!proj) proj = localProjects.find(p => p.name === id);
-      if (!proj && typeof DEFAULT_SAMPLE_PROJECTS !== 'undefined') {
-        const fallback = DEFAULT_SAMPLE_PROJECTS.find(p => p.id === id || p.name === id);
-        if (fallback) {
-          localProjects.push(fallback);
-          proj = fallback;
-          try { localStorage.setItem('rep_projects', JSON.stringify(localProjects)); } catch (e) { }
-        }
-      }
       if (!proj) proj = localProjects[0];
       if (!proj) return;
       activeProjectId = proj.id;
@@ -19724,7 +19678,12 @@
 
       if (!completedList || !pendingList) return;
 
-      const jTasks = localTasks.filter(t => t.journalist_id === j.id || t.journalist_name === j.name);
+      const jNameLow = (j.name || '').trim().toLowerCase();
+      const jTasks = (localTasks || []).filter(t => {
+        if (j.id && t.journalist_id && t.journalist_id === j.id) return true;
+        const tJourLow = (t.journalist_name || '').trim().toLowerCase();
+        return Boolean(jNameLow && tJourLow && tJourLow === jNameLow);
+      });
       const completedTasks = jTasks.filter(t => t.status === 'concluida' || t.status === 'completed');
       const pendingTasks = jTasks.filter(t => t.status !== 'concluida' && t.status !== 'completed');
 
@@ -19732,6 +19691,20 @@
       if (completedCountEl) completedCountEl.innerText = `${completedTasks.length} concluídas`;
       if (completedCountBadge) completedCountBadge.innerText = countStr;
       if (pendingCountEl) pendingCountEl.innerText = `${pendingTasks.length} pendentes`;
+
+      // Atualizar recomendação de follow-up no cartão superior com dados reais
+      const followupEl = document.getElementById('jd-followup-recommendation');
+      if (followupEl) {
+        const pendingStr = pendingTasks.length === 0
+          ? 'Sem tarefas pendentes'
+          : (pendingTasks.length === 1 ? '1 tarefa pendente' : `${pendingTasks.length} tarefas pendentes`);
+        if (j.last_contact_date) {
+          const relInfo = (typeof formatRelativeDaysPt === 'function') ? formatRelativeDaysPt(j.last_contact_date) : { days: 0 };
+          followupEl.innerText = relInfo.days > 14 ? `Follow-up recomendado · ${pendingStr}` : pendingStr;
+        } else {
+          followupEl.innerText = pendingStr;
+        }
+      }
 
       // 1. Tarefas Concluídas (Histórico Linear com bullet)
       if (completedTasks.length === 0) {
