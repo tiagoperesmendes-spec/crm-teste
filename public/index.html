@@ -8791,7 +8791,7 @@
         const safeId = escapeHtml(task.id);
         return `
           <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-white/40 -mx-3 px-3 rounded-2xl transition-all cursor-pointer"
-            onclick="openTaskDetail('${safeId}')">
+            onclick="openEditTaskModal('${safeId}')">
             <!-- Esquerda: Avatar com tom estável + Título + Linha de apoio -->
             <div class="flex items-center gap-3.5 min-w-0 flex-1">
               <div class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 shadow-xs"
@@ -8818,7 +8818,7 @@
                 </span>
               </span>
 
-              <button onclick="openTaskDetail('${safeId}')" class="btn-pill-action">
+              <button onclick="openEditTaskModal('${safeId}')" class="btn-pill-action">
                 Ver ficha
               </button>
               <button onclick="toggleTaskStatus('${safeId}')" class="btn-pill-action">
@@ -14365,26 +14365,7 @@
     let tasksCompletedCollapsed = false;
     let tasksCalendarCurrentDate = new Date(2026, 10, 24); // Nov 2026
     function getTaskLinearCode(t, idx) {
-      if (t.code) return t.code;
-      const knownCodes = {
-        'task-1': 'T-137',
-        'task-agenda-1': 'T-142',
-        'task-2': 'T-139',
-        'task-agenda-3': 'T-128',
-        'task-agenda-2': 'T-131',
-        'task-3': 'T-120',
-        'task-4': 'T-133',
-        'task-5': 'T-140',
-        'task-6': 'T-145',
-        'task-7': 'T-124',
-        'task-8': 'T-135'
-      };
-      if (knownCodes[t.id]) return knownCodes[t.id];
-      const numMatch = (t.id || '').match(/\d+/);
-      if (numMatch) {
-        return `T-${120 + parseInt(numMatch[0], 10)}`;
-      }
-      return `T-${130 + (idx || 0)}`;
+      return '';
     }
 
     function getTaskLinearPriorityIcon(prio) {
@@ -15352,10 +15333,9 @@
         <div onclick="openEditTaskModal('${t.id}')"
           class="flex items-center justify-between gap-4 p-3 hover:bg-[#FAF8F5]/80 transition-colors cursor-pointer select-none ${borderClass}">
           
-          <!-- Lado Esquerdo: Prioridade + Código + Título/Projeto -->
-          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+          <!-- Lado Esquerdo: Prioridade + Título/Projeto -->
+          <div class="flex items-center gap-3 min-w-0 flex-1">
             <div class="shrink-0">${prioIcon}</div>
-            <span class="text-xs font-mono text-[#8A8A8A] shrink-0 w-12">${code}</span>
             <div class="min-w-0">
               <span class="text-xs font-semibold text-[#1A1A1A] hover:text-[#1F6F78] transition-colors truncate block ${isDone ? 'line-through opacity-60' : ''}">
                 ${escapeHtml(t.title || 'Sem título')}
@@ -15465,7 +15445,6 @@
                         <div class="flex items-center justify-between gap-2">
                           <div class="flex items-center gap-1.5">
                             ${prioIcon}
-                            <span class="text-[10px] font-mono text-[#8A8A8A]">${code}</span>
                           </div>
                           <span class="text-[10px] whitespace-nowrap shrink-0 tabular-nums ${dueClass}">${dueText}</span>
                         </div>
@@ -17977,7 +17956,7 @@
           <div class="p-2">
             <span class="px-2.5 py-1 text-[10px] font-bold text-[#8A8A8A] uppercase tracking-wider block">Tarefas</span>
             ${matchTasks.map(t => `
-              <div onclick="closeDashboardSearchPopover(); openTaskDetail('${t.id}');"
+              <div onclick="closeDashboardSearchPopover(); openEditTaskModal('${t.id}');"
                 class="px-2.5 py-2 hover:bg-[#FAF8F5] rounded-xl cursor-pointer transition-colors flex items-center justify-between group">
                 <div class="min-w-0 pr-2">
                   <span class="font-medium text-xs text-[#1A1A1A] group-hover:text-[#1F6F78] block truncate">${t.title}</span>
