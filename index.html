@@ -15788,23 +15788,35 @@
     function getTaskLinearPriorityIcon(prio) {
       const p = (prio || 'media').toLowerCase();
       if (p === 'alta' || p === 'urgente') {
-        return `<span class="w-5 h-5 rounded-md bg-[#FEE2E2] text-[#DC2626] font-bold text-xs flex items-center justify-center shrink-0" title="Alta">!</span>`;
-      }
-      if (p === 'media' || p === 'normal') {
         return `
-          <svg class="w-4 h-4 text-[#1F6F78] shrink-0" fill="currentColor" viewBox="0 0 16 16" title="Média">
-            <rect x="2" y="10" width="3" height="4" rx="0.5"/>
-            <rect x="6.5" y="7" width="3" height="7" rx="0.5"/>
-            <rect x="11" y="4" width="3" height="10" rx="0.5"/>
-          </svg>
+          <span class="w-5 h-5 inline-flex items-center justify-center shrink-0 text-[#C0392B]" title="Prioridade Alta">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+              <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6"/>
+              <rect x="11.6" y="3" width="2.4" height="11" rx="0.6"/>
+            </svg>
+          </span>
+        `;
+      }
+      if (p === 'baixa') {
+        return `
+          <span class="w-5 h-5 inline-flex items-center justify-center shrink-0 text-[#6B7677]" title="Prioridade Baixa">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+              <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6" opacity="0.24"/>
+              <rect x="11.6" y="3" width="2.4" height="11" rx="0.6" opacity="0.24"/>
+            </svg>
+          </span>
         `;
       }
       return `
-        <svg class="w-4 h-4 text-[#9CA3AF] shrink-0" fill="currentColor" viewBox="0 0 16 16" title="Baixa">
-          <rect x="2" y="10" width="3" height="4" rx="0.5"/>
-          <rect x="6.5" y="12" width="3" height="2" rx="0.5" opacity="0.4"/>
-          <rect x="11" y="12" width="3" height="2" rx="0.5" opacity="0.4"/>
-        </svg>
+        <span class="w-5 h-5 inline-flex items-center justify-center shrink-0 text-[#B97A12]" title="Prioridade Média">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="10" width="2.4" height="4" rx="0.6"/>
+            <rect x="6.8" y="6.5" width="2.4" height="7.5" rx="0.6"/>
+            <rect x="11.6" y="3" width="2.4" height="11" rx="0.6" opacity="0.24"/>
+          </svg>
+        </span>
       `;
     }
 
