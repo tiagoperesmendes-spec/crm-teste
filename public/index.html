@@ -4093,7 +4093,7 @@
               </svg>
               <span>Ligar</span>
             </a>
-            <a id="jd-action-email" href="#"
+            <button id="jd-action-email" type="button" onclick="openSendEmailFromDrawer()"
               class="px-3 py-1.5 rounded-full text-xs font-medium bg-white text-[#1A1A1A] border border-[#E4DDD3] hover:border-[#1F6F78] transition-all inline-flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -4101,7 +4101,7 @@
                 </path>
               </svg>
               <span>Email</span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -4986,6 +4986,84 @@
   <!-- ======================================================== -->
   <!-- MODAL: REGISTAR CONTACTO (MODO LIQUID GLASS + LINEAR)    -->
   <!-- ======================================================== -->
+  <!-- Modal: Enviar Email Diretamente pela Plataforma (Resend) -->
+  <div id="modal-send-email" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-card w-full max-w-lg rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Cabeçalho -->
+      <div class="px-6 py-5 border-b border-[#EAE5DF] flex items-center justify-between bg-white">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-[#1F2A2B] font-title">Enviar email</h3>
+          <p id="send-email-subtitle" class="text-xs text-[#6B7677] mt-0.5 truncate">Contacto direto através da plataforma MODO</p>
+        </div>
+        <button type="button" onclick="closeSendEmailModal()"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7677] hover:text-[#1F2A2B] hover:bg-[#FAF8F5] transition-colors cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Formulário -->
+      <form id="form-send-email" onsubmit="handleSendEmailSubmit(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4 bg-white">
+        <input type="hidden" id="send-email-journalist-id" value="">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="send-email-to" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Para *</label>
+            <input type="email" id="send-email-to" required placeholder="jornalista@meio.pt"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-[#FAF8F5] focus:bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Respostas para</label>
+            <div id="send-email-reply-to"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5DF] bg-[#FAF8F5]/70 text-xs text-[#5F6670] truncate">
+              O teu email de conta
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="send-email-subject" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Assunto *</label>
+          <input type="text" id="send-email-subject" required maxlength="200"
+            placeholder="Ex: Convite / Nota de imprensa — ..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
+        </div>
+
+        <div>
+          <label for="send-email-body" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Mensagem *</label>
+          <textarea id="send-email-body" rows="7" required maxlength="10000"
+            placeholder="Escreve a tua mensagem para o jornalista..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-white text-xs text-[#1F2A2B] leading-relaxed focus:outline-none focus:border-[#1F6F78] transition-colors resize-y"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-xs text-[#4A5557] cursor-pointer select-none">
+          <input type="checkbox" id="send-email-log-contact" checked
+            class="w-4 h-4 rounded border-[#D4CEC6] text-[#1F6F78] focus:ring-[#1F6F78] cursor-pointer">
+          <span>Registar automaticamente no histórico de contactos do jornalista</span>
+        </label>
+
+        <!-- Feedback de erro/estado -->
+        <div id="send-email-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+        <!-- Rodapé -->
+        <div class="pt-3 border-t border-[#EAE5DF] flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeSendEmailModal()"
+            class="px-4 py-2 rounded-full text-xs font-medium text-[#5F6670] bg-white border border-[#E4DDD3] hover:text-[#1F2A2B] hover:border-[#1F6F78] transition-all cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-send-email-submit"
+            class="px-5 py-2 rounded-full text-xs font-semibold bg-[#1C2526] text-white hover:bg-[#2A3739] transition-all inline-flex items-center gap-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            <span id="btn-send-email-label">Enviar email</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-new-contact" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
     <div class="modo-modal-shell w-full max-w-[660px] overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Cabeçalho -->
@@ -11984,7 +12062,8 @@
         emailsContainer.innerHTML = emails.length > 0
           ? emails.map((em, idx) => `
               <div class="inline-flex items-center gap-2">
-                <a href="mailto:${em}" class="text-[#1F6F78] hover:underline font-mono">${escapeHtml(em)}</a>
+                <button type="button" onclick="openSendEmailModal('${j.id}', '${escapeHtml(em).replace(/'/g, "\\'")}')"
+                  class="text-[#1F6F78] hover:underline font-mono cursor-pointer text-right">${escapeHtml(em)}</button>
                 <span class="text-[10px] text-[#8A8A8A]">${idx === 0 ? 'Principal' : 'Secundário'}</span>
               </div>
             `).join('<br>')
@@ -11994,9 +12073,11 @@
       const emailActionBtn = document.getElementById('jd-action-email');
       if (emailActionBtn) {
         if (primaryEmail) {
-          emailActionBtn.href = `mailto:${primaryEmail}`;
+          emailActionBtn.dataset.email = primaryEmail;
+          emailActionBtn.dataset.journalistId = j.id;
           emailActionBtn.classList.remove('hidden');
         } else {
+          emailActionBtn.dataset.email = '';
           emailActionBtn.classList.add('hidden');
         }
       }
@@ -12852,6 +12933,223 @@
     }
 
     // [handleNewTaskSubmit and handleNewProjectSubmit moved to unified block]
+
+    // ========================================================
+    // ENVIO DE EMAIL DIRETO PELA PLATAFORMA (RESEND)
+    // ========================================================
+    function openSendEmailFromDrawer() {
+      const btn = document.getElementById('jd-action-email');
+      const jourId = btn?.dataset?.journalistId || currentDrawerJournalistId || '';
+      const email = btn?.dataset?.email || '';
+      openSendEmailModal(jourId, email);
+    }
+
+    function openSendEmailModal(journalistId, prefillEmail) {
+      const modal = document.getElementById('modal-send-email');
+      if (!modal) return;
+
+      const jour = (localJournalists || []).find(j => j.id === journalistId) || null;
+      const fallbackEmail = jour
+        ? ((jour.emails && jour.emails[0]) || jour.contact_email || '')
+        : '';
+      const targetEmail = (prefillEmail || fallbackEmail || '').trim();
+
+      document.getElementById('send-email-journalist-id').value = jour ? jour.id : (journalistId || '');
+      document.getElementById('send-email-to').value = targetEmail;
+      document.getElementById('send-email-subject').value = '';
+      document.getElementById('send-email-body').value = '';
+
+      const logChk = document.getElementById('send-email-log-contact');
+      if (logChk) logChk.checked = true;
+
+      const subtitle = document.getElementById('send-email-subtitle');
+      if (subtitle) {
+        const matchedOutlet = jour && jour.outlet_id ? (localOutlets || []).find(o => o.id === jour.outlet_id) : null;
+        const outletLabel = jour ? (jour.outlet_name || jour.outlet || matchedOutlet?.name || '') : '';
+        subtitle.textContent = jour
+          ? `${jour.name}${outletLabel ? ' · ' + outletLabel : ''}`
+          : 'Contacto direto através da plataforma MODO';
+      }
+
+      const replyEl = document.getElementById('send-email-reply-to');
+      if (replyEl) {
+        replyEl.textContent = currentUser?.email || 'O teu email de conta';
+      }
+
+      const feedback = document.getElementById('send-email-feedback');
+      if (feedback) {
+        feedback.classList.add('hidden');
+        feedback.textContent = '';
+      }
+
+      const submitBtn = document.getElementById('btn-send-email-submit');
+      const submitLbl = document.getElementById('btn-send-email-label');
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLbl) submitLbl.textContent = 'Enviar email';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        const subj = document.getElementById('send-email-subject');
+        if (subj) subj.focus();
+      }, 60);
+    }
+
+    function closeSendEmailModal() {
+      const modal = document.getElementById('modal-send-email');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showSendEmailFeedback(message, isError = true) {
+      const el = document.getElementById('send-email-feedback');
+      if (!el) return;
+      el.className = isError
+        ? 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed bg-[#FDECEC] text-[#9B1C1C] border border-[#F3C3C3]'
+        : 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]';
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    async function handleSendEmailSubmit(e) {
+      e.preventDefault();
+
+      const journalistId = document.getElementById('send-email-journalist-id').value.trim();
+      const to = document.getElementById('send-email-to').value.trim();
+      const subject = document.getElementById('send-email-subject').value.trim();
+      const message = document.getElementById('send-email-body').value.trim();
+      const shouldLog = Boolean(document.getElementById('send-email-log-contact')?.checked);
+
+      if (!to || !subject || !message) {
+        showSendEmailFeedback('Preenche o destinatário, o assunto e a mensagem.', true);
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-send-email-submit');
+      const submitLbl = document.getElementById('btn-send-email-label');
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLbl) submitLbl.textContent = 'A enviar...';
+
+      const feedback = document.getElementById('send-email-feedback');
+      if (feedback) feedback.classList.add('hidden');
+
+      try {
+        let accessToken = '';
+        if (supabaseClient && supabaseClient.auth) {
+          const { data: sessData } = await supabaseClient.auth.getSession();
+          accessToken = sessData?.session?.access_token || '';
+        }
+
+        if (!accessToken) {
+          showSendEmailFeedback('Precisas de ter sessão iniciada na plataforma para enviar emails.', true);
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLbl) submitLbl.textContent = 'Enviar email';
+          return;
+        }
+
+        const senderName = currentUser?.user_metadata?.full_name || currentUser?.name || currentUser?.email || 'Equipa MODO';
+        const anonKey = (typeof localStorage !== 'undefined' && localStorage.getItem('reputation_sb_key')) || DEFAULT_SUPABASE_KEY;
+
+        const resp = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`,
+            'x-supabase-apikey': anonKey
+          },
+          body: JSON.stringify({ to, subject, message, senderName })
+        });
+
+        const result = await resp.json().catch(() => ({}));
+        if (!resp.ok || !result.ok) {
+          showSendEmailFeedback(result.error || 'Não foi possível enviar o email. Verifica a configuração do Resend.', true);
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLbl) submitLbl.textContent = 'Enviar email';
+          return;
+        }
+
+        // Registar automaticamente no histórico de contactos do jornalista
+        const matchedJour = (localJournalists || []).find(j =>
+          (journalistId && j.id === journalistId) ||
+          (j.emails && j.emails.some(em => String(em).toLowerCase() === to.toLowerCase())) ||
+          (j.contact_email && String(j.contact_email).toLowerCase() === to.toLowerCase())
+        );
+
+        if (shouldLog) {
+          const contact_date = new Date().toISOString().split('T')[0];
+          const contact_time = typeof formatCurrentTime === 'function' ? formatCurrentTime() : new Date().toTimeString().slice(0, 5);
+          const contact_name = matchedJour ? matchedJour.name : to;
+          const matchedOutlet = matchedJour && matchedJour.outlet_id ? (localOutlets || []).find(o => o.id === matchedJour.outlet_id) : null;
+          const outlet_name = matchedJour ? (matchedJour.outlet_name || matchedJour.outlet || matchedOutlet?.name || '—') : '—';
+          const preview = message.length > 160 ? message.slice(0, 157) + '...' : message;
+          const subject_or_notes = `Email enviado — ${subject}: ${preview}`;
+
+          const dbContactPayload = {
+            contact_name,
+            outlet_name,
+            contact_type: 'email',
+            contact_time,
+            subject_or_notes,
+            contact_date,
+            journalist_id: (matchedJour && isValidUuid(matchedJour.id)) ? matchedJour.id : null,
+            project_id: null
+          };
+
+          const newContact = {
+            ...dbContactPayload,
+            journalist_id: matchedJour ? matchedJour.id : null,
+            logged_by: senderName,
+            created_at: new Date().toISOString()
+          };
+
+          if (supabaseClient) {
+            try {
+              const { data } = await supabaseClient.from('daily_contacts').insert([dbContactPayload]).select();
+              newContact.id = (data && data[0] && data[0].id) ? data[0].id : ('contact-' + Date.now());
+            } catch (_) {
+              newContact.id = 'contact-' + Date.now();
+            }
+          } else {
+            newContact.id = 'contact-' + Date.now();
+          }
+
+          localDailyContacts.unshift(newContact);
+
+          if (matchedJour) {
+            matchedJour.last_contact_date = contact_date;
+            matchedJour.last_contact_type = 'email';
+            matchedJour.days_inactive = 0;
+            matchedJour.updated_at = new Date().toISOString();
+            if (supabaseClient && isValidUuid(matchedJour.id)) {
+              try {
+                await supabaseClient.from('journalists').update({ last_contact_date: contact_date }).eq('id', matchedJour.id);
+              } catch (_) {}
+            }
+          }
+
+          if (typeof persistLocalData === 'function') persistLocalData();
+          renderAll();
+          if (matchedJour && currentDrawerJournalistId === matchedJour.id) {
+            openJournalistDetailDrawer(matchedJour.id);
+          }
+        }
+
+        closeSendEmailModal();
+        if (typeof showToast === 'function') {
+          showToast(
+            shouldLog
+              ? `Email enviado para ${matchedJour ? matchedJour.name : to} e registado no histórico.`
+              : `Email enviado para ${matchedJour ? matchedJour.name : to}.`,
+            'success'
+          );
+        }
+      } catch (err) {
+        showSendEmailFeedback('Erro de ligação ao servidor ao tentar enviar o email.', true);
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLbl) submitLbl.textContent = 'Enviar email';
+      }
+    }
 
     async function handleNewContactSubmit(e) {
       e.preventDefault();
