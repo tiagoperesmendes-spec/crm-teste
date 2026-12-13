@@ -4,6 +4,9 @@
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://phdwhcoyzrmucklysqzv.supabase.co';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BLOCKED_EXTENSIONS = /\.(exe|bat|cmd|sh|ps1|msi|vbs|vbe|js|jse|com|scr|pif|php|dll|jar)$/i;
+const MAX_ATTACHMENTS = 5;
+const MAX_TOTAL_ATTACHMENT_BYTES = 3 * 1024 * 1024; // 3 MB raw (~4 MB base64, safe under Vercel 4.5 MB limit)
 
 function escapeHtml(str) {
   return String(str || '')
@@ -170,6 +173,7 @@ export default async function handler(req, res) {
   const message = String(body.message || '').trim();
   const htmlMessage = typeof body.htmlMessage === 'string' ? body.htmlMessage.slice(0, 40000) : '';
   const senderName = String(body.senderName || authUser?.user_metadata?.full_name || authUser?.email || 'MODO').trim();
+  const rawAttachments = Array.isArray(body.attachments) ? body.attachments : [];
 
   if (!to || !EMAIL_REGEX.test(to)) {
     return res.status(400).json({ error: 'Indica um endereço de email de destino válido.' });
@@ -179,6 +183,35 @@ export default async function handler(req, res) {
   }
   if (!message || message.length > 10000) {
     return res.status(400).json({ error: 'A mensagem é obrigatória (máximo 10 000 caracteres).' });
+  }
+  if (rawAttachments.length > MAX_ATTACHMENTS) {
+    return res.status(400).json({ error: `Podes anexar no máximo ${MAX_ATTACHMENTS} ficheiros por email.` });
+  }
+
+  const validAttachments = [];
+  let totalAttachmentBytes = 0;
+  for (const att of rawAttachments) {
+    const cleanName = String(att?.filename || '')
+      .replace(/^.*[\\/]/, '')
+      .replace(/[^\w.\-\s()àáâãéêíóôõúçÀÁÂÃÉÊÍÓÔÕÚÇ]/g, '_')
+      .trim()
+      .slice(0, 140);
+    const b64 = String(att?.content || '').replace(/\s+/g, '');
+    if (!cleanName || !b64) {
+      return res.status(400).json({ error: 'Um dos anexos é inválido.' });
+    }
+    if (BLOCKED_EXTENSIONS.test(cleanName)) {
+      return res.status(400).json({ error: `Tipo de ficheiro não permitido por segurança: ${cleanName}` });
+    }
+    if (!/^[A-Za-z0-9+/=]+$/.test(b64)) {
+      return res.status(400).json({ error: `Conteúdo inválido no anexo: ${cleanName}` });
+    }
+    const approxBytes = Math.floor((b64.length * 3) / 4);
+    totalAttachmentBytes += approxBytes;
+    if (totalAttachmentBytes > MAX_TOTAL_ATTACHMENT_BYTES) {
+      return res.status(400).json({ error: 'O tamanho total dos anexos excede o limite de 3 MB.' });
+    }
+    validAttachments.push({ filename: cleanName, content: b64 });
   }
 
   // 4. Enviar via API REST do Resend
@@ -190,6 +223,9 @@ export default async function handler(req, res) {
     text: message,
     html: buildHtmlBody(message, htmlMessage, senderName)
   };
+  if (validAttachments.length > 0) {
+    payload.attachments = validAttachments;
+  }
   if (authUser?.email && EMAIL_REGEX.test(authUser.email)) {
     payload.reply_to = authUser.email;
   }

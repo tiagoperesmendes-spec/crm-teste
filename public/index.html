@@ -5026,10 +5026,33 @@
       <form id="form-send-email" onsubmit="handleSendEmailSubmit(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4 bg-white">
         <input type="hidden" id="send-email-journalist-id" value="">
 
-        <div>
-          <label for="send-email-to" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Para *</label>
-          <input type="email" id="send-email-to" required placeholder="jornalista@meio.pt"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-[#FAF8F5] focus:bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="send-email-to" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Para *</label>
+            <input type="email" id="send-email-to" required placeholder="jornalista@meio.pt"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-[#FAF8F5] focus:bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="send-email-project" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670]">Projeto (opcional)</label>
+              <button type="button" id="btn-email-insert-project" onclick="insertSelectedProjectIntoEmail()"
+                class="hidden text-[11px] font-semibold text-[#1F6F78] hover:underline cursor-pointer">
+                + Mencionar no texto
+              </button>
+            </div>
+            <div class="relative">
+              <select id="send-email-project" onchange="onEmailProjectChange()"
+                class="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-[#E4DDD3] bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors appearance-none cursor-pointer">
+                <option value="">Sem projeto associado</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center px-2.5 pointer-events-none text-[#8A8A8A]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -5160,8 +5183,25 @@
             <!-- Área Editável Rich-Text -->
             <div id="send-email-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mensagem do email"
               data-placeholder="Escreve a tua mensagem para o jornalista..."
-              class="min-h-[190px] max-h-[320px] overflow-y-auto px-3.5 py-3 text-sm text-[#1F2A2B] leading-relaxed focus:outline-none bg-white"></div>
+              class="min-h-[180px] max-h-[300px] overflow-y-auto px-3.5 py-3 text-sm text-[#1F2A2B] leading-relaxed focus:outline-none bg-white"></div>
           </div>
+        </div>
+
+        <!-- Anexos -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <input type="file" id="send-email-file-input" class="hidden" multiple onchange="handleEmailAttachmentSelect(event)">
+            <button type="button" onclick="document.getElementById('send-email-file-input')?.click()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#1F2A2B] border border-[#E4DDD3] hover:border-[#1F6F78] hover:bg-white transition-all cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-[#5F6670]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+              </svg>
+              <span>Anexar ficheiros</span>
+            </button>
+            <span class="text-[11px] text-[#8A8A8A]">Até 5 ficheiros · máx. 3 MB no total</span>
+          </div>
+          <div id="send-email-attachments-list" class="flex flex-wrap gap-1.5 empty:hidden"></div>
         </div>
 
         <label class="flex items-center gap-2.5 text-xs text-[#4A5557] cursor-pointer select-none">
@@ -13108,6 +13148,117 @@
       }
     });
 
+    let emailDraftAttachments = [];
+    const EMAIL_BLOCKED_EXT = /\.(exe|bat|cmd|sh|ps1|msi|vbs|vbe|js|jse|com|scr|pif|php|dll|jar)$/i;
+    const EMAIL_MAX_FILES = 5;
+    const EMAIL_MAX_BYTES = 3 * 1024 * 1024;
+
+    function formatEmailFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function renderEmailAttachmentsList() {
+      const listEl = document.getElementById('send-email-attachments-list');
+      if (!listEl) return;
+      if (!emailDraftAttachments.length) {
+        listEl.innerHTML = '';
+        return;
+      }
+      listEl.innerHTML = emailDraftAttachments.map((att, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E6F2F3] text-[#155259] border border-[#B8DADF]">
+          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+          </svg>
+          <span class="max-w-[180px] truncate" title="${escapeHtml(att.filename)}">${escapeHtml(att.filename)}</span>
+          <span class="text-[10px] opacity-75">(${formatEmailFileSize(att.size)})</span>
+          <button type="button" onclick="removeEmailAttachment(${idx})" title="Remover anexo"
+            class="ml-0.5 w-4 h-4 rounded-full hover:bg-[#155259]/15 flex items-center justify-center cursor-pointer leading-none">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function removeEmailAttachment(idx) {
+      emailDraftAttachments.splice(idx, 1);
+      renderEmailAttachmentsList();
+    }
+
+    function handleEmailAttachmentSelect(event) {
+      const files = Array.from(event?.target?.files || []);
+      if (!files.length) return;
+
+      const feedback = document.getElementById('send-email-feedback');
+      if (feedback) feedback.classList.add('hidden');
+
+      let currentTotal = emailDraftAttachments.reduce((acc, a) => acc + (a.size || 0), 0);
+
+      for (const file of files) {
+        if (emailDraftAttachments.length >= EMAIL_MAX_FILES) {
+          showSendEmailFeedback(`Podes anexar no máximo ${EMAIL_MAX_FILES} ficheiros por email.`, true);
+          break;
+        }
+        if (EMAIL_BLOCKED_EXT.test(file.name)) {
+          showSendEmailFeedback(`Ficheiro não permitido por segurança: ${file.name}`, true);
+          continue;
+        }
+        if (currentTotal + file.size > EMAIL_MAX_BYTES) {
+          showSendEmailFeedback('O tamanho total dos anexos não pode ultrapassar 3 MB.', true);
+          continue;
+        }
+        currentTotal += file.size;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+          if (b64) {
+            emailDraftAttachments.push({
+              filename: file.name,
+              size: file.size,
+              content: b64
+            });
+            renderEmailAttachmentsList();
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      if (event?.target) event.target.value = '';
+    }
+
+    function onEmailProjectChange() {
+      const projSel = document.getElementById('send-email-project');
+      const insertBtn = document.getElementById('btn-email-insert-project');
+      if (!insertBtn) return;
+      if (projSel && projSel.value) {
+        insertBtn.classList.remove('hidden');
+      } else {
+        insertBtn.classList.add('hidden');
+      }
+    }
+
+    function insertSelectedProjectIntoEmail() {
+      const projSel = document.getElementById('send-email-project');
+      const editor = document.getElementById('send-email-editor');
+      if (!projSel || !projSel.value || !editor) return;
+
+      const proj = (localProjects || []).find(p => p.id === projSel.value);
+      if (!proj) return;
+
+      const client = proj.client || proj.client_or_brand || '';
+      const snippet = client ? `projeto ${proj.name} (${client})` : `projeto ${proj.name}`;
+
+      editor.focus();
+      try {
+        document.execCommand('insertHTML', false, `<strong>${escapeHtml(snippet)}</strong>&nbsp;`);
+      } catch (_) {
+        editor.innerHTML += `<strong>${escapeHtml(snippet)}</strong> `;
+      }
+    }
+
     function openSendEmailModal(journalistId, prefillEmail) {
       // Fechar a ficha do jornalista para dar acesso imediato ao editor de email
       if (typeof closeJournalistDetailDrawer === 'function') {
@@ -13129,6 +13280,25 @@
 
       const editor = document.getElementById('send-email-editor');
       if (editor) editor.innerHTML = '';
+
+      // Reset anexos e preencher lista de projetos
+      emailDraftAttachments = [];
+      const fileInp = document.getElementById('send-email-file-input');
+      if (fileInp) fileInp.value = '';
+      renderEmailAttachmentsList();
+
+      const projSel = document.getElementById('send-email-project');
+      if (projSel) {
+        const sortedProjs = [...(localProjects || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        projSel.innerHTML = '<option value="">Sem projeto associado</option>' +
+          sortedProjs.map(p => {
+            const client = p.client || p.client_or_brand || '';
+            const label = client ? `${p.name} (${client})` : (p.name || 'Projeto');
+            return `<option value="${escapeHtml(p.id)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        projSel.value = '';
+      }
+      onEmailProjectChange();
 
       const fontSel = document.getElementById('email-fmt-font');
       if (fontSel) fontSel.value = 'Inter, Arial, sans-serif';
@@ -13237,7 +13407,14 @@
             'Authorization': `Bearer ${accessToken}`,
             'x-supabase-apikey': anonKey
           },
-          body: JSON.stringify({ to, subject, message, htmlMessage, senderName })
+          body: JSON.stringify({
+            to,
+            subject,
+            message,
+            htmlMessage,
+            senderName,
+            attachments: emailDraftAttachments.map(a => ({ filename: a.filename, content: a.content }))
+          })
         });
 
         const result = await resp.json().catch(() => ({}));
@@ -13261,8 +13438,14 @@
           const contact_name = matchedJour ? matchedJour.name : to;
           const matchedOutlet = matchedJour && matchedJour.outlet_id ? (localOutlets || []).find(o => o.id === matchedJour.outlet_id) : null;
           const outlet_name = matchedJour ? (matchedJour.outlet_name || matchedJour.outlet || matchedOutlet?.name || '—') : '—';
-          const preview = message.length > 160 ? message.slice(0, 157) + '...' : message;
-          const subject_or_notes = `Email enviado — ${subject}: ${preview}`;
+          const selectedProjId = document.getElementById('send-email-project')?.value || '';
+          const selectedProj = selectedProjId ? (localProjects || []).find(p => p.id === selectedProjId) : null;
+          const projPrefix = selectedProj ? `[${selectedProj.name}] ` : '';
+          const attSuffix = emailDraftAttachments.length > 0
+            ? ` (${emailDraftAttachments.length} ${emailDraftAttachments.length === 1 ? 'anexo' : 'anexos'})`
+            : '';
+          const preview = message.length > 150 ? message.slice(0, 147) + '...' : message;
+          const subject_or_notes = `${projPrefix}Email enviado — ${subject}${attSuffix}: ${preview}`;
 
           const dbContactPayload = {
             contact_name,
@@ -13272,7 +13455,7 @@
             subject_or_notes,
             contact_date,
             journalist_id: (matchedJour && isValidUuid(matchedJour.id)) ? matchedJour.id : null,
-            project_id: null
+            project_id: (selectedProj && isValidUuid(selectedProj.id)) ? selectedProj.id : null
           };
 
           const newContact = {
