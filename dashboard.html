@@ -1854,6 +1854,25 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #C4BCB1;
     }
+    /* Editor Rich Text do Modal de Email */
+    #send-email-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #9CA3AF;
+      pointer-events: none;
+    }
+    #send-email-editor ul {
+      list-style-type: disc;
+      padding-left: 1.4rem;
+      margin: 0.35rem 0;
+    }
+    #send-email-editor ol {
+      list-style-type: decimal;
+      padding-left: 1.4rem;
+      margin: 0.35rem 0;
+    }
+    #send-email-editor li {
+      margin: 0.15rem 0;
+    }
   </style>
 </head>
 
@@ -4987,8 +5006,8 @@
   <!-- MODAL: REGISTAR CONTACTO (MODO LIQUID GLASS + LINEAR)    -->
   <!-- ======================================================== -->
   <!-- Modal: Enviar Email Diretamente pela Plataforma (Resend) -->
-  <div id="modal-send-email" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modo-modal-backdrop">
-    <div class="modo-modal-card w-full max-w-lg rounded-3xl overflow-hidden flex flex-col max-h-[90vh]">
+  <div id="modal-send-email" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 modo-modal-backdrop">
+    <div class="modo-modal-card w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[92vh]">
       <!-- Cabeçalho -->
       <div class="px-6 py-5 border-b border-[#EAE5DF] flex items-center justify-between bg-white">
         <div class="min-w-0">
@@ -5007,19 +5026,10 @@
       <form id="form-send-email" onsubmit="handleSendEmailSubmit(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4 bg-white">
         <input type="hidden" id="send-email-journalist-id" value="">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="send-email-to" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Para *</label>
-            <input type="email" id="send-email-to" required placeholder="jornalista@meio.pt"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-[#FAF8F5] focus:bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Respostas para</label>
-            <div id="send-email-reply-to"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE5DF] bg-[#FAF8F5]/70 text-xs text-[#5F6670] truncate">
-              O teu email de conta
-            </div>
-          </div>
+        <div>
+          <label for="send-email-to" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Para *</label>
+          <input type="email" id="send-email-to" required placeholder="jornalista@meio.pt"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-[#FAF8F5] focus:bg-white text-xs text-[#1F2A2B] focus:outline-none focus:border-[#1F6F78] transition-colors">
         </div>
 
         <div>
@@ -5030,10 +5040,136 @@
         </div>
 
         <div>
-          <label for="send-email-body" class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Mensagem *</label>
-          <textarea id="send-email-body" rows="7" required maxlength="10000"
-            placeholder="Escreve a tua mensagem para o jornalista..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDD3] bg-white text-xs text-[#1F2A2B] leading-relaxed focus:outline-none focus:border-[#1F6F78] transition-colors resize-y"></textarea>
+          <label class="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5F6670] mb-1.5">Mensagem *</label>
+
+          <!-- Barra de Formatação estilo Email -->
+          <div class="border border-[#E4DDD3] rounded-2xl overflow-hidden bg-white focus-within:border-[#1F6F78] transition-colors">
+            <div id="send-email-toolbar"
+              class="px-2.5 py-1.5 bg-[#FAF8F5] border-b border-[#EAE5DF] flex flex-wrap items-center gap-1 text-xs text-[#3C4648]">
+              <!-- Tipo de letra -->
+              <select id="email-fmt-font" aria-label="Tipo de letra" onchange="execEmailFormat('fontName', this.value)"
+                class="bg-transparent hover:bg-white border border-transparent hover:border-[#E4DDD3] rounded-lg px-2 py-1 text-xs font-medium text-[#1F2A2B] focus:outline-none cursor-pointer">
+                <option value="Inter, Arial, sans-serif" selected>Sans Serif</option>
+                <option value="Georgia, serif">Serif</option>
+                <option value="'Courier New', monospace">Monospace</option>
+              </select>
+
+              <span class="w-px h-4 bg-[#E4DDD3] mx-0.5"></span>
+
+              <!-- Tamanho da letra -->
+              <select id="email-fmt-size" aria-label="Tamanho da letra" onchange="execEmailFormat('fontSize', this.value)"
+                class="bg-transparent hover:bg-white border border-transparent hover:border-[#E4DDD3] rounded-lg px-2 py-1 text-xs font-medium text-[#1F2A2B] focus:outline-none cursor-pointer">
+                <option value="2">Pequeno</option>
+                <option value="3" selected>Normal</option>
+                <option value="4">Grande</option>
+                <option value="5">Muito grande</option>
+              </select>
+
+              <span class="w-px h-4 bg-[#E4DDD3] mx-0.5"></span>
+
+              <!-- Negrito / Itálico / Sublinhado -->
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('bold')" title="Negrito (Ctrl+B)"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center font-bold text-[13px] text-[#1F2A2B] cursor-pointer transition-colors">
+                B
+              </button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('italic')" title="Itálico (Ctrl+I)"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center italic font-serif text-[14px] text-[#1F2A2B] cursor-pointer transition-colors">
+                I
+              </button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('underline')" title="Sublinhado (Ctrl+U)"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center underline text-[13px] font-medium text-[#1F2A2B] cursor-pointer transition-colors">
+                U
+              </button>
+
+              <!-- Cor do texto -->
+              <div class="relative">
+                <button type="button" id="btn-email-color-toggle" onmousedown="event.preventDefault()" onclick="toggleEmailColorPopover(event)"
+                  title="Cor do texto"
+                  class="h-7 px-2 rounded-lg hover:bg-white hover:shadow-2xs flex items-center gap-1 text-[#1F2A2B] cursor-pointer transition-colors">
+                  <span class="flex flex-col items-center leading-none">
+                    <span class="text-[12px] font-semibold">A</span>
+                    <span id="email-color-indicator" class="w-3.5 h-[3px] rounded-full bg-[#1F2A2B] mt-0.5"></span>
+                  </span>
+                  <svg class="w-3 h-3 text-[#6B7677]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </button>
+                <div id="email-color-popover"
+                  class="hidden absolute left-0 top-full mt-1.5 p-2.5 bg-white border border-[#E4DDD3] rounded-xl shadow-lg z-30 w-44">
+                  <div class="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6B7677] mb-2">Cor do texto</div>
+                  <div class="grid grid-cols-5 gap-1.5 mb-2">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#1F2A2B')" title="Preto" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#1F2A2B"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#5F6670')" title="Cinzento" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#5F6670"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#1F6F78')" title="MODO Petróleo" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#1F6F78"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#1D4ED8')" title="Azul" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#1D4ED8"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#15803D')" title="Verde" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#15803D"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#B91C1C')" title="Vermelho" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#B91C1C"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#C2410C')" title="Laranja" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#C2410C"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#A16207')" title="Âmbar" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#A16207"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#7E22CE')" title="Roxo" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#7E22CE"></button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="applyEmailTextColor('#BE185D')" title="Rosa" class="w-6 h-6 rounded-full border border-[#E4DDD3] cursor-pointer" style="background:#BE185D"></button>
+                  </div>
+                  <label class="flex items-center justify-between gap-2 pt-1.5 border-t border-[#EAE5DF] text-[11px] text-[#5F6670] cursor-pointer">
+                    <span>Outra cor</span>
+                    <input type="color" id="email-color-custom" value="#1F2A2B"
+                      onchange="applyEmailTextColor(this.value)"
+                      class="w-6 h-5 rounded border border-[#E4DDD3] cursor-pointer p-0 bg-transparent">
+                  </label>
+                </div>
+              </div>
+
+              <span class="w-px h-4 bg-[#E4DDD3] mx-0.5"></span>
+
+              <!-- Alinhamento -->
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('justifyLeft')" title="Alinhar à esquerda"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#3C4648] cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h14"></path>
+                </svg>
+              </button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('justifyCenter')" title="Centrar"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#3C4648] cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 12h10M5 18h14"></path>
+                </svg>
+              </button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('justifyRight')" title="Alinhar à direita"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#3C4648] cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M10 12h10M6 18h14"></path>
+                </svg>
+              </button>
+
+              <span class="w-px h-4 bg-[#E4DDD3] mx-0.5"></span>
+
+              <!-- Listas -->
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('insertUnorderedList')" title="Lista com pontos"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#3C4648] cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+                </svg>
+              </button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('insertOrderedList')" title="Lista numerada"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#3C4648] cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 6h12M9 12h12M9 18h12M4 6v4M3 6h1M3 14h2l-2 3h2"></path>
+                </svg>
+              </button>
+
+              <!-- Limpar formatação -->
+              <button type="button" onmousedown="event.preventDefault()" onclick="execEmailFormat('removeFormat')" title="Limpar formatação"
+                class="w-7 h-7 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-[#6B7677] hover:text-[#1F2A2B] cursor-pointer transition-colors ml-auto">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M8 6h10l-4 12M4 18h6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Área Editável Rich-Text -->
+            <div id="send-email-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mensagem do email"
+              data-placeholder="Escreve a tua mensagem para o jornalista..."
+              class="min-h-[190px] max-h-[320px] overflow-y-auto px-3.5 py-3 text-sm text-[#1F2A2B] leading-relaxed focus:outline-none bg-white"></div>
+          </div>
         </div>
 
         <label class="flex items-center gap-2.5 text-xs text-[#4A5557] cursor-pointer select-none">
@@ -12944,7 +13080,48 @@
       openSendEmailModal(jourId, email);
     }
 
+    function execEmailFormat(cmd, value = null) {
+      const editor = document.getElementById('send-email-editor');
+      if (!editor) return;
+      editor.focus();
+      try {
+        document.execCommand(cmd, false, value);
+      } catch (_) {}
+      const colorPop = document.getElementById('email-color-popover');
+      if (colorPop) colorPop.classList.add('hidden');
+    }
+
+    function toggleEmailColorPopover(ev) {
+      if (ev) ev.stopPropagation();
+      const pop = document.getElementById('email-color-popover');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+    }
+
+    function applyEmailTextColor(hexColor) {
+      const indicator = document.getElementById('email-color-indicator');
+      if (indicator) indicator.style.backgroundColor = hexColor;
+      const customInp = document.getElementById('email-color-custom');
+      if (customInp && /^#[0-9a-fA-F]{6}$/.test(hexColor)) customInp.value = hexColor;
+      execEmailFormat('foreColor', hexColor);
+    }
+
+    document.addEventListener('click', (ev) => {
+      const pop = document.getElementById('email-color-popover');
+      const btn = document.getElementById('btn-email-color-toggle');
+      if (pop && !pop.classList.contains('hidden')) {
+        if (!pop.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
+          pop.classList.add('hidden');
+        }
+      }
+    });
+
     function openSendEmailModal(journalistId, prefillEmail) {
+      // Fechar a ficha do jornalista para dar acesso imediato ao editor de email
+      if (typeof closeJournalistDetailDrawer === 'function') {
+        closeJournalistDetailDrawer();
+      }
+
       const modal = document.getElementById('modal-send-email');
       if (!modal) return;
 
@@ -12957,7 +13134,18 @@
       document.getElementById('send-email-journalist-id').value = jour ? jour.id : (journalistId || '');
       document.getElementById('send-email-to').value = targetEmail;
       document.getElementById('send-email-subject').value = '';
-      document.getElementById('send-email-body').value = '';
+
+      const editor = document.getElementById('send-email-editor');
+      if (editor) editor.innerHTML = '';
+
+      const fontSel = document.getElementById('email-fmt-font');
+      if (fontSel) fontSel.value = 'Inter, Arial, sans-serif';
+      const sizeSel = document.getElementById('email-fmt-size');
+      if (sizeSel) sizeSel.value = '3';
+      const colorPop = document.getElementById('email-color-popover');
+      if (colorPop) colorPop.classList.add('hidden');
+      const colorInd = document.getElementById('email-color-indicator');
+      if (colorInd) colorInd.style.backgroundColor = '#1F2A2B';
 
       const logChk = document.getElementById('send-email-log-contact');
       if (logChk) logChk.checked = true;
@@ -12969,11 +13157,6 @@
         subtitle.textContent = jour
           ? `${jour.name}${outletLabel ? ' · ' + outletLabel : ''}`
           : 'Contacto direto através da plataforma MODO';
-      }
-
-      const replyEl = document.getElementById('send-email-reply-to');
-      if (replyEl) {
-        replyEl.textContent = currentUser?.email || 'O teu email de conta';
       }
 
       const feedback = document.getElementById('send-email-feedback');
@@ -12998,6 +13181,8 @@
     function closeSendEmailModal() {
       const modal = document.getElementById('modal-send-email');
       if (!modal) return;
+      const colorPop = document.getElementById('email-color-popover');
+      if (colorPop) colorPop.classList.add('hidden');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -13018,7 +13203,9 @@
       const journalistId = document.getElementById('send-email-journalist-id').value.trim();
       const to = document.getElementById('send-email-to').value.trim();
       const subject = document.getElementById('send-email-subject').value.trim();
-      const message = document.getElementById('send-email-body').value.trim();
+      const editorEl = document.getElementById('send-email-editor');
+      const message = (editorEl?.innerText || '').trim();
+      const htmlMessage = (editorEl?.innerHTML || '').trim();
       const shouldLog = Boolean(document.getElementById('send-email-log-contact')?.checked);
 
       if (!to || !subject || !message) {
@@ -13058,7 +13245,7 @@
             'Authorization': `Bearer ${accessToken}`,
             'x-supabase-apikey': anonKey
           },
-          body: JSON.stringify({ to, subject, message, senderName })
+          body: JSON.stringify({ to, subject, message, htmlMessage, senderName })
         });
 
         const result = await resp.json().catch(() => ({}));
